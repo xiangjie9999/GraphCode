@@ -338,7 +338,7 @@ recipe, or key an animation output to fix a Move program, unless the workflow tr
 
 Call something **planned** only when the installed help or the active board does. A parser, apply,
 compile, render or play call proves only the surface it observed ([VALIDATION.md](VALIDATION.md)); recovery
-of a prior state is `gc_versions` ([GIT.md](GIT.md) for authored files).
+of a prior state is `gc_versions` ([Git](../../SETUP.md#git-the-one-attribute-that-matters) for authored files).
 
 ## Reporting a genuine gap
 

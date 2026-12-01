@@ -10,7 +10,7 @@ build {
   A_Starter_Contact = $KContact
   A_Starter_Follow = $KFollow
 }
-# STARTER, THE KEYS: four still poses of a right hook (guard, wind-up, contact, follow-through), each made from the human
+# STARTER, THE KEYS: four still poses of a right-hand punch (guard, wind-up, contact, follow-through), made from the human
 # presets. Build this file first; the action (Starter.gcmove) then plays the built keys in order.
 #
 # YOUR OWN CHARACTER: copy this file and Starter.gcmove into your own folder and change these header lines. They are made
@@ -27,7 +27,8 @@ build {
 # stays at rest. left=false means "the right side only", right=false "the left side only". Each value has a range; a
 # number outside it is refused by name.
 
-# Guard: feet apart, left foot ahead, knees a little bent, both fists up.
+# Guard: feet apart, left foot ahead, knees a little bent, both fists up. Negative turn yaws the pelvis to the
+# character's left, as here at -10 degrees. Positive turn yaws it to the character's right. forward_l/r set the foot order.
 KStance = clip(frames=1) {
   $Stance(forward_l=0.2, forward_r=-0.1, out_l=0.25, out_r=0.25, turnout_r=20, knees=20, turn=-10)
   $Back(lean=8)

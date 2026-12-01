@@ -434,7 +434,7 @@ BP_ClothedPerformance
 
 **Prototype:** the Blueprint starts two independent sequences from one event. GraphCode does not yet provide a single synchronized body-plus-face performance asset or player.
 
-**The face's keys on the body's timing (2026-11-19):** a face file can name the body's built clip
+**The face's keys on the body's timing:** a face file can name the body's built clip
 (`body:`) and land its keys on the body's poses (`[lands_at=$Pose]`), so the face is timed by the
 body's build when it builds: [FACE-EXPRESSIONS.md](FACE-EXPRESSIONS.md). That keeps the two clips
 in step; it is still two clips, started together by your playback.

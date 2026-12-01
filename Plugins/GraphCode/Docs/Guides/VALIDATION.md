@@ -42,7 +42,7 @@ for audio, and the complete combined experience for cinematics or gameplay feedb
 relevant authored phase and boundary, inspect interactions between layers, and repeat affected
 checks after repairs. Static poses, screenshots or a waveform cannot prove temporal or audio quality.
 
-For cinematics, record the [director's preproduction readiness](CINEMATICS-PREPRODUCTION.md#check-readiness-before-production)
+For cinematics, record the director's preproduction readiness ([CINEMATICS.md](CINEMATICS.md))
 before dependent production work. Use the [filmmaking review gates](CINEMATICS.md#review-gates-before-calling-it-finished)
 and [GraphCode delivery/integration checks](CINEMATICS-GRAPHCODE.md). Review the complete edit and
 mix, every cut and shot start/tail, then the actual export or in-game entry, skip, interruption
@@ -150,7 +150,7 @@ should not be trusted for a timing claim.
 ## Judge a clip on its trails and its graph
 
 Goal: decide whether a built `.gcmove` is good, and find its jitter, from two pictures instead of
-from frames. [GCMOVE.md](GCMOVE.md) step 6 says to render it that way; this section is how to read
+from frames. [GCMOVE.md](GCMOVE.md) ("Judge the motion on its trails", under "Pose the keys before adding constraints or timing") says to render it that way; this section is how to read
 what comes back. The numbers below were measured on 2026-10-23 on the clips named with them.
 
 **One render shows the whole clip.** `gc_render` the BUILT clip with
@@ -166,8 +166,23 @@ sharpest N <unit> (frame F), K velocity step(s) at frame ...`, and for the view 
 `K velocity step(s) in all (red), most of them N samples apart (every T s)`. Read it before looking
 at the shapes: it names the frames to go to.
 
-**Judge on the trails and the graph, never on frames** (rule and sources: [GCMOVE.md](GCMOVE.md) step 6). A contact
+**Judge on the trails and the graph, never on frames** (rule and sources: [GCMOVE.md](GCMOVE.md), "Judge the motion on its trails"; the method as a whole: [MOVE-AUTHORING-LOOP.md](MOVE-AUTHORING-LOOP.md)). A contact
 sheet hides the arc, the spacing and a flip between two frames.
+
+**Ghosts show the whole body's shape through the clip.** Trails follow chosen bones; ghosts show the
+figure. In the same `gc_render` call, add a view with `highlights:[{type:"ghosts", count:7}]` and an `at:`
+(the moment the live body stands). Each ghost is the WHOLE dressed figure (body, outfit, face) as a
+see-through fill: blue before `at:`, orange after, most opaque nearest `at:`. `count:` (2 to 15),
+`from:`/`to:` (seconds) and `of:[bone]` (that bone and everything under it) narrow it. Use ghosts to
+judge what trails cannot show: whether the hips, chest and head lead or lag the hand, and whether the
+pose reads at each moment. A moment where the body has not moved since the ghost before is not drawn,
+and the result lists it; on a held pose that list is the hold. On `A_S50_CrossClip`, `at:0.2`:
+
+```
+ghosts: 5 filled at 0.000 (before, opacity 0.15), 0.142 (before, opacity 0.50), 0.567 (after, opacity 0.50),
+0.708 (after, opacity 0.33), 0.850 (after, opacity 0.15) s, blue before at: 0.200 s and orange after ...;
+not drawn, the body at rest since the ghost before: 0.283, 0.425 s
+```
 
 ### What a clean trace looks like
 
@@ -276,6 +291,9 @@ The build prints them, they are part of the result, and they are quoted rather t
 | `already moving at the clip's start: ...; at its end: ...` | the clip does not begin or end at rest: the first-frame jerk, and the loop seam |
 | `native compression adds no spike over the raw keys that shows (...)` | the jitter you are reading is in the authored keys, not the codec. Without that note, read `compression amplifies <bone> ... at frame N ... (xN)` and check the clip's compression settings before trusting playback speed |
 | `plant ...: sole certified at frame N (...)` and `could not be put where the file asked — N cm short at frame F` | whether each plant actually held |
+| `$Clip as built: clear of the body: yes ...` and `$Clip as built, at 0.267 s (pose 3, $Contact), right arm: upper arm (forward, right=20); ...` under each change line, and as the first notes | the clip as BUILT in the words you write: the verdict (always), what collision moved, what a body shift did and how far it rose, then per key one line per posed arm: its directions as the chest faces, the elbow, the forearm's roll, the knuckles and palm from the hand's joints (every hand), and the hand's nearest part of the body. Compare it with what you asked before looking at a picture ([ANIMATION.md](ANIMATION.md#a-clip-that-goes-into-itself-is-said-first)) |
+| `$Clip as built, at frame 0, comfort: neck turned left 63.4 of 74.1 (0.86, PAST EVERYDAY USE 57, from line 53 ...)` and `... sight to $Target: ...` | the three motions nearest their stops (a share of each, the neck and trunk summed, the elbow from straight), past everyday use where the rig measures it, and which lines of this file turn them; whether the eyes see the look target past the arms. A share near 1 or PAST EVERYDAY USE on a pose that is not an effort: change the line it names ([ANIMATION.md](ANIMATION.md#comfort-and-sight-under-each-key)) |
+| `-- NOT CLEAR OF THE BODY from frame A to B (s): ...` at the end of a change line, and as the first note | the clip goes into itself: which frames, which parts, how deep, and why the fit did not clear it ([ANIMATION.md](ANIMATION.md#a-clip-that-goes-into-itself-is-said-first)). Read it before anything else |
 | the collision notes: the refusal's first failing pair, `collision inventory $Clip` under it, and anything reported as unchecked or incomplete coverage | what was checked and what was not; incomplete coverage is not a collision pass ([ANIMATION.md](ANIMATION.md#body-collision-coverage)) |
 | `WARNING joint limit: ... clamped` | a joint stopped by its limit. That is a pose problem, not a style ([ANIMATION.md](ANIMATION.md)) |
 | `kinematics $Clip: peak jerk ...` | the sharpest change of acceleration and where, beside the peak speed and acceleration lines; a spike here is the snap a viewer sees |

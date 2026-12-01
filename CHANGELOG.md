@@ -4,6 +4,25 @@ Each release is published on the [Releases](https://github.com/xiangjie9999/Grap
 signed manifest, signature and archive. The editor offers new releases itself. Longer notes with pictures:
 [graphcode.dev/whats-new](https://graphcode.dev/whats-new). All releases are for Unreal Engine 5.7.4, Win64.
 
+## 0.1.17 (1 December 2026)
+
+- **Garment straps:** `extend($Edge@u, to=$Edge@v, width=0.4cm)` grows a strap between two edge places over the shoulder, each end tucked behind its edge; `rim($Strap, ...)` finishes it.
+- **A waist that hugs the body:** `expand(0.4cm, follow)` follows the body's hollows; the note gives each opening's largest gap to the skin.
+- **Cloth that looks like cloth:** woven fabrics show weft colour and a matte, thread-scale roughness.
+- **`bones()` in a garment:** a skinned skirt, coat tails or cape gets its own swinging bone chains, derived from the garment and fabric.
+- **Skinned clothing holds at the seams:** weights blend across underarm and shoulder seams by default.
+- **Cloth drapes by its fabric on every body.** Rebuild any cloth garment you built on a plain body before this release.
+- **Cloth held where you say, released gradually:** more `hang(at=..., release=8cm)` lines hold other places and fade to free; `drift=($Hips=1cm, $Hem=40cm)` sets how far the cloth moves at each ring.
+- **Unreal's Chaos cloth settings in the garment:** `chaos=(Key=value, ...)` on `hang()`; unknown keys, wrong values and duplicates are refused by name.
+- **Copied rings keep their ease**, then add their own `expand`.
+- **Drawn cloth stays on the simulated cloth:** points bound past their triangle are re-bound, removing the long spikes on skirts and linings in motion.
+- **Example:** a three-layer flared skirt.
+- **Move:** feet that turn on the ball, layered performance authoring, `everyday=` ranges, declared legs in balance, motion pages and films in the render tool.
+- **Docs:** guides open with a first example, steps and a "looks wrong, change this" table; `match()` fullness documented; Move guides teach bold motion by default.
+
+Archive SHA-256: `3958aeb14fff6e59c1296fb14249a023e6909ae610370074adc0d2b91c21c35a` (131,597,128 bytes),
+signed by `release-backup-1`.
+
 ## 0.1.16 (26 November 2026)
 
 - **Move: strikes that hold and travel straight.** `stops=($Reach=0.2)` holds a pose for a stated time, also with one effort (`[effort=80%, stops=($Reach=0.2)]`). `path=(arm_r: straight)` carries the fist on a straight line instead of the shoulder's arc. `stagger=` can name the pose it leads into (`into=$Pose`).

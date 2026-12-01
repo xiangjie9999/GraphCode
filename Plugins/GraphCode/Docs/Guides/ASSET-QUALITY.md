@@ -14,24 +14,10 @@ building. A visual reference alone does not explain how to construct the result.
 
 ## The bar
 
-The owner of GraphCode set it on 2026-09-28, after an AI rushed a warrior character:
-
-> "each asset need to be as detailed and as flawless as possible without any trace of ai"
->
-> "reject anything quick and sloppy that only subtlely resembles the shape"
-
-The owner strengthened the brief later that day:
-
-> "make the assets more detailed than usually necessary, surprise the user. basically, along with
-> repeated render validation across each seam and detail, produce a formidable asset"
->
-> "and fit to the whole aesthetic of the theme, unless explicitly told to do it simple"
->
-> "and never straight edges or simple geometry like straight lines unless it's explicitly designed as so"
->
-> "or a simple sphere"
->
-> "and not just 3d asset, but animations, etc. also need"
+Every asset is as detailed and as flawless as possible, with no trace of AI. Reject anything quick and
+sloppy that only resembles the shape. Make the assets more detailed than usually necessary, fit the whole
+aesthetic of the theme, and never use straight edges, simple geometry or a bare sphere unless the design
+explicitly calls for it. The same holds for animation and every other medium.
 
 **Default to an exceptional finished asset with richer, purposeful detail than the minimum needed
 to satisfy the brief.** Take initiative on craftsmanship and distinctive features that belong to
@@ -73,8 +59,7 @@ postponed rarely arrives.
 If time is short, make fewer assets. Never lower the bar to make more of them.
 ### Use an independent visual critic on every revision
 
-Owner, 22 November 2026, after rejecting an untextured broken stump: **"Always have a critic"**.
-Have an independent critic inspect the actual built result before presenting or publishing each revision.
+**Always have a critic.** Have an independent critic inspect the actual built result before presenting or publishing each revision.
 Give the critic the owner's brief, relevant references and current engine views, including close and
 opposite views of the repaired areas. A successful build, texture file or numerical check cannot replace
 this review. Resolve the critic's material and geometry findings, render again, and return the revised
@@ -82,9 +67,8 @@ result to the critic. The owner remains the final judge; the author cannot appro
 
 ### Validate the controls, not just the default
 
-Owner,22 November2026: **"No brute forcing (everything should be parametric and with a reason)"** and
-**"I don't want something that looked okay on a single parameter value and failed when change any other 9 parameters."**
-For a parameterized asset, inspect relevant working precedents before designing its construction. State
+**No brute forcing: everything is parametric and has a reason, and an asset must not look right on one parameter
+value and fail when another changes.** For a parameterized asset, inspect relevant working precedents before designing its construction. State
 what each control means, its valid domain and the relationships that keep dimensions, attachments,
 materials and detail valid when controls change. Derive dependent features from those relationships;
 do not search arbitrary variants for a lucky default. Verify limits, interacting controls and multiple
@@ -113,29 +97,28 @@ real budget while preserving the intended appearance.
 
 ### Choose controlled construction for artistic shapes
 
-**Updated user direction, 8 October 2026:** allow iterative render-and-brush sculpting and painting
+Allow iterative render-and-brush sculpting and painting
 alongside SVG and authored texture brushes. Neither input is compulsory for every form. The loop
 must support actual depth with bounded displacement and slope controls, followed by front, side
 and grazing inspection. Follow [the brush workflow and query limits](ARTISTIC-SHAPES.md#iterate-with-render-and-brush).
 Tripo and other generative 3D model approaches are retired for unreliability; 2D reference/artwork
-generation remains available. Earlier instructions to choose generated 3D models are superseded.
+generation remains available.
 
-Earlier direction, broadened 2026-10-01 and extended above: **for contour-led shapes that are hard
+**For contour-led shapes that are hard
 to describe procedurally, prefer an SVG-based approach; use decals for surface detail, with ImageGen for
-textures and artwork to turn into SVG.** This supersedes the earlier "complex artistic contours"
-threshold. Keep naturally parametric forms procedural when they remain easy to express.
+textures and artwork to turn into SVG.** Keep naturally parametric forms procedural when they remain easy to express.
 Plan around editable vector design for contours, profiles and openings, construction for
 form and interfaces, and painted material detail with a verified production bake. Use physical
 geometry where silhouette, thickness, parallax or contact requires it.
 
-**SVG source route, extended 6 October 2026:** when choosing SVG for unique contours, create or reuse texture/motif artwork first,
+**SVG source route:** when choosing SVG for unique contours, create or reuse texture/motif artwork first,
 then convert its flat regions or deliberate silhouette mask into named SVG paths. Inspect the
 source/trace preview, holes and part IDs before importing and giving it physical form. Follow
 [the texture-to-SVG conversion loop](ARTISTIC-SHAPES.md#convert-texture-artwork-to-svg), using
 the shipped `Plugins/GraphCode/Tools/ImageToSvg`. Keep material shading and grain in the texture
 workflow; isolate the intended contour for vector conversion.
 
-**Extended 1 October 2026:** actively use texture height/opacity brushes with weighted `displace`
+Actively use texture height/opacity brushes with weighted `displace`
 for continuous organic form, including a nose's bridge, tip and wings. Give the field meaningful
 depth, footprint and strength controls; SVG can supply the contour or openings. This is a
 construction method as well as a surface-detail technique. Follow
@@ -472,9 +455,7 @@ keep the evidence and proceed; repeated validation should answer changes or unre
 
 ## 6. Shape: precedents and high-level intent, never low-level execution
 
-The owner's rule for every `.gcshape`, 2026-09-28:
-
-> "make all gc shape uses precedents and high level intent, never low level execution"
+The rule for every `.gcshape`: use precedents and high-level intent, never low-level execution.
 
 In practice:
 
@@ -548,7 +529,7 @@ for each word before using it.
 | Organic parts meeting, such as a limb into a torso | `add(join=organic, ...)`: see [organic part assembly](ORGANIC-PART-ASSEMBLY.md) |
 | Fine grilles and meshes | geometry for the frame, rolled lip and bars; a masked material for the fine mesh |
 
-Traps measured on the current build, 2026-09-28:
+Traps measured on the build:
 
 - `revolve` closes an open profile to the axis unless you write `capped=false`. `shell` on the
   closed result gives a sealed hollow body (`parts 2`), not an open plate. The plate is
@@ -556,16 +537,11 @@ Traps measured on the current build, 2026-09-28:
   thick, it builds as one closed part with nothing folded or crossing, and stays clean with a
   0.4 cm rolled bead welded round its rim.
 - A profile widened into a thin band, then revolved, gives a real open plate in one piece.
-  ~~With square ends it came out inside-out (negative volume).~~ Fixed 2026-09-28: `revolve` now
-  turns either winding outward, as `extrude` and `sweep` already did. ~~With `ends=round` it still
-  reports 45–53 real folds in one ring of the plate at a fine `smooth:`; use the route above.~~
-  Fixed 2026-09-28 (MB54): `ends=round`, `square` and `joined` bands are now as wide as `by=` asks
-  (they were half), a round end is round, and the revolved band folds nowhere at any `smooth:`.
+  `revolve` turns either winding outward, as `extrude` and `sweep` do; `ends=round`, `square` and `joined`
+  bands are as wide as `by=` asks, a round end is round, and the revolved band folds nowhere at any `smooth:`.
 - In `cut`, `at=` is measured along the plane's own direction. With `plane=-Z`, `at=1%` is near the
   *top*.
-- ~~The shipped `Solids.Dome` sits its base at z = (r − h) / 2 instead of 0 whenever `h` is not `r`,
-  so `Mechanical.Rivet` builds as two loose pieces.~~ Fixed 2026-09-28: the dome keeps its flat face
-  on z = 0 at every `h`, and the rivet builds as one part.
+- The shipped `Solids.Dome` keeps its flat face on z = 0 at every `h`, and the rivet builds as one part.
 
 Read every build line: `parts`, `open`, `folds`, `crossings` and `coincident` appear only when they
 find something, and `volume` is always there (negative means inside-out). Then check the rendered
@@ -654,8 +630,8 @@ What the build tells you, and what it does not:
   area, the facing and where: *160 cm2 facing +Z at (0, 0, 4), flush, between '$Nameplate' and ...*.
   Visibility is sampled; it is not a complete guarantee for all views, materials and deformation.
   A welded part, a part standing 0.1 cm proud, a part seated face-down on another, and a flush pair
-  sealed inside a third solid all read nothing. Measured 2026-09-28 on a cover plate with a nameplate.
-- **`crossings` cannot tell a flickering overlap from a harmless one.** Measured 2026-09-28: a plate
+  sealed inside a third solid all read nothing. Measured on a cover plate with a nameplate.
+- **`crossings` cannot tell a flickering overlap from a harmless one.** Measured: a plate
   buried flush in a wall (flickers) reported 19, and a plate standing 1 cm proud (does not flicker)
   reported 22. Read it as a list of places where solids pass through each other, and read
   `coincident` for flicker. The note gives each place as `N at (x,y,z) measuring a x b x c` (the
@@ -712,7 +688,7 @@ verify physical scale, normal direction, seams, motion and cost before expanding
 
 ### Surfaces come from texture art, never from an algorithm
 
-Owner, 22 November 2026: **"Stop implementing algorithm based texture. Never do that."** A surface is
+**Never implement an algorithm-based texture.** A surface is
 real texture art: scanned or generated maps released for the project, in the material packs. Do not
 compute its look in a shader: no procedural growth rings, noise stains, cell patterns or Custom-node
 "wood" or "stone".
@@ -726,7 +702,7 @@ compute its look in a shader: no procedural growth rings, noise stains, cell pat
 
 ### Realistic surfaces carry believable imperfections
 
-Standing user direction, 2026-09-28:
+Standing direction:
 
 > "adknowledge any realistic and non stylized shapes are uneven, imperfect etc. in design so
 > things should be, either use geometry to represent or material + bake or decal + bake"

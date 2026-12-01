@@ -76,7 +76,12 @@ public:
 		FSeparation& Out, FString& Error) const;
 	/** The middle of a bone's body in this pose: of its skin where the rig built it as a hull of the
 	 * skin, of its shapes otherwise. Where a touch with no named pad starts looking. */
-	bool Centre(const TArray<FTransform>& Global, int32 Bone, FVector& Out) const;	/** Nearby convex body pairs for predictive kinematic contact. External surfaces are audited separately. */
+	bool Centre(const TArray<FTransform>& Global, int32 Bone, FVector& Out) const;
+	/** THE SIGHT RULE (the Move lead, 27 Nov 2026): the bones whose body shapes a straight segment From->To passes through, on Global, each with how far
+	 *  along it the segment first meets one of its shapes (cm from From), nearest first. Only shapes on Bones (every bone's when Bones is empty); never a
+	 *  surface or the ground. A segment that starts inside a shape meets it at 0. False only for a pose of the wrong length. */
+	struct FSegmentHit { int32 Bone = INDEX_NONE; double Distance = 0.0; };
+	bool SegmentHits(const TArray<FTransform>& Global, const FVector& From, const FVector& To, TConstArrayView<int32> Bones, TArray<FSegmentHit>& Out) const;	/** Nearby convex body pairs for predictive kinematic contact. External surfaces are audited separately. */
 	bool NearBodyPairs(const TArray<FTransform>& Global, double Within,
 		TArray<FSeparation>& Out, FString& Error) const;
 	/** THE BODY PAIRS A CHECK OF THIS POSE WOULD REFUSE, by the check's own measure (the first frame's push-out; user, 2026-10-12: "the engine

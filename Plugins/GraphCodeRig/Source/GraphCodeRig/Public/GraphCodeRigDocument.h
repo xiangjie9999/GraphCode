@@ -259,6 +259,16 @@ struct FGcRigJoint
 	 */
 	FGcRigRange TwistsRaised;
 
+	/**
+	 * `everyday=(30, 130)`, `everyday_side=`, `everyday_twists=` (THE COMFORT REPORT, the Move lead 27 Nov 2026): the range everyday tasks use, beside each
+	 * stop (`range=`, `side=`, `twists=`), the same zero (straight), a measured figure with its study in a comment as the stops are. Data only: it limits
+	 * nothing and reaches no native asset; the IK rig carries it as a metadata record (FGcRigEverydayEntry) a `.gcmove`'s comfort line reads to say a
+	 * motion is past everyday use. It must hold the rest pose, as a stop must.
+	 */
+	FGcRigRange EverydayRange;
+	FGcRigRange EverydaySide;
+	FGcRigRange EverydayTwists;
+
 	/** A cross-check on the side its region sits on. */
 	EGcRigCloses Closes = EGcRigCloses::Unset;
 
@@ -794,6 +804,8 @@ struct GRAPHCODERIG_API FGcRigDocument
 	TArray<FGcCharacterContact> Contacts;
 	TArray<FGcCharacterGrip> Grips;
 	TArray<FGcRigMorph> Morphs;
+	/** `limbs { }`: the names a clip writes for a declared limb, with the contact a plant through each holds (FGcCharacterLimb). */
+	TArray<FGcCharacterLimb> Limbs;
 
 	/** The raw text, kept so a built asset's `rig:` provenance line can carry a digest of it. */
 	FString SourceText;

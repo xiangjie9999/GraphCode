@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GraphCodeGarmentPlace.h"
 
 /**
  * The runtime cloth of an `[as=cloth]` build said in the recipe (G1 slice 2, skirt S16; the lead's rulings of 17 Nov, "the runtime cloth as keys
@@ -15,6 +16,24 @@
  * Ranges are the ENGINE'S own clamps (`UPROPERTY` meta of `UChaosClothConfig` / `UChaosClothSharedSimConfig`, UE 5.7
  * `Plugins/ChaosCloth/Source/ChaosCloth/Public/ChaosCloth/ChaosClothConfig.h`), never picked (check G1-10): a value outside one is refused.
  */
+/**
+ * One `hang(chaos=(Key=value, ...))` entry (STIFF1, 1 Dec; the owner: "why not just expose based on unreal settings?"): a Chaos cloth property
+ * by Unreal's own name and in Unreal's own units, written over what the build derived (stiff1-chaos-passthrough.md). The parse keeps it as
+ * written; the cloth asset writer checks the name, kind and range against the engine's own (GraphCodeGarmentChaosKeys.inl) and writes it.
+ */
+struct FGcGarmentChaosOverride
+{
+	/** The key as written (matched to the engine's case-insensitively, said in the engine's spelling). */
+	FString Key;
+	/** One value (a number, a whole, true/false as 1/0), two (a weighted pair: low, high) or three (a vector). */
+	TArray<double> Values;
+	/** Written as true / false. */
+	bool bBool = false;
+	/** The value as written, for the notes. */
+	FString Spelling;
+	int32 Line = 0;
+};
+
 struct FGcGarmentClothSolverWords
 {
 	/** `damping=` and `local_damping=`: 0 to 1 (`DampingCoefficient` line 287, `LocalDampingCoefficient` line 296: ClampMin 0, ClampMax 1). */
@@ -75,11 +94,70 @@ struct FGcGarmentClothSolverWords
 	 */
 	TOptional<double> SpacingCm;
 
+	/** L2 (1 Dec): `release=12cm` - how far below the hold the cloth takes to come free. A point d cm below its hold may leave its skinned place
+	 *  by at most 2 x d x d / release cm (under 0.1 cm the engine holds it outright) until d reaches release, where that limit meets the 2d its
+	 *  own tether allows and it is free as before - no hinge line where the held cloth meets the free (the robe's stiff-bell-then-flap, hf-01;
+	 *  wd-20). Unset: held above the plane, free below, as before. 1 to 60 cm. (Not `grade=`: that is `faced()`'s seam trim.) */
+	TOptional<double> ReleaseCm;
+	static constexpr double LeastReleaseCm = 1.0;
+	static constexpr double MostReleaseCm = 60.0;
+	/** The engine holds a point outright under this max distance (ChaosClothingSimulationCloth.cpp, ClothTetherData.cpp: below 0.1 an anchor). */
+	static constexpr double HeldUnderCm = 0.1;
+
+	/** The most a point `BelowCm` below its hold may leave its skinned place under `release=` (`ReleaseCm`): 0 where the engine would hold it anyway,
+	 *  negative where it is free. */
+	static double ReleaseLimitCm(const double BelowCm, const double ReleaseCm)
+	{
+		if (BelowCm >= ReleaseCm) { return -1.0; }
+		const double Limit = 2.0 * BelowCm * BelowCm / ReleaseCm;
+		return Limit < HeldUnderCm ? 0.0 : Limit;
+	}
+
+	/** L2 (1 Dec; the lead: a GENERAL hold, l2-hold-region.md): `at=$Cuff_L` or `at=($Cuff_L, $Cuff_R)` on a LATER hang() line - the cloth also held
+	 *  AT each place: a ring that is one of the cloth's own open edges holds that edge wherever the hang left it (a wide sleeve's cuff on the wrist,
+	 *  hf-01); any other ring a band round it. As written, without `$`. Empty: held at `from=` alone, as before. */
+	TArray<FString> AtPlaces;
+
+	/** L2 (1 Dec): `drift=0.5cm` - the hold is partial: its cloth may move up to that far from its skinned place instead of not at all; `release=`
+	 *  then adds to it. 0.1 to 50 cm (under 0.1 the engine holds a point outright). Unset: held outright. */
+	TOptional<double> DriftCm;
+	static constexpr double LeastDriftCm = 0.1;
+	static constexpr double MostDriftCm = 50.0;
+
+	/** One painted MaxDistance stop. A ring without a place sets its full-round baseline. */
+	struct FDriftStop
+	{
+		FString Ring;
+		TOptional<FGcGarmentPlace> Place;
+		double Cm = 0.0;
+	};
+	TArray<FDriftStop> DriftStops;
+	FString DriftProfile;
+
+	bool HasPaintedDrift() const { return !DriftStops.IsEmpty() || !DriftProfile.IsEmpty(); }
+
+	static bool IsPaintDistance(const double Cm)
+	{
+		return Cm == 0.0 || (Cm >= LeastDriftCm && Cm <= MostDriftCm);
+	}
+
+	/** `chaos=(XPBDAnisoBendingStiffnessWarp=0.3, Drag=(0.05, 0.2), UseCCD=true)` (STIFF1, 1 Dec): Chaos cloth properties by Unreal's own
+	 *  names, written LAST over what the build derived from `fabric()` and its own defaults - the game cloth only (the build's own drape does not
+	 *  read it, as no hang() runtime word does). Empty: nothing written, the asset as before. */
+	TArray<FGcGarmentChaosOverride> Chaos;
+
+	/** The game cloth's own words (the cloth's, not a hold's): any written. */
+	bool HasRuntimeWords() const
+	{
+		return Damping.IsSet() || LocalDamping.IsSet() || Iterations.IsSet() || Substeps.IsSet() || bCcd || bSelfOff || SelfCm.IsSet() || bRepair
+			|| SpacingCm.IsSet() || HasPaintedDrift() || !Chaos.IsEmpty();
+	}
+
 	/** No key written: the asset is the build's without words, byte for byte. */
 	bool IsEmpty() const
 	{
 		return !Damping.IsSet() && !LocalDamping.IsSet() && !Iterations.IsSet() && !Substeps.IsSet() && !bCcd && !bSelfOff && !SelfCm.IsSet() && !bRepair
-			&& !SpacingCm.IsSet();
+			&& !SpacingCm.IsSet() && !ReleaseCm.IsSet() && AtPlaces.IsEmpty() && !DriftCm.IsSet() && !HasPaintedDrift() && Chaos.IsEmpty();
 	}
 
 	/** The spacing the game cloth is simulated at: the written one, or the build's own. */

@@ -15,6 +15,7 @@ struct FGcHumanBodyLevel;
 struct FGcGarmentBuiltRing;
 struct FGcGarmentChaosFabric;
 struct FGcGarmentClothSolverWords;
+struct FGcGarmentSkinWords;
 
 /**
  * The vertices of one part placed on a garment, and how they move with the body: at `Stiffness` 1 every
@@ -46,6 +47,44 @@ struct FGcGarmentFabricLook
 	UTexture2D* WeaveMask = nullptr;
 };
 
+/**
+ * BONE1 (1 Dec): where a skinned garment's own swinging chains go, resolved by the build from its `bones()` step (`FGcGarmentBoneWords`) and
+ * handed to `WriteSkinned`. Zero counts and spacings are derived there from the cloth and the fabric, and said in the note.
+ */
+struct FGcGarmentBonePlan
+{
+	/** The middle of the ring the chains hang from, in the body's space; its height is where the chains start. */
+	FVector RootCentre = FVector::ZeroVector;
+	/** `round=`: the part of the round (radians about the vertical through `RootCentre`, `AngleFrom` to `AngleTo` counter-clockwise from +X). */
+	TOptional<double> AngleFrom;
+	TOptional<double> AngleTo;
+	/** `to=`: the height the chains end at. Unset: the cloth's lowest point. */
+	TOptional<double> EndZ;
+	int32 Chains = 0;
+	int32 Joints = 0;
+	double EveryRoundCm = 0.0;
+	double EveryDownCm = 0.0;
+	/** 0..1, the rig's meaning. */
+	double Dynamic = 1.0;
+	/** The body's bones the chains meet (their Physics Asset bodies), already resolved from `collide=` words. */
+	TArray<FName> Collide;
+	/** The fabric's weight, g/m2, for the chain bodies' mass; 0 unstated. */
+	double WeightGsm = 0.0;
+	/** The recipe's path, for the stamp Move's relax and bake read (`GraphCodeRig.Source`). */
+	FString Source;
+	/** BONE1 step 2, appended. `dynamic=$P` / `decay=$P`: (top-to-hem fraction, 0..1 amount) keys; empty, `Dynamic` / `DecayShare` alone. */
+	TArray<TPair<double, double>> DynamicKeys;
+	TArray<TPair<double, double>> DecayKeys;
+	/** `decay=`: the share of a swing lost a second, 0..0.99; below 0 unwritten (from the fabric's weight). */
+	double DecayShare = -1.0;
+	/** `swing=` / `twist=` in degrees; below 0 unwritten (35, the hem joint 45; and 10). */
+	double SwingDeg = -1.0;
+	double TwistDeg = -1.0;
+	/** `gravity=` as a share of the world's; `smooth=` as a share of the way down. */
+	double Gravity = 1.0;
+	double Smooth = 0.15;
+};
+
 /** How a build's mesh becomes an asset: one writer for the garments and the ring overlay. */
 class GRAPHCODEGARMENT_API FGcGarmentAsset
 {
@@ -63,27 +102,41 @@ public:
 	/**
 	 * `[as=skeletal]`: the mesh skinned to `Body` — each vertex weighted as the nearest skin is, on the
 	 * body's own skeleton — and written as a skeletal mesh with a detail level for each of `BodyLevels`
-	 * (`Levels`), each drawn from the body's own screen size, rebuilt in place like `Write`, and dressed as `Write` dresses.
+	 * (`Levels`), each drawn from the body's own screen size, rebuilt in place like `Write`, and dressed as `Write` dresses. `Skin`: the
+	 * garment's `skin()` words for the weight transfer (`Weight`); null, today's transfer. `Bones` (BONE1, 1 Dec): the garment's own swinging
+	 * chains - written on its own skeleton `SKEL_<name>` with `PA_<name>` and a post-process `ABP_<name>` beside it, notes in `OutNotes`; null,
+	 * the asset as before.
 	 */
 	static bool WriteSkinned(UDynamicMesh* Mesh, USkeletalMesh* Body, const TArray<FGcHumanBodyLevel>& BodyLevels,
 		const FString& PackagePath, const FGcGarmentAssetProvenance& Stamp, FString& OutError,
 		const TArray<FGcGarmentStiffPart>& Parts = {}, UMaterialInterface* Material = nullptr, bool bSave = true, UMaterialInterface* InsideMaterial = nullptr,
-		const TArray<UMaterialInterface*>& Palette = {});
+		const TArray<UMaterialInterface*>& Palette = {}, const FGcGarmentSkinWords* Skin = nullptr, const FGcGarmentBonePlan* Bones = nullptr,
+		TArray<FString>* OutNotes = nullptr);
 
 	/**
 	 * A weighted garment's detail levels, one for each of the body's (`GC-GARMENT-METAHUMAN.md` §7, garment levels):
 	 * the first `Mesh` itself, each after it simplified to the body's own share of triangles there; and at every level
 	 * a bone the body does not pose there hands its weight to its nearest parent that it does, as the engine folds a
 	 * removed bone into its parent. No levels: `Mesh` alone.
+	 * INF1 (1 Dec): with `Body`, every level after the first keeps at most as many bones on a vertex as the body itself skins with at that
+	 * level (its render data's), the strongest, renormalised - the copied weights carry up to 12 at every level (the engine transfer's ceiling).
 	 */
-	static TArray<TStrongObjectPtr<UDynamicMesh>> Levels(UDynamicMesh* Mesh, const TArray<FGcHumanBodyLevel>& BodyLevels);
+	static TArray<TStrongObjectPtr<UDynamicMesh>> Levels(UDynamicMesh* Mesh, const TArray<FGcHumanBodyLevel>& BodyLevels, USkeletalMesh* Body = nullptr);
 
 	/**
 	 * The mesh weighted as the skin it lies on is, with the body's bones — what `WriteSkinned` writes, and what
-	 * an `[as=outfit]` line hands the wardrobe writer. `PackagePath` names the asset in a refusal.
+	 * an `[as=outfit]` line hands the wardrobe writer. `PackagePath` names the asset in a refusal. `Skin` (W3, 1 Dec): the `skin()` words,
+	 * each set key replacing one option of the engine's transfer; null or empty, today's transfer.
 	 */
 	static bool Weight(UDynamicMesh* Mesh, USkeletalMesh* Body, const FString& PackagePath, FString& OutError,
-		const TArray<FGcGarmentStiffPart>& Parts = {});
+		const TArray<FGcGarmentStiffPart>& Parts = {}, const FGcGarmentSkinWords* Skin = nullptr);
+
+	/**
+	 * W3 (1 Dec): the largest change of weights across one edge of a weighted `Mesh` - half the sum over bones of its two ends' difference, 0 the
+	 * same weights, 1 none shared - where it is, and how many edges change by more than half, for the build's notes (a torso-to-arm tear at an
+	 * armpit reads near 1). Reads only.
+	 */
+	static FString LargestWeightChange(UDynamicMesh* Mesh);
 
 	/**
 	 * What the weights came to, read at the garment's rings, for the build's notes (field report GC-02, 2026-10-23: the author
@@ -96,12 +149,19 @@ public:
 	static void WeightNotes(const UDynamicMesh* Mesh, USkeletalMesh* Body, const TArray<const FGcGarmentBuiltRing*>& Rings,
 		const TSet<FString>& Seams, int32 Line, TArray<FString>& OutNotes);
 
+	/** Also counts full-detail garment vertices weighted to bones the body no longer poses at each lower LOD. */
+	static void WeightNotes(const UDynamicMesh* Mesh, USkeletalMesh* Body, const TArray<FGcHumanBodyLevel>& BodyLevels,
+		const TArray<const FGcGarmentBuiltRing*>& Rings, const TSet<FString>& Seams, int32 Line, TArray<FString>& OutNotes);
+
 	/**
 	 * `[as=cloth]` (GC-GARMENT-CLOTH.md §B): a Chaos Cloth Asset on `Body`'s skeleton that simulates in the game — `Mesh` drawn at
 	 * each of `BodyLevels` as `[as=outfit]`'s cloth is, every level over `Middle`, the cloth's middle, both weighted from the skin;
 	 * each point of `Middle` held to the body or free by `MaxDistanceCm` (0 held), colliding with `Body`'s Physics Asset.
 	 * `DensityKgPerM2` 0 and `Friction` below 0 keep the engine's. Rebuilt in place, stamped and saved as `Write` does.
 	 */
+	/** An asset another writer made and this build changed, saved where it lies (COL1: the outfit's `_Physics` with its skin collider). */
+	static bool SaveChanged(UObject* Asset, FString& OutError);
+
 	/**
 	 * `[as=cloth]`'s middle weighted from the skin as `Weight` weights, and held: its `MaxDistance` weight layer, each point's
 	 * `MaxDistanceCm` (0 held). What `WriteCloth` simulates, and what an outfit built `[as=cloth]` hands its cloth writer.

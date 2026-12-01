@@ -1,6 +1,6 @@
 # Human movement: stairs and ladders
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: how a person climbs and descends stairs and uses a ladder.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: how a person climbs and descends stairs and uses a ladder.
 
 This guide says how stairs are built, how fast people climb them, what the leg does, where the foot lands, how the
 trunk leans and how the handrail is used. It also gives the design rules for ladders. How to author a climb is
@@ -20,10 +20,6 @@ Most rows name their staircase. Read a number against its stair. The staircases 
 18 cm riser / 28.5 cm tread (Protopapadaki 2007); 22 / 28 cm (McFadyen and Winter 1988, three men); 18 / 25.5 cm, seven
 steps (Miyasike-daSilva 2016); riser conditions 85, 170 and 255 mm (Foster 2014, listing only). Copy a whole
 consistent set from one row. Never mix values from different rows into one pose.
-
-**This guide also uses two further research notes.** The stairs note defers the paired joint angles at foot contact and
-the pelvis position to a note on stair climbing, and it points to a note on swing-toe clearance for the trailing leg.
-Rows from them say "second note".
 
 ## What a correct-looking result is
 
@@ -220,7 +216,7 @@ walk on stairs. Use them for what they do, and use this guide for numbers to che
 
 | You want | Where | What this guide adds |
 |---|---|---|
-| One step up, each foot landing flat on a tread | [STAIRS.md section 2](STAIRS.md#2-one-step-up): `Step = ground(z=18)`, `plant(leg_R, on=$Step, contact=Sole_R, drive=Root, weight=$OnStepR)` | The riser comes from the code table for your setting. The step takes about 0.5-0.8 s at the cadences above (*derived*) |
+| One step up, each foot landing flat on a tread | [STAIRS.md section 2](STAIRS.md#2-one-step-up): `Step = ground(z=18)`, `plant(leg_R, on=$Step, contact=Sole_R, drive=Root, weight=$OnStepR)` on the measured RifleMan rig | The riser comes from the code table for your setting. The step takes about 0.5-0.8 s at the cadences above (*derived*) |
 | A rolling foot on a tread | `plant(..., roll=(Heel_R, Ball_R, Toe_R))` on `ground()` planes ([WALK-AND-RUN.md](WALK-AND-RUN.md)) | STAIRS.md says its stair clips have not been rebuilt or measured with `roll=` |
 | The next step, or a flight | [STAIRS.md sections 3 and 3b](STAIRS.md#3-the-next-step-the-next-clip-or-the-same-one) | Check each clip's last frame against the next riser |
 | Toe clearing the riser's nose | The swing: hip held back, then knee folded, then ankle lifts the toes (STAIRS.md section 2) | Matches the human reference that the knee folds early in swing |
@@ -238,7 +234,7 @@ walk on stairs. Use them for what they do, and use this guide for numbers to che
   descent you build yourself.
 - Do not turn the missing planner into per-stair angle tables for a request that needs reusable adaptation.
 
-**A handrail, and a ladder.** The guides show no recipe for either. The nearest tools are `reach(arm_R, to=$Point)` to a
+**A handrail, and a ladder.** The guides show no recipe for either. The nearest tools are `reach(arm_r_limb, to=$Point)` to a
 point on a rail (`point(bone=..., at=(...))`, [POSES.md](POSES.md#hold-an-object-while-moving)) and `grab` on a surface.
 Neither has been built for a rail or a rung here. A rung is not a plane, so `ground(z=...)` as a tread would hold a foot
 at a height but says nothing about where on the rung it stands. Do not claim a ladder climb works until it has been
@@ -248,24 +244,23 @@ built and looked at.
 
 ## What is not known yet
 
-From the research notes' own gaps. Do not fill these with guesses.
+Do not fill these with guesses.
 
 - **Stairs:** the hand and forearm position on the rail, when the hand reaches for it, trunk angle in natural ascent
   (only the effect of a deliberate lean is given), arm swing, the swing leg's path (only that the knee folds early),
   and any ascent foot-placement fraction against the tread.
 - **The paired contact angles come from two retained subjects** and explicit event definitions. Exact first physical
   contact, the excluded files' processing history, a population normal range and the mapping to a native rig's axes are
-  unverified. 41 of 64 screened trials passed the provenance check; the rest are excluded for processing differences,
-  not because those subjects moved wrongly.
+  unverified.
 - **Ladder: the "three points of contact" rule, the hand-foot sequence, climbing rhythm and the body's distance from
-  the rungs are in none of the sources read.** The OSHA quick-card PDF was unreadable and the NIOSH page returned 404.
+  the rungs are in none of the sources read.**
   There is no measured ladder-climbing posture here. Do not invent a hand-foot sequence.
 - **Handrail height for a ladder-type device** is only the 30-34 in alternating-tread rule.
 - **Not in GraphCode:** descent, ladders, a handrail, finding a tread or a nose, and a balance control.
 
 ## Sources
 
-All read 2026-10-07 through web fetches, unless the entry says otherwise. Rows name author and year.
+Rows name author and year.
 
 **Stairs: geometry and codes**
 
@@ -300,7 +295,7 @@ All read 2026-10-07 through web fetches, unless the entry says otherwise. Rows n
 
 **Paired contact angles and pelvis position (second note), and the trailing swing (swing-toe clearance note)**
 
-- Camargo et al., open biomechanics dataset (22 healthy participants, stair heights 10.16, 12.7, 15.24 and 17.78 cm): https://www.epic.gatech.edu/opensource-biomechanics-camargo-et-al/. Only subjects AB06 and AB10 passed the provenance screen. The angles and positions in this guide were computed from that dataset by an earlier research agent (marked M above), not published by Camargo et al.
+- Camargo et al., open biomechanics dataset (22 healthy participants, stair heights 10.16, 12.7, 15.24 and 17.78 cm): https://www.epic.gatech.edu/opensource-biomechanics-camargo-et-al/. Only subjects AB06 and AB10 passed the provenance screen. The angles and positions in this guide were computed from that dataset (marked M above), not published by Camargo et al.
 - Bergmann et al. 2009 (14 healthy participants, 15 cm risers, 23 cm treads): https://pmc.ncbi.nlm.nih.gov/articles/PMC2684094/
 - Riener et al. primary abstract, forefoot-first stair contact: https://pubmed.ncbi.nlm.nih.gov/11809579/
 
@@ -309,4 +304,3 @@ All read 2026-10-07 through web fetches, unless the entry says otherwise. Rows n
 - OSHA 1926.1053 ladders: https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.1053
 - OSHA 1910.23 ladders: https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.23
 
-Results that were fetched but gave no usable numbers, or errored (403, 404, 500, reCAPTCHA, unreadable PDF), were not used.

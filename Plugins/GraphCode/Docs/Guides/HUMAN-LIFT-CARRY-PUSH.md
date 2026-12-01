@@ -1,6 +1,6 @@
 # Human movement: lifting, carrying, pushing and pulling
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: how a person lifts, carries, pushes and pulls.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: how a person lifts, carries, pushes and pulls.
 
 This guide says what a body does when it picks a load up off the floor, carries it, and pushes or pulls a cart. It
 gives joint angles, the order and timing of events, how far the load sits from the body, and where the hands go. It
@@ -165,12 +165,12 @@ have is the parts. Use them with the numbers above.
 
 | You want | Use | Notes |
 |---|---|---|
-| Legs bending as the hips drop, feet staying put | `plant(leg_R, on=$Floor, contact=Sole_R, weight=...)` and `swing` on thigh, calf and foot, per [ANIMATION.md](ANIMATION.md#compose-movement-in-stages) | The guide's rule: prefer `plant()` on the floor with the rig's sole contacts, so the IK bends the knees as the hips drop |
+| Legs bending as the hips drop, feet staying put | `plant(leg_r_limb, on=$Floor, contact=Sole_R, weight=...)` and `swing` on thigh, calf and foot, per [ANIMATION.md](ANIMATION.md#compose-movement-in-stages) | The guide's rule: prefer `plant()` on the floor with the rig's sole contacts, so the IK bends the knees as the hips drop |
 | A deep squat that needs more ankle than the rig has | `shift(Root, ...)` to move the hips back, and lean the trunk forward over them | ANIMATION.md: do not push the ankle past its range. A squat needs about 135° of knee flexion; check the rig's `calf` range allows it (RifleMan's allows (-5, 150), [STAIRS.md](STAIRS.md)) |
 | The knee, hip and back leading in order | `swing` on `thigh` fold, `calf` fold and `spine_01..03` fold, each with its own `profile`, started in the order above | Joint mapping: [WALK-AND-RUN.md](WALK-AND-RUN.md#2-draw-the-legs-in-place). Check every sign with a one-pose test |
 | A trunk lean | `swing(spine_0N, axis=fold, by=...)`. On a rig built like RifleMan a positive fold leans forward | Backpack lean: 13.4°-18.3° of flexion in the children's study (zero not stated) |
-| A hand on the thigh while lifting | `reach(arm_R, to=$Point)` to a point on the thigh bone, `point(bone=..., at=(...))` ([POSES.md](POSES.md#hold-an-object-while-moving)) | Reaching a body-attached point is supported by the guides. Not built for this |
-| Two hands on a box | The two-hand method of [HANDS.md Step 9](HANDS.md#step-9-a-rifle-in-both-hands-then-walk-with-it): `reach(arm_R, ...)`, `reach(arm_L, ...)`, `collision(self, $Box)` | The nearest built example is a rifle. A box is not built |
+| A hand on the thigh while lifting | `reach(arm_r_limb, to=$Point)` to a point on the thigh bone, `point(bone=..., at=(...))` ([POSES.md](POSES.md#hold-an-object-while-moving)) | Reaching a body-attached point is supported by the guides. Not built for this |
+| Two hands on a box | The two-hand method of [HANDS.md Step 9](HANDS.md#step-9-a-rifle-in-both-hands-then-walk-with-it): `reach(arm_r_limb, ...)`, `reach(arm_l_limb, ...)`, `collision(self, $Box)` | The nearest built example is a rifle. A box is not built |
 | A walk while carrying | [WALK-AND-RUN.md](WALK-AND-RUN.md): lay the held pose over the walk with `clip(from=$Walk) { $Gripped }` | A heavy load's effect on the gait (a shorter step, more double support) is not authored for you. The sources show it only for backpacks |
 | A cart moving | Character movement owns the travel, with `[root_motion]` ([ANIMATION.md](ANIMATION.md#what-each-implemented-instruction-does)) | One owner of travel. Do not let the animation and the game both move the root |
 
@@ -181,7 +181,7 @@ Two cautions from the guides:
 - **Balance is static.** `balance()` keeps the body's mass over the planted soles ([MOVE-BALANCE.md](MOVE-BALANCE.md));
   it does not model a pull's force or momentum. A body that leans back to pull a cart is authored by hand, with
   `balance(..., at=)` to say where its weight should sit.
-- **`[share=]` cannot make a push lean, and it undoes a lean you authored** (measured 2026-10-23, BlueEdge's guard and
+- **`[share=]` cannot make a push lean, and it undoes a lean you authored** (measured on a guard and a
   shove). A share turns the chest's FRONT toward the hand's place; a push's hands are at chest height, so the turn
   levels the chest. A shove key built on a body already folded 25 degrees kept only 17.8 of it with `[share=0.4]` on the
   reach, and its neck base ended 5 cm BEHIND the toe tips; with the share off, the authored fold was kept exactly and the
@@ -191,26 +191,19 @@ Two cautions from the guides:
 
 ## What is not known yet
 
-From the research note's own gaps:
-
-- **Carrying:** no numeric lateral trunk-lean angle for a hand-carried load was found (the one paper that might have
-  held it returned only a verification page). No front-carry arm or elbow angle, no shoulder-carry data and no carry
-  stride-length numbers.
-- **NIOSH 94-110 itself could not be read.** Its PDF is a scanned image or over the size limit. Every NIOSH value above
-  comes from reproductions ([N-UOEH], [N-CCOHS], [N-VULA]).
-- **Lift-off angles** for squat and stoop lifts were not recovered, except the Washmuth definitions.
+- **Carrying:** no numeric lateral trunk-lean angle for a hand-carried load. No front-carry arm or elbow angle, no
+  shoulder-carry data and no carry stride-length numbers.
+- **NIOSH values** above come from reproductions ([N-UOEH], [N-CCOHS], [N-VULA]), not the original report.
+- **Lift-off angles** for squat and stoop lifts: none, except the Washmuth definitions.
 - **Pushing and pulling:** no source gave trunk inclination, body-to-handle distance or foot-to-foot distance in cm or
-  degrees. The HSE guidance PDF (INDG478) returned only encoded data, the Liberty Mutual tables returned a 403, and
-  the searches for numeric lean angles returned nothing usable. Hand-force magnitudes were left out because they do not
-  change the pose.
+  degrees. Hand-force magnitudes were left out because they do not change the pose.
 - **A door's push or pull posture** is not sourced either. See [HUMAN-DOORS-AND-DEVICES.md](HUMAN-DOORS-AND-DEVICES.md).
 - **Not in GraphCode:** no box, cart or load recipe is built, no force or balance verb exists, and the effect of a load
   on gait is not authored for you.
 
 ## Sources
 
-All fetched or searched 2026-10-07 by an earlier research agent. Where a logged URL was cut off ("log cut"), the query
-part is complete and only the trailing `resultType`/`format` parameters are missing. Europe PMC search form:
+Where a URL is marked "log cut", the query part is complete and only the trailing `resultType`/`format` parameters are missing. Europe PMC search form:
 `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=<q>&resultType=core&format=json`.
 
 **Lifting and carrying**

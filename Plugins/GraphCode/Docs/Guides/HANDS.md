@@ -172,24 +172,24 @@ What goes wrong otherwise: swung across first, while it still lies in the palm's
 meets the forefinger's side and hangs down it. For a thumb tucked inside the fist, do the thumb's four
 poses first with its base lifted only about 15 degrees, then the fingers ([POSES.md](POSES.md#close-a-hand-grips-and-fists-that-look-right)).
 
-**A hand rigged from a bare mesh (Route B), measured on the Bigfoot's left hand, 2026-10-21:**
+**A hand rigged from a bare mesh (Route B):**
 
 - **Fold each finger about its crease, not a world word.** Give every finger joint a sided `turns_in=` band at the
   palm-side crease, measured straight out along the palm's normal, and no `closes=`. `closes=down` is world-down: on a
   hand rolled 18 degrees every finger folded 18 degrees off its palm, toward the thumb and into its neighbours, and no
   clip timing could undo it ([RIG.md](RIG.md), Route B step 4).
 - **The thumb's base is three hinges here too** (`thumb_01` across, `thumb_opp` out, `thumb_roll` roll, at one point);
-  a skin made here takes them since 2026-10-21. One joint with fold, side and twist stopped short across.
+  a skin made here takes them. One joint with fold, side and twist stopped short across.
 - **Probe each hinge's sign on the hinge itself, with no collision** (a clip of plain poses added one at a time: out, then
-  rolled, then across, then the knuckle curled). The Bigfoot roll kept the sign its single-joint thumb had, the wrong way
+  rolled, then across, then the knuckle curled). A roll that kept the sign its single-joint thumb had can be the wrong way
   round on the hinge: every curl then turned the thumb away from the fingers, and no order or angle of the other moves fixed
   it. A roll that brings the pad toward the fingers curls the thumb in toward them; one that turns it away curls it outward.
 - **A range counts from straight, and a thumb's base rests off straight.** Ranges worked out about the sculpt's rest (25 back
-  to the forefinger, 10 beyond) need the rest bend the build reports added to the pair: the Bigfoot base rested 12 degrees
+  to the forefinger, 10 beyond) need the rest bend the build reports added to the pair: a base that rested 12 degrees
   across, so `(-35, 38)` stopped the across at 23 ([HUMAN-JOINT-RANGES.md](HUMAN-JOINT-RANGES.md)).
 - **A `contact()` on a chain moves only what is below its first bone.** The across is the base's first hinge (`thumb_01`, on
   Epic's VR hand too), so a thumb touch from that chain moves out, roll and curl but never swings the thumb across: put the
-  across in first by a typed pose. On the Bigfoot hand such a touch also ended 2-5 cm short (the plan, "STATE 22 Oct ~00:40").
+  across in first by a typed pose.
 - **When the middle and end segments outreach the palm's depth** (long fingers), one pose closing knuckle, middle and end
   joints in turn lays a straight tip on the palm before the end joint moves (end joints 8-16 degrees). Give each row its
   own pose with overlapping weights, the end joint starting a little after the middle one:
@@ -239,17 +239,7 @@ Gun = mesh() {
 A grip socket on a bone the motion can move (Epic's VR hand has `palm_r`) lets a clip seat the prop
 by touch (Step 5).
 
-~~A hand with no such bone cannot move the prop against the palm, so put the prop's origin on the
-surface the palm meets instead: the grip's flank at the backstrap's height, measured, rather than the
-backstrap's centre line.~~ **SUPERSEDED 2026-10-13 (user: "ensure and guarantee no more shortcut
-ways").** That fallback is the shortcut that skips the seat. Two agents took it for the MetaHuman sword
-(`BlueEdge_20261013`, 2026-10-13): the sword rode `palm_grip_r` from the reference pose, where the resting
-thumb already lay 1.3 cm inside the handle, and the user called the grip "so weak" (thumb straight off the handle,
-middle finger stopped on the ring finger). ~~Every finger stopped 1.2-1.3 cm inside the handle~~ CORRECTED the same
-day: that figure is the depth of the step the fit TRIED and refused (the "collision form stopped" note), not where the
-finger ended; the fit then bisects back to the touch. Read that note as "the rest of the asked move would have gone
-this deep", never as the final depth. **A hand with no carrier bone
-is not a reason to drop the seat.** Use one of the two routes in "The seat is never skipped" below.
+**A hand with no carrier bone is not a reason to drop the seat.** Do not put the prop's origin on the surface the palm meets instead of seating it: that fallback skips the seat (the resting thumb already lay 1.3 cm inside the handle, and the grip was weak). Use one of the two routes in "The seat is never skipped" below.
 
 ## The seat is never skipped
 
@@ -263,7 +253,7 @@ ways to do that, and nothing else counts:
 2. **The hand moves onto the prop**, as a person picks a thing up: the prop stands FREE in a grip stage
    (a part on the body, no socket), and `reach(arm_r, from=$Palm, to=$Grasp)` lands the open palm on its
    surface (`Grasp` 0.1-0.2 cm out along the prop's grip socket). The MetaHuman's route: no new bone,
-   because the arm is the carrier. Precedent: `KitchenCup_20261011/KitchenCupKeys.gcmove` (`A_CupKeyGrip`).
+   because the arm is the carrier. The `A_CupKeyGrip` precedent in `KitchenCup_20261011/KitchenCupKeys.gcmove` uses `arm_r`, the collarbone chain. For a wrist-ending reach use `arm_r_limb` with the same palm frame.
    A clip that plays the hold afterwards reads only the finger bones from that key
    (`pose(source=<key>, bones=<the hand's finger and thumb bones>)`) with the prop attached at the same
    palm place.
@@ -277,9 +267,9 @@ says either of these:
 | The note says | What it means | What to do |
 |---|---|---|
 | `collision surface '$X' rests deeper than that inside the skin in the reference pose (...)` | The prop starts inside the hand; every finger may now end that deep in it | Stop. Take route 1 or 2 above. Never accept the build |
-| `collision form stopped '<finger>' where it touched; the rest of its asked move was refused (... '$X' is N cm inside the skin ...). That depth is where the asked pose would have gone, not where it stopped` | The finger stopped ON the prop; N is how far past it the pose asked, which is what asking past is for (["Reading the stop note"](#holding-on-a-metahuman-body-what-the-vr-hand-has-that-a-body-lacks-2026-10-13)) | Nothing, if the final audit passes. Judge the hold from renders |
+| `collision form stopped '<finger>' where it touched; the rest of its asked move was refused (... '$X' is N cm inside the skin ...). That depth is where the asked pose would have gone, not where it stopped` | The finger stopped ON the prop; N is how far past it the pose asked, which is what asking past is for (["Reading the stop note"](#holding-on-a-metahuman-body-what-the-vr-hand-has-that-a-body-lacks)) | Nothing, if the final audit passes. Judge the hold from renders |
 
-The note does not give a finger's final depth (wording before 2026-10-13 did not say so, and two agents misread it).
+The note does not give a finger's final depth.
 The final audit refuses a finger left inside; look at the hold from the palm side, the back of the hand and from
 below, before saying a grip is done.
 
@@ -430,7 +420,7 @@ How each step works, and why it is written that way:
   (`palm_r`) 5 cm out of the palm, and `Seat`, a collision pose, brings it back until the gun touches. The axis is
   this hand's own "out of the palm", measured once. Do not seat on a region of skin (`contact($Gun.Web,
   on=web_fold_r)`): that region's nearest point here rides the thumb, so it moved as the thumb opened and closed and
-  left the gun 1 cm low, where the little finger could only poke the grip with its tip (2026-10-06).
+  left the gun 1 cm low, where the little finger could only poke the grip with its tip.
 - **The trigger finger lies along the frame before the other fingers close,** so the gun is gripped with it out of
   the way, as a shooter's is.
 - **A collision pose closes a finger knuckle first,** then its middle joint, then its tip. On this grip that wraps
@@ -521,10 +511,12 @@ side, the hold's first frame and the grab's last differed by at most 3 pixels.
 
 ## Step 9: a rifle in both hands, then walk with it
 
-Three files, each built from the last one's end (`RifleWalk_20261003`, built and looked at 2026-10-04):
+Three files, each built from the last one's end (`RifleWalk_20261003`, built and looked at):
 **Ready** places the rifle and the support palm with the hands open, **Grab** closes the fingers, and
 **Walk** walks with the grab's last frame. Ready takes about 20 s to build, Grab about 100 s, Walk
 about 75 s for both its clips.
+
+The RifleMan rig declares `arm_R` and `arm_L` directly as three-joint shoulder-to-hand chains. On the MetaHuman rigs that declare `arm_r_limb` and `arm_l_limb`, copy those names and carry across the butt frame and palm contact.
 
 **Ready: say where the rifle goes, not the hand.**
 
@@ -574,8 +566,8 @@ Walk = clip(frames=34) {
   swing(thigh_r, axis=fold, by=$Hip)
   swing(thigh_l, axis=fold, by=$Hip) [phase=0.5]
   ...                                            # knee, ankle and ball the same way
-  plant(leg_R, on=$Floor, contact=Sole_R, drive=Root, weight=$OnGroundR)
-  plant(leg_L, on=$Floor, contact=Sole_L, drive=Root, weight=$OnGroundL)
+  plant(leg_R_limb, on=$Floor, contact=Sole_R, drive=Root, weight=$OnGroundR)
+  plant(leg_L_limb, on=$Floor, contact=Sole_L, drive=Root, weight=$OnGroundL)
 }
 Gripped = pose(source=/Game/GraphCodeExamples/RifleWalk_20261003/A_RifleGrab) { }
 Carry  = clip(from=$Walk) { $Gripped }
@@ -584,7 +576,7 @@ Carry4 = clip(from=$Carry, repeat=4) { }
 
 - `plant(..., drive=Root)` holds each foot where it landed while it bears weight and moves the body
   over it, so a standing foot never slides and the stride length is whatever the legs make.
-- **Measured 2026-10-07: with `contact=Sole_R` this walk's planted foot stands 6.3 cm above the floor.** An ordinary
+- **Measured: with `contact=Sole_R` this walk's planted foot stands 6.3 cm above the floor.** An ordinary
   plant keeps the goal bone's (the toe's) turn from the heel-strike frame, and the heel contact hangs 22 cm off it.
   Plant a walking foot with `roll=(Heel_R, Ball_R, Toe_R)` and contacts on their own bones instead: the same legs then
   stand on the floor and roll heel to toe ([WALK-AND-RUN.md](WALK-AND-RUN.md), example `RollWalk.gcmove`). This shipped
@@ -602,9 +594,7 @@ Carry4 = clip(from=$Carry, repeat=4) { }
 ## The `grab()` route: named pads on a rig without skin-hull bodies
 
 Steps 3 and 5 close a hand with collision forms and need a hand with skin-hull bodies. For a rig without them, `grab` closes named pad
-contacts on a fixed surface: this is that route, step by step (the first grip proof, a static target). It was written in
-[ANIMATION.md](ANIMATION.md) as "Make a hand grip a sword" and moved here, word for word, on 2026-10-20 (a DOC-STRUCTURE split of
-that guide). Where the hand has skin-hull bodies, use Steps 3 and 5 and
+contacts on a fixed surface: this is that route, step by step (the first grip proof, a static target). Where the hand has skin-hull bodies, use Steps 3 and 5 and
 [POSES.md](POSES.md#close-a-hand-grips-and-fists-that-look-right) instead.
 
 1. Position the wrist and arm near the hilt with the palm facing appropriately. Use the rig's actual
@@ -682,10 +672,7 @@ attachment events.
 |---|---|---|
 | `form fitting needs a legal starting pose: '$Gun' is 0.61 cm inside the skin of 'index_01_l'` | The first frame already overlaps; a collision pose can only stop motion, not undo a start inside | Open the hand first (`fold` negative), start the prop away and seat it, or bring the hand in with a reach weight that rises from 0 |
 | `self-collision in 'Grab' at frame 0: 'spine_01' intersects 'upperarm_l_twist_02'` | A `collision=(self, ...)` pose checks every body pair of the whole character, not just the hand | Start the arms clear of the torso; a clip line that only the prop should stop is `collision($Gun)` |
-| `... (allowed 0.000000 cm, their overlap at rest)` between hulls standing well off the skin | Before the plugin update of 2026-10-04 a rolled arm's twist helpers counted as rigid with it, so the arm's skin check fell back to its hulls | Update the plugin; the pair is then checked on the skin |
-| `form fitting needs a legal starting pose: '$Gun' is 0.73 cm inside the skin of 'upperarm_r_twist_01'` on a clip that starts from another's last frame | Before the plugin update of 2026-10-04 the checks saw twist helpers unrolled, while the clip bakes their roll, so the earlier clip passed and the later one did not | Update the plugin and rebuild the earlier clip |
 | `'foot_r' intersects 'toe_r' ... their overlap at rest` in a walk | A bare toe (no region, no limit) was checked against the foot across the ball | Update the plugin and rebuild the `.gcrig`: a bare end bone now rides its parent |
-| A socket edited in the `.gcrig` changes nothing in the clips | Before 2026-10-04 each rebuild added its sockets beside the old ones, and the engine used the first | Update the plugin and rebuild the `.gcrig` once: it now replaces them |
 | `reach 'arm_L': ... it ends 33 cm from its place` with joints at their limits | The place is out of that chain's reach | Move the socket or the start pose; on a body, root the arm chain at the upper arm (Step 2) |
 | No error, but a finger lies flat along the grip, bent only at its knuckle (`collision form stopped '<finger>_02_r'` near frame 0) | A collision pose closes a finger knuckle first, and on a thick grip the straight finger lands flat before its middle joint can curl | Curl the middle and end joints first, in a step of their own, then close the knuckle (Step 6, "A collision pose closes a finger knuckle first") |
 | `WARNING joint limit ... clamped` | A pose asked past the joint's range | Expected when asking past an object; otherwise the sign or axis is wrong: probe it (Step 1) |
@@ -703,9 +690,9 @@ side (where a fingertip can pass through a guard unnoticed) and from the fingert
 clip and watch the order: fingers before thumb, thumb sideways before it folds. A pose that reads
 right in one view and wrong in another is wrong.
 
-## Holding on a MetaHuman body: what the VR hand has that a body lacks (2026-10-13)
+## Holding on a MetaHuman body: what the VR hand has that a body lacks
 
-> **The fast route for a sword or any handle (20 Nov 2026):** [HOLDING-A-SWORD.md](HOLDING-A-SWORD.md), a copy-and-adapt recipe with a paste-in preset block, [../Examples/SwordGrip/SwordGrip.gcmove](../Examples/SwordGrip/SwordGrip.gcmove).
+> **The fast route for a sword or any handle :** [HOLDING-A-SWORD.md](HOLDING-A-SWORD.md), a copy-and-adapt recipe with a paste-in preset block, [../Examples/SwordGrip/SwordGrip.gcmove](../Examples/SwordGrip/SwordGrip.gcmove).
 
 The hammer, sword and pistol holds above were built on Epic's VR hand, whose `.gcrig` was made for holding. A
 MetaHuman body is not, and the same lines give a weak grip on it until its rig gets the same four things
@@ -717,28 +704,17 @@ MetaHuman body is not, and the same lines give a weak grip on it until its rig g
 | two extra thumb hinges at its base (`thumb_opp_r`, `thumb_roll_r`), so the thumb opposes and its contact lands (0.001 cm) | `thumb_01` folds 44 degrees off its own axes, the IK rig approximates that limit as +-20, and the thumb cannot come across a slim handle (contact stopped 1.32 cm short) | **owed:** the same second hinges in the body's `.gcrig` (a second hinge on a kept skin is built) |
 | finger bodies fitted to its own skin (`physics_asset() [bodies=hull, gives=0.35]`) and measured pads | finger collision inferred on the fly from skin weights; 23 neighbour pairs already overlap at rest, so fingers block each other and the final audit refuses their overlap (pinky/ring 0.40 cm) | **owed:** a fitted hull physics asset for the body's fingers |
 
-**What holds on this body today (2026-10-13, `BlueEdge_20261013/MetaHumanGripFirm.gcmove`, built in 18 s):** the hammer's
+**What holds on this body today:** the hammer's
 open and seat (`Away` then `Seat` on `palm_r`), then the four fingers and the thumb as PLAIN poses asked to a full fist over
 the clip, and `collision(self, $Blade)` last. The collision line puts each joint where it was asked and slides it out of
 what it is in: onto the handle's surface, and the middle finger past the ring finger. With the fingers as COLLISION poses
 instead (`pose(collision=(self, $Blade))`), the middle finger froze where its tip first met the ring finger's, short of the
-handle (the user: "why the middle finger doesn't curl fully"). This is "a fist first, then the sword in it" (the user)
+handle. This is "a fist first, then the sword in it"
 with `collision()` cleaning up, HANDS.md's "Holding any weapon" step 5. Look at it with the arm raised
 (`GripShow.gcmove`): hanging at the thigh, half the cameras land inside the body.
 
-~~**A GraphCode gap, not a recipe choice:** a clip fits ALL its collision poses against ONE set, the union of every
-pose's `collision=` and every `collision()` line. So "the fingers stop on the handle, then the thumb stops on the
-fingers" cannot be written in one clip: the thumb's `self` stops the fingers on each other. Until each pose keeps its
-own set, write it as two clips, the second starting from the first's last frame with `pose(source=)`.~~
-**Measured 2026-10-25: not a gap a per-pose set closes.** A clip still fits all its collision poses against the union of
-their targets, but fingers whose pose leaves out `self` pass into each other as they curl, and the final audit refuses it
-on both hands (the VR hand's middle and index tips 0.41 cm, 0.35 allowed; this body's ring and little finger 0.40), so the
-two-clip way above fails at its first clip too. Close the fingers and then the thumb as plain poses timed one after the
-other and end with `collision(self, $Blade)`, as above: it slides each finger onto the handle and off its neighbour
-(Docs/GC-MOVE-COLLSET-PLAN.md has the record).
+**A clip fits all its collision poses against the union of their targets, and a per-pose set does not close that.** Fingers whose pose leaves out `self` pass into each other as they curl, and the final audit refuses it on both hands (the VR hand's middle and index tips 0.41 cm, 0.35 allowed; this body's ring and little finger 0.40). Close the fingers and then the thumb as plain poses timed one after the other and end with `collision(self, $Blade)`, as above: it slides each finger onto the handle and off its neighbour.
 
-**Reading the stop note (corrected 2026-10-13; the note itself now says so):** `collision form stopped '<bone>' where it
-touched; the rest of its asked move was refused (frame N: ... '$Part' is X cm inside the skin of '<bone>' ...)` gives the depth of the REST of the asked move, the step the fit tried first and refused
-(`GraphCodeMoveFormFit.cpp`: the full remaining form is tried, its failure kept as the reason, then bisected back to
-clear). The finger itself stopped at the touch, within the give. A 1.3 cm figure there means "asked 1.3 cm past the
+**Reading the stop note:** `collision form stopped '<bone>' where it
+touched; the rest of its asked move was refused (frame N: ... '$Part' is X cm inside the skin of '<bone>' ...)` gives the depth of the REST of the asked move, the step the fit tried first and refused The finger itself stopped at the touch, within the give. A 1.3 cm figure there means "asked 1.3 cm past the
 handle", which is what asking past the object is for. Judge the final hold from the renders and the final audit.

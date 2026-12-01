@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GraphCodeGarmentClothWords.h"
+#include "GraphCodeGarmentSkinWords.h"
 
 // A `.gcgarment` read into declarations — `Docs/GC-GARMENT-GRAMMAR.md` §1, "the whole grammar,
 // construct by construct". The parser checks spelling and references; anything that needs the body
@@ -14,17 +15,6 @@ struct GRAPHCODEGARMENT_API FGcGarmentPoint
 {
 	FVector Position = FVector::ZeroVector;
 	bool bSharp = false;
-};
-
-/**
- * What follows `@`: a fraction of the way round (`@0.25`) or a distance round (`@32cm`), then an
- * optional distance on or back (`@0.5+3cm`, `@0-5cm`). Never a percent.
- */
-struct GRAPHCODEGARMENT_API FGcGarmentPlace
-{
-	double Base = 0.0;
-	bool bBaseIsDistance = false;
-	double AdjustCm = 0.0;
 };
 
 /**
@@ -63,6 +53,8 @@ enum class EGcGarmentRingOp : uint8
 struct GRAPHCODEGARMENT_API FGcGarmentRingStep
 {
 	EGcGarmentRingOp Op = EGcGarmentRingOp::Expand;
+	/** `expand(cm, follow)` follows one body section at the specified outward skin distance. */
+	bool bFollowBody = false;
 	double ExpandCm = 0.0;
 
 	/** Absolute side-to-side size; a ring/measurement reference is resolved before geometry builds. */
@@ -614,6 +606,18 @@ enum class EGcGarmentOp : uint8
 	 * `Amount.Value` the extra length (cm). Appended at the end: values are compared and may be stored.
 	 */
 	Length,
+
+	/**
+	 * `skin(smooth=12, strength=50%, reach=3%, facing=any, layered)` (W3, 1 Dec): how an `[as=skeletal]` output takes its weights from the
+	 * body (`FGcGarmentSkinWords`, in the step's `SkinWords`). Moves no cloth; the skinned writer reads it. Appended at the end: values are
+	 * compared and may be stored.
+	 */
+	Skin,
+	/**
+	 * `bones(from=$Hips, chains=12, joints=5, dynamic=60%)` (BONE1, 1 Dec, the owner's ruling): an `[as=skeletal]` garment's own swinging bone
+	 * chains (`FGcGarmentBoneWords`, in the step's `BoneWords`). Moves no cloth; the skinned writer reads it. Appended at the end.
+	 */
+	Bones,
 };
 
 /** How `match()`'s extra cloth shows (GC-GARMENT-MATCH.md §2): one job, the look a parameter. */
@@ -641,6 +645,49 @@ enum class EGcGarmentMatchStyle : uint8
 inline constexpr double FoldGapCm = 2.0 * 0.05 + 0.001;
 
 /** One instruction in a garment's body, in order. */
+/**
+ * `bones(...)` (BONE1, 1 Dec; Docs/Research/gap-report-1130-clothing/bone1-bones-grammar.md): the garment's own swinging chains, as games swing
+ * skirts and coat tails, on an `[as=skeletal]` build. Every key optional; unwritten values are derived from the fabric and the garment and said
+ * in the build's note. Ranges are this grammar's own (the plan's table, Sonnet-reviewed).
+ */
+struct GRAPHCODEGARMENT_API FGcGarmentBoneWords
+{
+	static constexpr int32 LeastChains = 3;
+	static constexpr int32 LeastChainsOnPart = 2;
+	static constexpr int32 MostChains = 48;
+	static constexpr int32 LeastJoints = 1;
+	static constexpr int32 MostJoints = 10;
+	static constexpr double LeastEveryCm = 4.0;
+	static constexpr double MostEveryCm = 30.0;
+	/** `from=$Ring`: the ring the chains hang from. Empty: `round=`'s ring, else `hang(from=)`'s. */
+	FString From;
+	/** `to=$Ring`: where they end. Empty: the garment's last edge (its hem). */
+	FString To;
+	/** `round=($R@a, $R@b)`: the part of the ring's round that carries chains, `@a` to `@b` the way it counts. Unset: the whole round. */
+	TOptional<FGcGarmentPosition> RoundFrom;
+	TOptional<FGcGarmentPosition> RoundTo;
+	TOptional<int32> Chains;
+	TOptional<int32> Joints;
+	/** `every=8cm` (both) or `every=(round, down)`. */
+	TOptional<double> EveryRoundCm;
+	TOptional<double> EveryDownCm;
+	/** `dynamic=60%`, as 0..1 (the rig's meaning): how much the physics moves the chain bones. Unset: 1. */
+	TOptional<double> Dynamic;
+	/** `collide=(pelvis, thighs, calves)`: body-part words or bone names, as written. Empty: pelvis, thighs, calves. */
+	TArray<FString> Collide;
+	/** BONE1 step 2 (1 Dec), appended: `dynamic=$Profile`, a percent profile top (0) to hem (1) in place of one `dynamic=`. */
+	FString DynamicProfile;
+	/** `decay=60%` or `decay=$Profile`: the share of a swing lost each second (0 to 99 %). Unset: from the fabric's weight. */
+	TOptional<FGcGarmentAmount> Decay;
+	/** `swing=35deg` / `twist=10deg` (a bare number is degrees): each joint's cone and twist limits. Unset: 35 (the hem joint 45) and 10. */
+	TOptional<double> SwingDeg;
+	TOptional<double> TwistDeg;
+	/** `gravity=100%`: gravity on the chains, 0 to 200 %. */
+	TOptional<double> Gravity;
+	/** `smooth=15%`: how far down from the root the body's weights hand over to the chains, 0 to 50 % of the way. */
+	TOptional<double> Smooth;
+};
+
 struct GRAPHCODEGARMENT_API FGcGarmentStep
 {
 	EGcGarmentOp Op = EGcGarmentOp::Cut;
@@ -929,6 +976,19 @@ struct GRAPHCODEGARMENT_API FGcGarmentStep
 	 *  A new word no shipped file writes: read at every level. False: not written, and every existing file is false. Appended last: no brace
 	 *  initialiser of this struct exists, and `LayerStage.cpp` stages no step (no ReadyVersion). */
 	bool bOnClothOver = false;
+
+	/** `skin(...)` (W3, 1 Dec): the weight transfer's words, read by `[as=skeletal]` only (`FGcGarmentAsset::Weight`). Unset: not written, and
+	 *  every existing file is unset - the weights as before. Appended last: no brace initialiser of this struct exists. */
+	FGcGarmentSkinWords SkinWords;
+
+	/** `Strip = extend($Top@0.40, to=$Top@0.10, width=0.4cm)` (P5, 1 Dec, the lead's ruling; GraphCodeGarmentExtendTo.h): how wide a strip grown
+	 *  between two places is, cm, above 0. Written only with `to=`, which is the step's second position (`Positions[1]`; its root place
+	 *  `Positions[0]`, its ring `Target`). Unset: not written, and every existing file is unset - extend as before. Appended last: no brace
+	 *  initialiser of this struct exists. */
+	TOptional<double> WidthCm;
+
+	/** `bones(...)` (BONE1, 1 Dec): the chains' words, read by `[as=skeletal]`'s writer only. Appended last. */
+	FGcGarmentBoneWords BoneWords;
 };
 
 /** `Name = garment($RingA, $RingB, loose=70%, thickness=0.3, clearance=$Puff) { ... }` */

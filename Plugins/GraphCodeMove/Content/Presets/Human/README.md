@@ -6,7 +6,7 @@ To use it, put this one line in the header of your own `.gcmove` and call the pr
 
     presets:/GraphCodeMove/Presets/Human/HumanBody
 
-To start, copy `Starter_Keys.gcmove` (four keys of a right hook) and `Starter.gcmove` (the hook played from those keys) into your project's Content folder. Build the keys first, then the action.
+To start, copy `Starter_Keys.gcmove` (four keys of a right-hand punch) and `Starter.gcmove` (the action played from those keys) into your project's Content folder. Build the keys first, then the action.
 
 Some header lines are made per character and are not shipped: `character:` and `part:` (your MetaHuman Blueprint and its body component), `ik_rig:` (an IK Rig over your body's mesh), `controls:` (your body's `.gcrig` with each joint's limits and axes) and `physics_asset:`. The starter names this project's own; replace them with yours, and set `into:` and the starter's `source=` lines to your folder.
 

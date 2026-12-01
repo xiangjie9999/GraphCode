@@ -1,6 +1,6 @@
 # Human movement: gaze and head
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: looking, moving the head, and coordinating attention with action.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: looking, moving the head, and coordinating attention with action.
 
 A convincing person looks toward the next useful place, turns the head when the task needs it, and keeps the view
 steady while the body moves. Eyes, head and trunk do not share one rotation curve. During a large gaze shift the eyes
@@ -16,8 +16,7 @@ check against the tables below, not a universal personality preset.
 secondary source; `D`, arithmetic on cited values, with the formula shown. Mean ± SD and mean ± SEM stay distinct.
 Angles are anatomical unless a row gives another convention. Eye-in-head, head-in-space and head-on-trunk are
 different measurements. A range is a limit, not a pose target. Observed habits and maximal-effort trials do not
-define comfortable everyday motion. These sources were recorded on 2026-10-07; they have not been fetched again.
-
+define comfortable everyday motion.
 ## The movement, in order
 
 ### Shift attention to a visible target
@@ -198,7 +197,7 @@ constraints and timing. Use those mechanics; this guide supplies the human refer
 | You need | Documented authoring route | Limit to preserve |
 |---|---|---|
 | Authored head rotation | `swing(bone, axis=..., by=...)` with the actual bone and measured axis; use a `profile` for timing | No universal head bone, axis sign or neck range is supplied here. Head-in-space data must account for trunk rotation |
-| A head directed at a target | `aim(chain, at=$PointOrFrame, weight=...)` on an actual declared chain, or with no rig chain on a `bones()` group: `Look = bones(neck_01, neck_02, head)`, `Face = frame(bone=head, toward=+Y, up=+X)`, `aim($Look, from=$Face, at=$Opponent) [share=(0.45, neck_01=0.1)]`, or one bone, `aim(head, ...)` (2026-10-14) | The ordinary aim convention is bone +X; on a MetaHuman the face is the head bone's +Y, so aim `from=` a face frame. `[share=]` splits the head-on-neck turn as you state it (each bone as far as its range lets it; a stopped bone's share goes to the rest); it does not move the eyes or the chest: give the chest its own swing and the eyes their face curves. An aim holds the bones above its group still while other reaches are solved (before 2026-10-14 it let the spine turn and the look ended short) |
+| A head directed at a target | `aim(chain, at=$PointOrFrame, weight=...)` on an actual declared chain, or with no rig chain on a `bones()` group: `Look = bones(neck_01, neck_02, head)`, `Face = frame(bone=head, toward=+Y, up=+X)`, `aim($Look, from=$Face, at=$Opponent) [share=(0.45, neck_01=0.1)]`, or one bone, `aim(head, ...)` | The ordinary aim convention is bone +X; on a MetaHuman the face is the head bone's +Y, so aim `from=` a face frame. `[share=]` splits the head-on-neck turn as you state it (each bone as far as its range lets it; a stopped bone's share goes to the rest); it does not move the eyes or the chest: give the chest its own swing and the eyes their face curves. An aim holds the bones above its group still while other reaches are solved |
 | Eye or lid articulation | A verified rig control through `drive(control, by=...)`, or the actual native face rig and playback | The guides show no dedicated eye, gaze, saccade or blink instruction. A control name is authored; a float curve needs a verified consumer |
 | Different event onsets | Separate profiles or documented `at(frame=..., arrive=...)` controls | Preserve the source's timing origin. [ANIMATION.md](ANIMATION.md#compose-movement-in-stages) says control frame numbers refer to the original clip |
 | Gaze coordinated with a reach | Stage attention before the hand action; follow [HANDS.md](HANDS.md) and [HUMAN-GRASP-AND-REACH.md](HUMAN-GRASP-AND-REACH.md) | Hand IK does not infer attention or choose the next object |

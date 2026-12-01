@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "suite": "GraphCode",
+  "version": "0.1.17",
+  "platform": "Win64",
+  "format": "tar.xz",
+  "engine": "5.8.4",
+  "engineBuildId": "55116800",
+  "products": [
+    "GraphCode",
+    "GraphCodePlay",
+    "GraphCodeMove",
+    "GraphCodeWorld",
+    "GraphCodeShape",
+    "GraphCodeRig",
+    "GraphCodeGroom",
+    "GraphCodeCoreExtension",
+    "GraphCodeGarment",
+    "GraphCodeIntegrate"
+  ],
+  "size": 136959588,
+  "sha256": "f7383d30898ed05407fb9ad57858577e6c9ddf735c75f144bb0f3fac8bf0246e",
+  "files": 1031,
+  "parts": [
+    {
+      "index": 1,
+      "name": "part-001.bin",
+      "size": 50331648,
+      "sha256": "462f5cf80282a6a4bde8b73891619c094603755df0345b82a2ec1c3b749f7660"
+    },
+    {
+      "index": 2,
+      "name": "part-002.bin",
+      "size": 50331648,
+      "sha256": "90702936106537f6333c43eac1f648580d26833425640247282c9c059b78e213"
+    },
+    {
+      "index": 3,
+      "name": "part-003.bin",
+      "size": 36296292,
+      "sha256": "560c29e673c2bfef05004f85528796fde2a20185e893f023aa788ba30a745c87"
+    }
+  ],
+  "notes": "- **Garment straps:** `extend($Edge@u, to=$Edge@v, width=0.4cm)` grows a strap between two edge places over the shoulder, each end tucked behind its edge; `rim($Strap, ...)` finishes it.\n- **A waist that hugs the body:** `expand(0.4cm, follow)` follows the body's hollows; the note gives each opening's largest gap to the skin.\n- **Cloth that looks like cloth:** woven fabrics show weft colour and a matte, thread-scale roughness.\n- **`bones()` in a garment:** a skinned skirt, coat tails or cape gets its own swinging bone chains, derived from the garment and fabric.\n- **Skinned clothing holds at the seams:** weights blend across underarm and shoulder seams by default.\n- **Cloth drapes by its fabric on every body.** Rebuild any cloth garment you built on a plain body before this release.\n- **Cloth held where you say, released gradually:** more `hang(at=..., release=8cm)` lines hold other places and fade to free; `drift=($Hips=1cm, $Hem=40cm)` sets how far the cloth moves at each ring.\n- **Unreal's Chaos cloth settings in the garment:** `chaos=(Key=value, ...)` on `hang()`; unknown keys, wrong values and duplicates are refused by name.\n- **Copied rings keep their ease**, then add their own `expand`.\n- **Drawn cloth stays on the simulated cloth:** points bound past their triangle are re-bound, removing the long spikes on skirts and linings in motion.\n- **Example:** a three-layer flared skirt.\n- **Move:** feet that turn on the ball, layered performance authoring, `everyday=` ranges, declared legs in balance, motion pages and films in the render tool.\n- **Docs:** guides open with a first example, steps and a \"looks wrong, change this\" table; `match()` fullness documented; Move guides teach bold motion by default.",
+  "publishedAt": "2026-12-01T18:11:25Z",
+  "source": {
+    "commit": "138ffa1ad2e05d7929aac8154cc0a772cdc825b8",
+    "dirty": false,
+    "builtAtUtc": "12/01/2026 17:51:47"
+  }
+}

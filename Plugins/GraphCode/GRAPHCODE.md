@@ -53,7 +53,6 @@ time; never load the whole tree.
 Layer 0  GRAPHCODE.md (this file) ........ rules, authority, the map
 Layer 1  routers ......................... which product, which verb, which guide
          Docs/Guides/README.md ........... route by task
-         Docs/Guides/AI-COLD-START.md .... you arrived with no useful context
          Docs/Guides/CAPABILITY-MAP.md ... which product owns which kind
          Docs/Guides/TOOLS.md ............ which verb, and how to write safely
 Layer 2  entry guides .................... one per file kind, read before its first line
@@ -84,8 +83,11 @@ skipped because the rig or tool lacks something: fix the rig or tool, or report 
 | `.gcp` — driving the running game, captures, tests | [VALIDATION.md](Docs/Guides/VALIDATION.md) |
 | a ready-made recipe, guide or skill (damage, kits, pose libraries) | `unreal_gc_market`, then [MARKET.md](Docs/Guides/MARKET.md) |
 
-Making game content or presentation of any kind? [ASSET-QUALITY.md](Docs/Guides/ASSET-QUALITY.md)
-comes first, every time. Unfamiliar or complex work? [RESEARCH-AND-PLAN.md](Docs/Guides/RESEARCH-AND-PLAN.md)
+Making game content or presentation of any kind? Read the common head of
+[ASSET-QUALITY.md](Docs/Guides/ASSET-QUALITY.md) first, every time: everything above its heading
+"The workflow for constructed 3D assets" (the quality bar, and the table of what to plan and check
+for each medium: models, animation, VFX, UI, audio, cinematics). Read from that heading on only
+when you build a constructed 3D thing (a model, garment, hair or character). Unfamiliar or complex work? [RESEARCH-AND-PLAN.md](Docs/Guides/RESEARCH-AND-PLAN.md)
 before building.
 
 ## 5. Golden rules for every route

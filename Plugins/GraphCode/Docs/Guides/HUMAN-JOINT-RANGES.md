@@ -1,10 +1,10 @@
 # Human movement: joint ranges, how far each joint really goes
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: how far each joint of a healthy adult goes, and how to type it into a rig.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: how far each joint of a healthy adult goes, and how to type it into a rig.
 
 This guide gives the range of motion of every joint of a healthy adult, in degrees, with the study each number comes
 from. Use it to write the `range=`, `side=` and `twists=` of a `.gcrig`, and to judge whether a pose bends a joint
-further than a person can. [HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) explains how to read an angle, what the evidence
+further than a person can. [Human movement](GCMOVE.md#human-movement) explains how to read an angle, what the evidence
 words in the tables mean, and how a number maps to a rig control. Read its "Reading an angle" first.
 
 ## What a correct-looking result is
@@ -28,7 +28,7 @@ words in the tables mean, and how a number maps to a rig control. Read its "Read
    a character that moves itself. Passive range bounds contact, falls and ragdoll.
 3. **A range too short for the motion.** On the example character the ankle allowed −10° of pointing the toes where
    a walk needs −17° and a run −23° to −31°, hip turning was locked where a walk needs −13° to +6°, and trunk twist
-   was locked where a walk needs ±13° ([WALK-AND-RUN.md](WALK-AND-RUN.md), measured 2026-10-07). Widen the rig to a person's range before animating.
+   was locked where a walk needs ±13° ([WALK-AND-RUN.md](WALK-AND-RUN.md)). Widen the rig to a person's range before animating.
 4. **Comparing the build note with the rig's numbers.** A rig writes limits from straight; a build note reports from
    the rest pose. A joint that rests bent shows a shifted range in the note ([RIG.md](RIG.md), "Reading what the
    build says about joints"). Check the rest bend before deciding a limit is too tight.
@@ -69,7 +69,7 @@ which way your rig's joint closes.
 On the example character (RifleMan, [WALK-AND-RUN.md](WALK-AND-RUN.md)) a thigh with `closes=forward` has hip
 extension negative, a calf with `closes=back` has flexion positive and a hyperextension negative, and a foot with
 `closes=forward` has pointing the toes negative. Check the sign on your own rig with a one-pose render first
-([HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md), "Using the numbers in GraphCode").
+([Using the numbers in GraphCode](GCMOVE.md#using-the-numbers-in-graphcode)).
 
 ```gcrig
 joints {
@@ -341,7 +341,7 @@ women, 38 men); the method is poorly described.
 
 A joint's own range is not what a gait asks of the rig. [WALK-AND-RUN.md](WALK-AND-RUN.md) lists the ankle, hip and
 trunk ranges a walk and a run need on the example character, and the `WARNING joint limit` lines that show a range
-is too short. [HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) repeats those figures under "Using the numbers in GraphCode".
+is too short.
 
 ## Not yet sourced
 
@@ -352,16 +352,14 @@ These are not verified, so do not plan with a number for them until someone read
 - Norkin and White; Kapandji; the numbers of Youdas 1992, Barnes 2001 and Günal 1996; a large active-wrist
   normative study; separate hindfoot (subtalar) inversion and eversion; knee tibial rotation measured by bone
   tracking.
-- Leads found but not read for values: the 1000 Norms Project (PMC5200854, full text failed to load); Hallaçeli
-  2014, Turkish population, n=987 (abstract only, no numbers).
 - The passive non-weight-bearing first-MTP range in degrees, and any whole-cycle toe curve for walking swing or
   running stance.
 
 ## Sources
 
 Every number above comes from the source named in its row. "Cited", "abstract", "secondary", "measured" and
-"derived" are defined in [HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md). PMC links open the full text. All read 2026-10-07;
-"read" says what was actually read.
+"derived" are defined in [Human movement](GCMOVE.md#human-movement). PMC links open the full text.
+"Read" says what was actually read.
 
 - **Almquist 2011** — Almquist PO et al. 2011. Measurements of knee rotation — reliability of an external device in vivo. *BMC Musculoskelet Disord* 12:291. PMC3264542, https://pmc.ncbi.nlm.nih.gov/articles/PMC3264542/. Read: full text. The overestimate against bone tracking is from Almquist 2002 (PMID 12038614, abstract).
 - **Almquist 2013** — Almquist PO et al. 2013. Knee rotation in healthy individuals related to age and gender. *J Orthop Res* 31(1):23–28. Read: abstract.
@@ -390,7 +388,7 @@ Every number above comes from the source named in its row. "Cited", "abstract", 
 - **Nawoczenski 1999** — Nawoczenski DA, Baumhauer JF, Umberger BR. 1999. Relationship between clinical measurements and motion of the first metatarsophalangeal joint during gait. *J Bone Joint Surg Am* 81(3):370–376. Read: abstract.
 - **Roaas and Andersson 1982** — Roaas A, Andersson GBJ. 1982. Normal range of motion of the hip, knee and ankle joints in male subjects, 30–40 years of age. *Acta Orthop Scand* 53(2):205–208. https://actaorthop.org/actao/article/download/28654/33535/82106. Read: full text (Table 1 includes the AAOS 1965 and Boone and Azen 1979 comparison columns).
 - **Ryu 1991** — Ryu JY et al. 1991. Functional ranges of motion of the wrist joint. *J Hand Surg Am* 16(3):409–419. Read: abstract.
-- **Sanchis-Sales 2024** — Sanchis-Sales et al. 2024, walking foot data (30 participants), https://www.nature.com/articles/s41597-024-04166-3; data CC BY 4.0, https://zenodo.org/records/10838067. Right-foot stance angles, dorsiflexion positive, relative to the standing posture; first-MTP mean 1.8927–29.8235°; phase 0–1 is stance only. Measured from the dataset's curves, 2026-10-07.
+- **Sanchis-Sales 2024** — Sanchis-Sales et al. 2024, walking foot data (30 participants), https://www.nature.com/articles/s41597-024-04166-3; data CC BY 4.0, https://zenodo.org/records/10838067. Right-foot stance angles, dorsiflexion positive, relative to the standing posture; first-MTP mean 1.8927–29.8235°; phase 0–1 is stance only. Measured from the dataset's curves.
 - **Soucie 2011** — Soucie JM et al. 2011. Range of motion measurements: reference values and a database for comparison studies. *Haemophilia* 17(3):500–507. doi:10.1111/j.1365-2516.2010.02399.x. Tables: https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html. Methods: CDC, "Public use dataset for normal joint range of motion — data description", https://stacks.cdc.gov/view/cdc/153156. Read: abstract; tables and methods in full.
 - **Swinkels 2014** — Swinkels RA, Swinkels-Meewisse IE. 2014. Normal values for cervical range of motion. *Spine* 39(5):362–367. Read: abstract.
 - **Thitilertdecha 1999** — Thitilertdecha 1999. *Siriraj Med J* 51(6):348–357 (title not recorded). https://he02.tci-thaijo.org/index.php/sirirajmedj/article/view/247002. Read: abstract only; numbers from a fetch tool's summary.

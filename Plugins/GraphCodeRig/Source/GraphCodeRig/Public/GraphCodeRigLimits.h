@@ -144,9 +144,42 @@ struct GRAPHCODERIG_API FGcRigTwistsRaisedEntry
 	FString AsJointLine() const;
 };
 
+/**
+ * **ONE JOINT'S EVERYDAY RANGE ON ONE OF ITS AXES, AS THE IK RIG CARRIES IT FOR A `.gcmove`** (THE COMFORT REPORT, the Move lead 27 Nov 2026). The file's
+ * pair (`everyday=` beside `range=`, `everyday_side=` beside `side=`, `everyday_twists=` beside `twists=`) and the same pair as the full-body solver reads
+ * its stops: resolved by `FGraphCodeRigLimits::Resolve` exactly as the stop beside it is (the bind's bend, the axis turned round, Y about the negative),
+ * so a `.gcmove` reads a joint against it in the same numbers as against its stop. One package-metadata key on the IK rig, as `GraphCodeRig.TwistsRaised`
+ * (Move's reader, GcMoveSolve::EverydayFromText, spells the same key and text: change both together).
+ */
+struct GRAPHCODERIG_API FGcRigEverydayEntry
+{
+	FString Bone;
+	/** `fold`, `side` or `twist`: the stop it stands beside. */
+	FString Word;
+	/** The file's pair, as written. */
+	double Low = 0.0;
+	double High = 0.0;
+	/** The IK rig axis and the pair on it as the solver reads its Min/Max. */
+	int32 Axis = 0;
+	double NativeLow = 0.0;
+	double NativeHigh = 0.0;
+
+	/** `GraphCodeRig.Everyday`: the metadata key, one key holding every entry, replaced whole and removed where the file has none. */
+	static const TCHAR* Key();
+	/** `bone.word=low,high,axis,nativelow,nativehigh` joined with ';', sorted; each number printed so it parses back to the same double. Empty for none. */
+	static FString ToText(const TArray<FGcRigEverydayEntry>& Entries);
+};
+
 class GRAPHCODERIG_API FGraphCodeRigLimits
 {
 public:
+	/**
+	 * Every joint's everyday ranges in the IK rig's terms: `Resolve` run once more on the rig with each such joint's stops replaced by its everyday pairs, and
+	 * each pair read off as the IK rig's own limits are written. Empty, and true, for a rig that states none. Refused where an everyday pair cannot be
+	 * resolved (it does not hold the rest pose, or its stop's axis is not there).
+	 */
+	static bool Everyday(const FGcRigLinkedRig& Rig, const FGcRigRestPose& Pose, TArray<FGcRigEverydayEntry>& Out, FString& OutRefusal);
+
 	/**
 	 * Every joint's `twists_raised=` in the IK rig's terms, from what `Resolve` worked out for its `twists=`. Empty, and true, for a rig
 	 * that declares none (every rig before MOVE-CUT1's shoulder slices). Refused where a joint with the key has no limit resolved, no

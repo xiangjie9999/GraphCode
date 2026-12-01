@@ -1,13 +1,13 @@
 # Human movement: running, what a normal run looks like
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: what a normal run looks like, in numbers.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: what a normal run looks like, in numbers.
 
 This guide states what a healthy adult's run does: stride, cadence and how long each foot is down and how long the
 body is in the air at each speed, the joint angles and when they peak, how the foot lands, how far the trunk leans and
 how the arms are carried. Use it to decide what your run should look like and to check a clip against a person. **How
 to build the clip** (feet that roll, a body the feet carry, a flight that keeps its speed) is in
 [WALK-AND-RUN.md](WALK-AND-RUN.md); this guide does not repeat it. [HUMAN-WALKING.md](HUMAN-WALKING.md) is the same
-for a walk, and [HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) explains the angle conventions and evidence words used below.
+for a walk, and [Human movement](GCMOVE.md#human-movement) explains the angle conventions and evidence words used below.
 
 ## What a correct-looking run is
 
@@ -159,13 +159,12 @@ extra is written ([WALK-AND-RUN.md](WALK-AND-RUN.md), "A run: let the body fly")
 | Contact and flight timing (right stance 0–37.3 %, left stance after the 49.9 % flight to 86.0 %) | the two plants' `weight=` profiles; WALK-AND-RUN's run example comments them `0 to 0.373` and `0.499 to 0.860` |
 | Stride time 0.700 s | a one-stride clip: 42 frames at 60 fps |
 | The air phase | while no planted foot weighs, the root keeps the horizontal speed its feet gave it over the last 0.05 s before takeoff; the height in the air is your pelvis-rise curve, not gravity |
-| Hip, knee, ankle, trunk and arm curves | `swing` with looping profiles; the anatomical-angle-to-control table is in [HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) |
+| Hip, knee, ankle, trunk and arm curves | `swing` with looping profiles; see [the rig control table](GCMOVE.md#using-the-numbers-in-graphcode) |
 | Bounce (7.9 cm peak to peak in the take) | `shift(Root, axis=<up>, by=$Rise)`, a measured pelvis rise |
 
 **Ranges a run needs.** On the example character a run needs −23° to −31° of ankle plantarflexion, ±13° of hip turn,
 ±21° of trunk counter-turn and about −29° of hip extension, against ankle −10°, locked hip turn and trunk, and −24° of
-hip extension as built; WALK-AND-RUN says to allow about −35° at the hip ([WALK-AND-RUN.md](WALK-AND-RUN.md), measured
-2026-10-07). Read the `WARNING joint limit` lines.
+hip extension as built; WALK-AND-RUN says to allow about −35° at the hip ([WALK-AND-RUN.md](WALK-AND-RUN.md)). Read the `WARNING joint limit` lines.
 
 **What GraphCode does not do here.** The flight carries horizontal speed only; the vertical is your curve. The
 full-body run is a first pass: pelvis tilt, list and turn, hip and trunk twist and side bend are not mapped in the
@@ -187,7 +186,7 @@ Do not plan with a number for these until someone reads the source:
 
 ## Sources
 
-Read 2026-10-07; "read" says what was actually read. PMC links open the full text.
+"Read" says what was actually read. PMC links open the full text.
 
 - **Bonnaerens 2021** — Bonnaerens S et al. 2021. Relationship between duty factor and external forces in slow recreational runners. *BMJ Open Sport Exerc Med* 7(1):e000996. PMC7931753, https://pmc.ncbi.nlm.nih.gov/articles/PMC7931753/. Read: full text.
 - **Clark 2020** — Clark KP, Meng CR, Stearne DJ. 2020. 'Whip from the hip': thigh angular motion, ground contact mechanics, and running speed. *Biol Open* 9(10):bio053546. PMC7595692, https://pmc.ncbi.nlm.nih.gov/articles/PMC7595692/. Read: full text.
@@ -202,7 +201,7 @@ Read 2026-10-07; "read" says what was actually read. PMC links open the full tex
 - **Kasmer 2013** — Kasmer ME et al. 2013. Foot-strike pattern and performance in a marathon. *Int J Sports Physiol Perform* 8(3):286–292. Read: abstract.
 - **Kram 1997** — Kram R, Domingo A, Ferris DP. 1997. Effect of reduced gravity on the preferred walk-run transition speed. *J Exp Biol* 200(4):821–826. Read: abstract.
 - **Larson 2011** — Larson P et al. 2011. Foot strike patterns of recreational and sub-elite runners in a long-distance road race. *J Sports Sci* 29(15):1665–1673. Read: abstract.
-- **OpenSim running take** — OpenSim full-body running model (Hamner 2010 model), example labelled 3.96 m/s: https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53088554/Full%20Body%20Running%20Model; model https://github.com/opensim-org/opensim-models/blob/d9b05d470b1a481c222372c85b75772faf8f7792/Pipelines/Hamner/FullBodyModel_Hamner2010_v2_0.osim. A separate speed reference, not an observed 3.5 m/s performance. Peaks and timing measured from its curves 2026-10-07 (stride 0.700 s, right strike to right strike); the knee is exported with its flexion sign made positive.
+- **OpenSim running take** — OpenSim full-body running model (Hamner 2010 model), example labelled 3.96 m/s: https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53088554/Full%20Body%20Running%20Model; model https://github.com/opensim-org/opensim-models/blob/d9b05d470b1a481c222372c85b75772faf8f7792/Pipelines/Hamner/FullBodyModel_Hamner2010_v2_0.osim. A separate speed reference, not an observed 3.5 m/s performance. Peaks and timing measured from its curves (stride 0.700 s, right strike to right strike); the knee is exported with its flexion sign made positive.
 - **Patoz 2019** — Patoz A et al. 2019. Duty factor is a viable measure to classify spontaneous running forms. *Sports* 7(11):233. PMC6915645, https://pmc.ncbi.nlm.nih.gov/articles/PMC6915645/. Read: full text.
 - **Peyré-Tartaruga 2024** — Peyré-Tartaruga LA et al. 2024. Biomechanical, physiological and anthropometrical predictors of performance in recreational runners. *PeerJ* 12:e16940. PMC10903338, https://pmc.ncbi.nlm.nih.gov/articles/PMC10903338/. Read: full text (its printed "stride" frequency is evidently steps per second).
 - **Teng 2014** — Teng HL, Powers CM. 2014. Sagittal plane trunk posture influences patellofemoral joint stress during running. *J Orthop Sports Phys Ther* 44(10):785–792. Read: abstract (overground, 3.4 m/s).

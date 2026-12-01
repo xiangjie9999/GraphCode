@@ -1,6 +1,6 @@
 # Human movement: jumping and landing
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: how a person jumps and lands.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: how a person jumps and lands.
 
 This guide says what a body does in a standing jump: the dip, the push-off, the flight and the landing. It gives
 timings, joint angles, and how hard a landing is. How to build a jump clip in GraphCode is split across
@@ -137,7 +137,7 @@ There is no jump verb. POSES.md says there is no built-in crouch activity. These
 
 | You want | Use | Source guide |
 |---|---|---|
-| Feet that stay put while the hips drop, then leave and land | `plant(leg_R, on=$Floor, contact=Sole_R, weight=...)`. Weight 1 on the floor, 0 in the air. Replant at landing by raising the weight | [ANIMATION.md](ANIMATION.md#compose-movement-in-stages): "A crouch, a jump or a landing keeps the feet where they stand." [WALK-AND-RUN.md](WALK-AND-RUN.md#4-a-run-let-the-body-fly) for weights that go to 0 |
+| Feet that stay put while the hips drop, then leave and land | `plant(leg_r_limb, on=$Floor, contact=Sole_R, weight=...)`. Weight 1 on the floor, 0 in the air. Replant at landing by raising the weight | [ANIMATION.md](ANIMATION.md#compose-movement-in-stages): "A crouch, a jump or a landing keeps the feet where they stand." [WALK-AND-RUN.md](WALK-AND-RUN.md#4-a-run-let-the-body-fly) for weights that go to 0 |
 | A deep dip that needs more ankle than the rig has | `shift(Root, ...)` to move the hips back, and lean the trunk forward over them | ANIMATION.md: do not push the ankle past its range |
 | The height in the air | `shift(Root, axis=<up>, by=$Rise)` with your own curve: "a measured pelvis rise, or a ballistic arc for a jump" | WALK-AND-RUN.md: the vertical comes from your curve, not from gravity |
 | A body that keeps its speed in the air | `plant(..., drive=Root)` | WALK-AND-RUN.md: while no planted foot weighs, the root keeps the horizontal speed it had. Horizontal only. A standing jump has almost none |
@@ -166,17 +166,13 @@ nothing in the guides authors that for you.
 
 ## What is not known yet
 
-The note lists these as not confirmed. Do not plan with a number for them.
+These are not confirmed. Do not plan with a number for them.
 
-- **CMJ bottom and take-off joint angles.** Some knee, hip and ankle angles appeared only in a search summary. The best
-  candidate source (McErlain-Naylor, King & Pain 2014, *J Sports Sci*) returned 403 or could not be read. They are not
-  reproduced here.
-- **Arm swing as a percentage of jump height.** Neither the Harman 1990 nor the Lees 2004 abstract gives a percentage.
-- **Joint timings in the push-off** (hip, knee and ankle peaks in ms before toe-off). The Bobbert 1988 abstract gives
-  the order only.
-- **Time to peak knee flexion in landing** and **forefoot against flat-foot landing knee angle at contact** came from
-  search snippets only. A PDF at par.nsf.gov could not be read.
-- **Arm counterbalance when landing:** nothing was found.
+- **CMJ bottom and take-off joint angles** (knee, hip, ankle): no confirmed source.
+- **Arm swing as a percentage of jump height:** none given.
+- **Joint timings in the push-off** (hip, knee and ankle peaks in ms before toe-off): the order only.
+- **Time to peak knee flexion in landing** and **forefoot against flat-foot landing knee angle at contact:** unconfirmed.
+- **Arm counterbalance when landing:** nothing found.
 - **Not in GraphCode:** no jump or landing recipe, no balance through flight or landing (`balance()` is for standing feet), no flight under gravity from a verb that gives
   human push-off.
 
@@ -206,4 +202,3 @@ not read.
 - McNair & Prapavessis 1999: https://sponet.de/sponet/Record/4004409?lng=en
 - Zhang SN, Bates & Dufek 2000: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10776901%20AND%20SRC:MED&resultType=core&format=json
 - Decker et al. 2003: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12880714%20AND%20SRC:MED&resultType=core&format=json
-- *Candidates, not read:* McErlain-Naylor, King & Pain 2014, *J Sports Sci*; par.nsf.gov/servlets/purl/10498700 (could not be read).

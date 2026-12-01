@@ -1,20 +1,20 @@
 # Feathers: stylised solids and realistic flat cards
 
-*A GraphCode guide. Read [ANIME-HAIR.md](ANIME-HAIR.md) first ("Working in the editor", "Seeing it", the material table in "The look", the painted tiles paragraph); this page adds only what differs for feathers. The tool's own help is the grammar: `gc_describe kind:"groom"` and `{ "help": true }` on `gc_apply`. If the help and this page disagree, the help is right. The help lines for `stiffness(rigid)` and `solid()` were published on 12 Nov 2026 at 16:58. The realistic feather below is in the Groom build published on 12 Nov 2026 at 20:10 (earlier parts 18:17). The help lines for the row word `turn($R, ...)` ship with a later publish, so the help may not list it yet.*
+*A GraphCode guide. Read [ANIME-HAIR.md](ANIME-HAIR.md) first ("Working in the editor", "Seeing it", the material table in "The look", the painted tiles paragraph); this page adds only what differs for feathers. The tool's own help is the grammar: `gc_describe kind:"groom"` and `{ "help": true }` on `gc_apply`. If the help and this page disagree, the help is right. The help may not list every word below: the installed description decides.*
 
 Two kinds of feather, both in rows on a simple arm mesh. **Stylised:** `solid()` rigid pieces, the toon material, an edge line on each feather (the first half of this page). **Realistic:** flat `card()` sheets that wear a painted cut-out of a whole feather through the shipped lit material `M_GcCardMasked`, with a normal map the tool derives from the tile (section "Realistic feathers").
 
-**Not available yet** (each was checked against the plan on 12 Nov 2026):
+**Not available yet:**
 
 - No folding and no animation of a wing. No body feather patches.
-- An unpainted cut-out tile of a rigid entry draws a grey feather the build generates (a quill, a rounded vane, the shaft at the entry's `skew` on the tip side, barbs at 35 degrees); it takes the instance's `Tint`, and a painted tile replaces it. Published 12 Nov 20:33 and tested, but NOT yet seen in a render, so how a wing of generated feathers looks is unverified.
+- An unpainted cut-out tile of a rigid entry draws a grey feather the build generates (a quill, a rounded vane, the shaft at the entry's `skew` on the tip side, barbs at 35 degrees); it takes the instance's `Tint`, and a painted tile replaces it. It has not been seen in a render, so how a wing of generated feathers looks is unverified.
 - Rows on a curved base. Each rigid root takes its own triangle's face normal, so on a curved arm neighbours can part along their length. How a row should share its lay direction on a curved base is not ruled yet and not built. Only a flat slab has been built.
 - The realistic wing has only been seen with test-generated leaf tiles, never with painted feather tiles.
 - Its underside reads very dark in the preview render (one light from above, no sky light). It has not been judged in a daylit level.
 
 **Which verb.** Three entry verbs, one per shape. `strand()` is a line. `solid()` is a closed swept volume: anime hair locks and the stylised feathers. `card()` is a flat cut-out sheet: the realistic feather. A recipe in the old spelling (`card()` with a closed section, `card=$X` on the layer) still builds the same, and the answer adds one `spelling:` line naming the successor.
 
-Three stylised wings were built by authors who had never used the tool, on 12 Nov 2026 (`Content/__MCPTests/GroomFeathers/`): `AngelWing` with hair words, `AngelWingRigid` with the new word, `AngelWing2` with look changes. The last is the recipe below: 24 feathers, 5,928 triangles, 6 builds. The realistic fixtures are `FlatFeatherRow` (9 cards) and `SpreadWing` (89 cards).
+The stylised recipe below (AngelWing2): 24 feathers, 5,928 triangles, 6 builds. The realistic fixtures are `FlatFeatherRow` (9 cards) and `SpreadWing` (89 cards).
 
 ## You want -> write (stylised)
 
@@ -42,7 +42,7 @@ Three stylised wings were built by authors who had never used the tool, on 12 No
 
 ## The base
 
-A wing grows on a mesh; a recipe with no mesh is refused. The authors' slab is `Content/__MCPTests/GroomFeathers/AngelWing/WingBase.gcshape` (`rect(w=55.0, h=11.0)`, `round(5.0)`, `extrude(height=2.5)`, `round(0.8)`; make it as [GCSHAPE.md](GCSHAPE.md) says). Measure which way it lies: 55.0 x 11.0 x 2.5 cm; length is X (-27.5 at the shoulder to +27.5), width Y (+-5.5), up is +Z (top face at z 1.25). From above (camera azimuth 0, elevation 89) the shoulder is at the top of the picture and feathers point to screen right (-Y). Write roots on the top face (`z 1.25`).
+A wing grows on a mesh; a recipe with no mesh is refused. The slab is a `.gcshape` (`rect(w=55.0, h=11.0)`, `round(5.0)`, `extrude(height=2.5)`, `round(0.8)`; make it as [GCSHAPE.md](GCSHAPE.md) says). Measure which way it lies: 55.0 x 11.0 x 2.5 cm; length is X (-27.5 at the shoulder to +27.5), width Y (+-5.5), up is +Z (top face at z 1.25). From above (camera azimuth 0, elevation 89) the shoulder is at the top of the picture and feathers point to screen right (-Y). Write roots on the top face (`z 1.25`).
 
 - **The header is one line.** `into:` on its own line gave "line 2: 'into' is not an entry".
 - **The rounded end is the one place a root leaned.** The plan measured 0.86 degrees on this slab before the first root fix and 0.000 after it. Tertials rooted 2.4 cm from the rounded end still leaned 1.9 degrees until the 20:10 face-normal rule (fault 9). The stylised wings here predate both and are not re-measured.
@@ -57,7 +57,7 @@ Which neighbour is on top, seen from above (`Docs/Research/feather-card-construc
 
 ## The stylised recipe (AngelWing2, as written)
 
-`Content/__MCPTests/GroomFeathers/AngelWing2/AngelWing2.gcgroom`. This is its Flight row only, to keep the page short: Middle and Covert are the same pattern (a `solid()` of width 6.0 and 4.5, a band at y -1 and 1.5, the lock numbers in the file, `lift=` 5% and 8%, `bend(angle=6, ...)`); the full file has all three. Its three comment lines are left out. Change the three asset paths to your own.
+This is its Flight row only, to keep the page short: Middle and Covert are the same pattern (a `solid()` of width 6.0 and 4.5, a band at y -1 and 1.5, the lock numbers in the file, `lift=` 5% and 8%, `bend(angle=6, ...)`); the full file has all three. Its three comment lines are left out. Change the three asset paths to your own.
 
 ```gcgroom
 gcgroom 1 mesh:/Game/__MCPTests/GroomFeathers/AngelWing/SM_WingBase asset:/Game/__MCPTests/GroomFeathers/AngelWing2/GR_AngelWing2 gen:1 tolerance:0.02
@@ -104,7 +104,7 @@ The file on disk is still in the old spelling (`card()`, `card=$...`) and builds
 
 ## Realistic feathers: flat cut-out cards
 
-A realistic feather is a flat sheet that wears a painted picture of the whole feather. Seen on `FlatFeatherRow` and `SpreadWing`, on the 12 Nov 2026 builds, with test-generated leaf tiles.
+A realistic feather is a flat sheet that wears a painted picture of the whole feather. Seen on `FlatFeatherRow` and `SpreadWing`, with test-generated leaf tiles.
 
 **The entry** is the `Primary = card() { ... }` of the recipe below: `width(...)`, `thickness(0.1)` (required by `card()`, unused on a flat sheet), `section(flat)`, optional `skew(...)`, `stiffness(rigid)`, `paint(alpha, note='...')`. Name it on the layer with `card=$Primary`, write `paint=1024` in `cards(...)`, roots on the top face of the base. A flat card takes no outline: with `outline=` written the answer says `outline <Mesh>: slot X holds flat card() sheets ...` and drops the outline hull for that slot.
 
@@ -162,7 +162,7 @@ Secondaries = layer(region=$SecondaryBand, card=$Secondary, count=14, length=22,
 
 ## The realistic recipe (SpreadWing, as written)
 
-`Content/__MCPTests/GroomFeathers/SpreadWing/SpreadWing.gcgroom`, on the base above. Its comment lines (they cite internal plans) are left out. Change the asset paths to your own, and make the base first. Six rows: primaries on the tip half, secondaries on the shoulder half, tertials at the shoulder, then three covert rows each nearer the leading edge (+Y).
+On the base above. Change the asset paths to your own, and make the base first. Six rows: primaries on the tip half, secondaries on the shoulder half, tertials at the shoulder, then three covert rows each nearer the leading edge (+Y).
 
 ```gcgroom
 gcgroom 1 mesh:/Game/__MCPTests/GroomFeathers/AngelWing/SM_WingBase asset:/Game/__MCPTests/GroomFeathers/SpreadWing/GR_SpreadWing gen:1 tolerance:0.02
@@ -300,7 +300,7 @@ rigid Flight: shingle 8.15 degrees (...), highest 1.42 cm above the surface at i
 
 **Stylised wing**, the ten rows of the first wing's brief, from the four views. No row-by-row verdict was written for AngelWing2; this is its log, report and the lead's reading of the pictures. 1 reads as a wing from above: yes, plain leaf-shaped feathers. 2 overlap one way: yes (48 sampled overlaps). 3 rows in order, no bare root stubs: yes, `crossings=0`. 4 lengths smooth along the flight row: yes by the written 30 to 45 to 38 cm. 5 fan opens toward the tip: yes by `turn=`, spread 82 degrees. 6 nothing through a neighbour or the base: yes. 7 tips rounded or pointed: pointed leaves yes. 8 outline without doubling: an edge line on every feather; doubling not recorded. 9 from below no black patch: arm white above and pale blue below; holes not recorded. 10 base covered: partly, still a straight bar with a rounded end. Expect: no shaft or vane detail (flat white and grey); pointed tips, because a rounder tip (`0.92=66%`, `0.98=32%`) came out faceted; every feather sweeps by one rule; the arm is a slab.
 
-**Realistic wing** (`SpreadWing`, built and rendered once on the 20:10 build, 12 Nov 2026, with test tiles):
+**Realistic wing** (`SpreadWing`, built and rendered once, with test tiles):
 
 | What | Seen | Verdict |
 |---|---|---|

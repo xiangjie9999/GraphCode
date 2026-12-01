@@ -9,29 +9,14 @@ route at a time; do not load this whole tree into every task.
 
 ## Start here
 
-**Before the first line of a `.gcmove`, `.gcrig` or `.gcshape`, open its entry guide —
-[GCMOVE.md](GCMOVE.md), [GCRIG.md](GCRIG.md), [GCSHAPE.md](GCSHAPE.md) — and read every guide it
-lists for what your file does, and the shipped example it names.** Each lists, per situation (a grip,
-a strike, planted feet, a held prop, a missing bone), the guides that hold the method. A step a guide
-states is never skipped because the rig or tool lacks something: fix the rig or tool instead.
-
-The same holds for the other kinds: [GROOM.md](GROOM.md) for a `.gcgroom`, [GARMENT.md](GARMENT.md) for a
-`.gcgarment`, [GCHUMAN.md](GCHUMAN.md) for a `.gchuman` and [EFFECTS.md](EFFECTS.md) for a Niagara system.
-Each opens with a **"You want → write"** table: look there before you say GraphCode cannot do something,
-because most reported gaps were a spelling that already existed.
-
-If a tool is reachable, call it with `{ "help": true }`. Use `gc_describe` for an installed kind, block,
-token or native type. A remembered example or guide never overrides those answers.
+[../../GRAPHCODE.md](../../GRAPHCODE.md) is the entry point and names the entry guide for each file kind; read it first.
+If a tool is reachable, call it with `{ "help": true }`; use `gc_describe` for an installed kind, block, token or
+native type. A remembered example or guide never overrides those answers.
 
 ```text
-I am a fresh AI in a GraphCode project
-|
-+-- I am about to make game content/presentation ... ASSET-QUALITY.md, first, every time
-+-- The work is unfamiliar or complex ......... RESEARCH-AND-PLAN.md, before building
-+-- I do not know the product or tools yet .... AI-COLD-START.md, then CAPABILITY-MAP.md
-+-- The person asked me to set up a project ... ../../SETUP.md
-+-- I know the task, but not the method ....... TOOLS.md, AUTHORING.md, LESSONS.md
-`-- I need to prove a result .................. VALIDATION.md, PRODUCTION.md
+I know the task, but not the method ....... TOOLS.md, AUTHORING.md, LESSONS.md
+The person asked me to set up a project ... ../../SETUP.md
+I need to prove a result .................. VALIDATION.md, PRODUCTION.md
 ```
 
 ## Getting started
@@ -40,7 +25,6 @@ I am a fresh AI in a GraphCode project
 |---|---|
 | [../../SETUP.md](../../SETUP.md) | How is a project set up, licensed and connected, step by step? |
 | [../CONNECTING.md](../CONNECTING.md) | How do I let an AI assistant read and write this project through the editor? |
-| [AI-COLD-START.md](AI-COLD-START.md) | I have no conversation history: what do I read and do first? |
 | [CAPABILITY-MAP.md](CAPABILITY-MAP.md) | Which product, kind and source document owns what? |
 | [TOOLS.md](TOOLS.md) | Which verb do I call, how do I edit safely, and how do I prove the write landed? |
 | [AUTHORING.md](AUTHORING.md) | Which product owns this work (Core, Shape, World, Move, Play, Rig, Groom, Garment, Human, Integrate) and how do I verify it? |
@@ -68,8 +52,7 @@ I am a fresh AI in a GraphCode project
 
 | Guide | Answers |
 |---|---|
-| [SETTINGS.md](SETTINGS.md) | How do I configure sidecars, exclusions and project settings? |
-| [ASSEMBLY-VALIDATION.md](ASSEMBLY-VALIDATION.md) | Do separate meshes, sockets, seams and supports connect, with no z-fighting? |
+| [ASSEMBLY-VALIDATION.md](ASSEMBLY-VALIDATION.md) | Do separate meshes, sockets, seams and supports connect, with no z-fighting? How do I measure a scene join for a Shape cut or show GCW regions in a render? |
 | [CONTROL-RIG.md](CONTROL-RIG.md) | How do I author a native Control Rig on a prepared character? |
 
 ## Levels, World and PCG
@@ -82,7 +65,6 @@ I am a fresh AI in a GraphCode project
 | [WATER.md](WATER.md) | How do I make convincing water: material, flow, foam, shorelines, interaction? |
 | [VEGETATION.md](VEGETATION.md) | How do I make professional UE5.7 and UE5.8 vegetation with PVE presets, custom plants, wind and biomes? |
 | [PVE-PRESETS.md](PVE-PRESETS.md) | How does PVE preset authoring work in depth (data flow, modifiers, meshing, palettes, distribution)? |
-| [SCENE-INSPECTION.md](SCENE-INSPECTION.md) | How do I measure scene mesh points for Shape cuts, or show GCW regions and courses in renders? |
 | [STAIRS-IN-A-GAME.md](STAIRS-IN-A-GAME.md) | How does the capsule climb stairs smoothly while the feet stand on the steps? |
 
 ## Shape
@@ -101,6 +83,7 @@ Start at [GCMOVE.md](GCMOVE.md), the animation index; it lists every guide and s
 | Guide | Answers |
 |---|---|
 | [GCMOVE.md](GCMOVE.md) | Which guide and example do I read before the first line of a `.gcmove`? |
+| [MOVE-AUTHORING-LOOP.md](MOVE-AUTHORING-LOOP.md) | In what order do I reason out, describe, plan, write, time and review a motion so I know what to author? |
 | [ANIMATION.md](ANIMATION.md) | What does every `.gcmove` instruction do, and how do profiles, timing and runtime composition work? |
 | [ANIMATION-LAYERS.md](ANIMATION-LAYERS.md) | How do I combine clips in a game: Blend Spaces, sync groups, additive layers, breathing while walking? |
 | [ANIMATION-HAIR-AND-CLOTH.md](ANIMATION-HAIR-AND-CLOTH.md) | How do hair, clothing and swinging parts move on an animated character, and how do I play a baked clip or speech? |
@@ -115,13 +98,12 @@ Start at [GCMOVE.md](GCMOVE.md), the animation index; it lists every guide and s
 | [HOLDING-A-SWORD.md](HOLDING-A-SWORD.md) | How do I make a hand hold a sword or any handle firmly and fast? |
 | [MOVE-BALANCE.md](MOVE-BALANCE.md) | How do I keep a planted body balanced while an arm reaches or a leg lifts? |
 | [MOVE-PHYSICS.md](MOVE-PHYSICS.md) | How do gravity, collision and body contact work in Move? |
-| [MOTION-FROM-VIDEO.md](MOTION-FROM-VIDEO.md) | How do I measure a clip of a rigged character and use it like any other motion? |
+| [MOTION-FROM-VIDEO.md](MOTION-FROM-VIDEO.md) | Video and picture measuring is not in this release; how do I use an imported clip? |
 
-Human movement reference, with numbers ([HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) is the index):
+Human movement measurements and [angle and evidence conventions](GCMOVE.md#human-movement)
 
 | Guide | Answers |
 |---|---|
-| [HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) | How do real bodies move, and which page holds which measurement? |
 | [HUMAN-JOINT-RANGES.md](HUMAN-JOINT-RANGES.md) | How far does each joint of a healthy adult go, and how do I type it into a rig? |
 | [HUMAN-WALKING.md](HUMAN-WALKING.md), [HUMAN-RUNNING.md](HUMAN-RUNNING.md) | What does a normal walk or run look like, in numbers? |
 | [HUMAN-TURNING.md](HUMAN-TURNING.md) | How does a person turn while walking? |
@@ -138,20 +120,9 @@ Human movement reference, with numbers ([HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) i
 
 ## Cinematics
 
-Start at [CINEMATICS.md](CINEMATICS.md), the workflow overview and review gates.
-
 | Guide | Answers |
 |---|---|
-| [CINEMATICS.md](CINEMATICS.md) | How do I organise a cinematic from intent and animatic through performance, finishing and delivery? |
-| [CINEMATICS-PREPRODUCTION.md](CINEMATICS-PREPRODUCTION.md) | What goes in the director's packet before production starts? |
-| [CINEMATICS-INTENT.md](CINEMATICS-INTENT.md) | What should the audience experience, from which viewpoint, with what information progression? |
-| [CINEMATICS-DIRECTION.md](CINEMATICS-DIRECTION.md) | How do I direct emotion, subtext, motifs, composition, colour, light and sound? |
-| [CINEMATICS-TECHNIQUE-SELECTION.md](CINEMATICS-TECHNIQUE-SELECTION.md) | Which camera, framing, edit and sound techniques suit intimacy, suspense, comedy, scale or explanation? |
-| [CINEMATICS-STORYBOARDS.md](CINEMATICS-STORYBOARDS.md) | How do I make storyboards, view studies and an animatic, and review key frames first? |
-| [CINEMATICS-ATTENTION.md](CINEMATICS-ATTENTION.md) | How do I direct audience focus across beats and cuts? |
-| [CINEMATICS-SHOTS.md](CINEMATICS-SHOTS.md) | How do I choose shot sizes and viewpoints and design staging, coverage and continuity? |
-| [CINEMATICS-CAMERA-MOVEMENT.md](CINEMATICS-CAMERA-MOVEMENT.md) | How do I choose and execute pans, tilts, tracking, orbit, crane, zoom and focus pulls? |
-| [CINEMATICS-EDITING-AND-TRANSITIONS.md](CINEMATICS-EDITING-AND-TRANSITIONS.md) | How do I cut scenes and build match cuts, dissolves, fades, wipes and whip transitions? |
+| [CINEMATICS.md](CINEMATICS.md) | What must a cinematic cover (intent, beats, staging, camera, edit, performance, light, sound) and what are its review gates? |
 | [CINEMATICS-GRAPHCODE.md](CINEMATICS-GRAPHCODE.md) | How do I author and verify shots with GraphCode: bindings, timing, MRQ output, gameplay skip and recovery? |
 
 ## Characters, Rig, Hair and Garment
@@ -196,19 +167,19 @@ Start at [CINEMATICS.md](CINEMATICS.md), the workflow overview and review gates.
 |---|---|
 | [MARKET.md](MARKET.md) | How do I find, install and use a ready-made pack (damage, kits, pose libraries, guides, skills)? |
 
-## Team and Git
+## Safety boundaries
 
-| Guide | Answers |
-|---|---|
-| [GIT.md](GIT.md) | How do I keep binaries, projections and merges coherent in Git? |
-| [TEAM.md](TEAM.md) | How do I work beside another person or agent? |
-
-## Reference
-
-| Guide | Answers |
-|---|---|
-| [SETTINGS.md](SETTINGS.md) | Configuration of sidecars, exclusions and project settings. |
-| [Historical](../Historical/) | Closed and superseded records, kept for the record: [ANIMATION-DONE.md](../Historical/ANIMATION-DONE.md), [WALK-AND-RUN-DONE.md](../Historical/WALK-AND-RUN-DONE.md), [WALK-AND-RUN-DONE-2026-11.md](../Historical/WALK-AND-RUN-DONE-2026-11.md), [TRIPO3D.md](../Historical/TRIPO3D.md) (retired Tripo route), [README-LONG-FORM-2026-07.md](../Historical/README-LONG-FORM-2026-07.md). |
+- **Upstream recipe and built asset are different history.** `.gcshape`, `.gcmove`, `.gchuman`, `.gcrig`,
+  `.gcgarment`, `.gcgroom` and `.gcw` declare intent; the built asset's `.gc` reflects the result and may name its
+  recipe. Restore the source and the output deliberately.
+- **Appearance and behaviour are separate proofs.** `gc_read` proves authored structure, `gc_render` shows
+  appearance, `gc_play` exercises a running game; one green surface does not certify the others.
+- **A `.gcp` is runtime evidence, not the game's durable save format.** Read its omissions and `not_restored`
+  result before treating capture/apply as exact recovery.
+- **Do not learn a risky operation on the only copy of valuable work.** Try it on a disposable design, then save,
+  reload and compare.
+- `.gcgroom` is written from the recipe in [GROOM.md](GROOM.md); `gc_describe kind:"groom"` describes the reflective
+  Groom asset, a different thing.
 
 ## What stays where
 

@@ -8,10 +8,10 @@ recipe** that grows and styles a native Unreal Groom. It is not the `.gc` projec
 `gc_apply` takes the complete document; ask `gc_apply {"help":true}` for the current call and send it
 as a dry run first.
 
-**`gc_describe kind:"groom"` describes both of Groom's files (2026-10-21):** under `recipe`, the
+**`gc_describe kind:"groom"` describes both of Groom's files:** under `recipe`, the
 `.gcgroom` grammar (the header, the nine entry kinds and every word each body accepts, with `block:`
 for one body: `entries`, `strand`, `region`, `layer`, `feature`, `build`), and beside it the built
-Groom's own `.gc` settings blocks. `kind:"hair"`, its name from 2026-10-19, still answers the same. This guide is where it is taught: the proven recipe below, and what each part of
+Groom's own `.gc` settings blocks. `kind:"hair"` still answers the same. This guide is where it is taught: the proven recipe below, and what each part of
 it does. The dry run is the grammar check. Do not invent words from a design note.
 
 ## You want → write
@@ -51,7 +51,7 @@ Every row below happened on real heads and was fixed. Check this table before tu
 | A bald oval, or hair parting in every direction round one spot | A flow's direction aims straight into the head somewhere inside its own region (its *pole*) | Each region's direction must not point into the head anywhere in that region. Split the scalp into regions that each fall one way. |
 | A region's flow seems to do nothing | Flows are ordered: a later flow takes follicles from earlier ones. A whole-scalp flow written last takes everything. | Write the general flow first, then the specific ones |
 | Hundreds of loose hairs left under the coat | A feature (a braid, a gather) called on a region that already has a fade profile applies the weight twice | Give the feature an unweighted twin of the region for its `in=` |
-| Hair launched metres off the head, or through the ears | Open mesh edges or thin flaps (fixed in the engine on 2026-09-25) | If the build reports a lift in metres on a new mesh, stop and report it; do not tune the recipe around it |
+| Hair launched metres off the head, or through the ears | Open mesh edges or thin flaps (fixed in the engine) | If the build reports a lift in metres on a new mesh, stop and report it; do not tune the recipe around it |
 | Looks right in a close-up of the crown, wrong from the front | Judged from one camera | Always judge from the front, three-quarter, side, back and top |
 | The build note says `optimise_automatic=N` (or, rarely, refuses a curve with too many points) | Unreal caps a hair at 255 points; the build simplified those hairs to the cap itself | `optimise(points=240, in=$Scalp)` as the last geometry step, to spend the budget where you choose |
 | A lock refuses "holds nothing ... N of them are already held by '$OtherLock'" | Two features' `in=` regions overlap once laid on the head, so both take the same hair | Draw the regions apart; a region drawn in the air lands nearer the middle of a round head |
@@ -202,7 +202,7 @@ Name the recipe file apart from the Groom it builds (for example `Hero_Hair.gcgr
   `clump(radius=1.8, strength=70%, profile=$Locks)` then `clump(radius=0.5, strength=45%, profile=$Tips)`.
 - **`settle(time=0.1, gravity=100%, damping=85%, in=)`** lets the hair fall briefly under gravity and
   rest on the head. Short is right; a long settle loses the style. A layer's hair rests on the hair of the
-  layers built before it; hair within one layer does not rest on itself (measured 2026-10-21).
+  layers built before it; hair within one layer does not rest on itself.
 - **`optimise(points=, in=)`** spends each hair's point budget where it turns, under Unreal's cap.
 - **`build { }`** names the hair groups inside the one Groom asset.
 
@@ -239,9 +239,7 @@ off the head.
 
 ## Human eyebrows example
 
-`Content/__MCPTests/GroomMetaHuman/MH_Brows.gcgroom` (Unreal path `/Game/__MCPTests/GroomMetaHuman/MH_Brows`)
-grows both brows on a MetaHuman character, so any MetaHuman can wear its binding `GB_MH_Brows`. It is a
-GraphCode development-project fixture. Its research, with sources, is `Docs/Research/human-eyebrow-construction.md`.
+A `.gcgroom` recipe grows both brows on a MetaHuman character, so any MetaHuman can wear its binding.
 
 - **Place the brow by the face, then measure it.** The head sits above the inner eye corner, the arch on
   the line from the nose wing through the pupil, the tail on the line from the nose wing through the
@@ -276,8 +274,7 @@ GraphCode development-project fixture. Its research, with sources, is `Docs/Rese
   into wisps.
 - **Judge it close.** At a head-and-shoulders view a light brow reads as a soft band; check the pattern
   in a close-up of one brow, its flatness from the side and the tails from above (they must follow the
-  face's outline, not stand past it). Colour is the material's choice. In GraphCode's development project the spec
-  `GraphCode.Groom.Look.HumanBrows` builds the example and draws those views under `Saved/GroomBrows/`.
+  face's outline, not stand past it). Colour is the material's choice.
 - **A brow from a photo.** Trace its upper and lower edges against the photo's pupils, in units of the
   distance between them, and place them by the character's own pupils (its eye joints) at that scale;
   the lines, targets and footprints follow from the outline as above. `MH_BrowsStraight.gcgroom` is a
@@ -290,18 +287,7 @@ GraphCode's British shorthair is a worked example of **Shape + Groom + materials
 whiskers are `.gcgroom` recipes; the eyes are material assets fitted through `.gcshape`. Use this
 composition as a reference for an animal, measuring its own skin and eye geometry first.
 
-The local example is under `Content/__MCPTests/GroomCat/BritishShorthairBare/` (Unreal path
-`/Game/__MCPTests/GroomCat/BritishShorthairBare/`). These are GraphCode development-project fixtures, not a
-shipped preset or assets guaranteed to exist in a new project.
-
-| Read this example | What it demonstrates |
-|---|---|
-| `BritishShorthairSections.gcshape` and `BritishShorthairSmooth.gcshape` | Prepare the imported skin, remove source whisker geometry, and give anatomy named material slots for Groom regions. Protect eyes, nose, mouth and paw pads from fur. |
-| `BritishSculptedCoat.gcgroom` | Compose down, awn and guard fibres into four output groups, with two independent half-density undercoat populations. |
-| `BritishSculptedUnderLibrary.gcgroom`, `BritishSculptedOuterLibrary.gcgroom`, `BritishSculptedGuardLibrary.gcgroom` | Slot-based zones, softened length transitions, regional flow/lift and small clumps; the outer libraries also carry the local eye-clearance refinements. |
-| `BritishFineWhiskers.gcgroom` | Separate upper/lower muzzle and brow populations, measured root bands, taper and directional fans. |
-| `BritishFelineFace.gcshape`, `M_BritishFelineEyes`, `MI_BritishFelineLeft`, `MI_BritishFelineRight` | Separate eye projections and per-eye iris orientation, with a vertical oval pupil and a round outer iris. |
-| `BP_BritishShorthairGroom` | The assembled appearance, including component material and width overrides. Judge this as well as the individual Groom. |
+The example is built from: sectional skin shapes (`.gcshape`, named material slots so Groom regions can protect eyes, nose, mouth and paw pads), a coat recipe composing down, awn and guard fibres into four output groups with two half-density undercoat populations, slot-based length and lift libraries, a whisker recipe (separate upper/lower muzzle and brow populations, measured root bands, taper, directional fans), eye materials with per-eye iris orientation, and one assembled Blueprint. Its files are not shipped in a new project.
 
 For example, this excerpt from `BritishSculptedCoat.gcgroom` declares the soft support fibre and
 imports one population from the sectional library. It is **part of that recipe**, not a standalone
@@ -341,11 +327,6 @@ The reusable lessons are:
   front, quarter, side and muzzle cameras, and wait for shader and Groom warmup before judging.
   The recorded result is static look development, not proof of animated binding, runtime cost or
   final user acceptance. The older `GrayCat` coat is a separate baseline on a different mesh.
-
-In GraphCode's development repository, the fur evidence and remaining differences are in
-`Docs/GC-GROOM-BRITISH-BLENDER-LOOKDEV.md`; the current eye/face asset map and superseded eye
-experiments are in `Docs/Design/Assets/BritishShorthair/FACE-MATERIALS.md`. Read those records before
-rebuilding the example; do not copy an older experiment merely because its filename says "final".
 
 ## Thick short fur as shells
 
@@ -407,8 +388,6 @@ than a fibre; if the pile looks dirty, try the Groom component's `Cast Shadow` o
 
 ## Current limits
 
-- ~~The `.gcgroom` grammar is not in `gc_describe`; this guide and the dry run are the route.~~
-  Superseded 2026-10-19: ~~`gc_describe kind:"hair"`~~ — and 2026-10-21: `gc_describe kind:"groom"`.
 - `gc_render` on a Groom no recipe built (a stock MetaHuman groom) draws it on the head of the Groom
   Binding made for it; render the Binding itself to choose which head.
 - Groom cards (flat strips baked from strand layers) are built only through a `lods(...)` path, never on

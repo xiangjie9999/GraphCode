@@ -53,6 +53,14 @@ public class GraphCodeGarment : ModuleRules
 			}
 		);
 
+		// BONE1 (1 Dec): a skinned garment's own swinging chains - its physics asset (PhysicsCore's shapes), the RigidBody and Copy Pose From Mesh
+		// nodes it runs (AnimGraphRuntime), and, in the editor only, the AnimBP that holds them (AnimGraph, BlueprintGraph; GraphCodeGarmentBones.cpp).
+		PrivateDependencyModuleNames.AddRange(new string[] { "AnimGraphRuntime", "PhysicsCore" });
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[] { "AnimGraph", "BlueprintGraph" });
+		}
+
 		// A part a garment places (`add($Buckle.Buckle, at=...)`) is built by Shape from its own
 		// `.gcshape`. Optional (user, 2026-09-26): without Shape every cloth verb still builds, and a
 		// part is refused naming the plugin that is off.

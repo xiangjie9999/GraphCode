@@ -7,7 +7,7 @@ nothing, one layer at a time. It explains why each layer is there, gives startin
 read in the build's notes and what to look for in a render. [ANIMATION.md](ANIMATION.md) is the reference for
 every verb used here; this page is about using them together.
 
-The worked example is `Content/GraphCodeExamples/NaturalKick_20261011/NaturalKick.gcmove`. It is a
+The worked example is a front-kick `.gcmove`. It is a
 **provisional** example, not a finished natural kick: it shows the method and builds, and it still has two known
 rough moments, at the foot's release (about 0.52 s) and at its landing (about 1.34 s), explained in step 5
 ("Watch the hand-offs"). It builds three clips, so each layer can be compared with the one before:
@@ -47,11 +47,9 @@ has a tool.
 
 Write the key poses as profile stops and place them in time from reference. A front kick has a lift, a chamber
 (knee up, shin folded), a snap out, a short hold, a recoil and a set-down.
-The snap ends at FULL EXTENSION: the knee straight at contact, the foot's target where the straight leg reaches (user-ruled
-2026-10-25: a strike is fully extended; [HUMAN-THROW-AND-STRIKE.md](HUMAN-THROW-AND-STRIKE.md)).
+The snap ends at FULL EXTENSION: the knee straight at contact, the foot's target where the straight leg reaches ([HUMAN-THROW-AND-STRIKE.md](HUMAN-THROW-AND-STRIKE.md)).
 
-**Leave rest and arrive at rest, and space the stops EVENLY to do it** (measured 2026-10-23, BlueEdge's guard and shove;
-`Content/__MCPTests/BubbleKeyAnims_20261023/AnimClips.gcmove`). A `profile()` is piecewise LINEAR, so its slope is the
+**Leave rest and arrive at rest, and space the stops EVENLY to do it** (measured on a guard and a shove). A `profile()` is piecewise LINEAR, so its slope is the
 body's speed and every change of slope is an acceleration. Two things follow, and both cost a build to learn:
 
 - **A first segment with a real slope is a jerk on frame 1.** A shove that went `0=0, 0.03=0.06` left rest at a slope of
@@ -70,7 +68,7 @@ every tenth of each beat. It has zero slope at both ends by construction and no 
 of reference and would go no lower: a 25 degree lean onto planted feet in 0.35 s needs that acceleration whatever the curve
 does. When the number will not come down, the beat is the constraint — lengthen it, ask for less travel, or accept it
 knowingly (the note says "a reference is this character's 100%, not a limit"). **And do not re-cut a curve that already
-measures clean**: the same session reshaped a reach that was already at 72% of reference with 0 steps, and had to put it back.
+measures clean.**
 
 Read the result on the graph, not by eye: [VALIDATION.md](VALIDATION.md#judge-a-clip-on-its-trails-and-its-graph).
 
@@ -178,12 +176,11 @@ Body=clip(from=$Weight) {
 - **`[share=]` is how much.** Each spine joint leans back 5% of the hip's angle (the lowest 7%); at the hip's 88°
   that is 6.2° + 4.4° + 4.4°, about 15° over the trunk, the counter-lean a kicker makes against the raised leg. The right arm swings
   forward with 20% and the left back with 15%.
-  **The amounts in this example are not a measured kick** (checked 2026-11-10): no source gives a 15° backward lean or an
+  **The amounts in this example are not a measured kick** : no source gives a 15° backward lean or an
   arm swing for a front kick. The one trunk measurement is about 15° of flexion with its direction unstated; coaches say the
   trunk is held steady and only reads as leaning back because the hips drive forward, and that the arms stay in the guard.
   Keep the method (`[share=]` and `[phase=]`), take the amounts from the action's own sources, and keep a front kick's lean
-  to a few degrees. Sources: `Docs/Research/martial-arts-kick-duration-and-peak-speed.md`, sections 10-12.
-- **`[phase=]` is when.** A lead of 0.02–0.03 runs the trunk's copy of the curve over the first 97–98% of the
+  to a few degrees.- **`[phase=]` is when.** A lead of 0.02–0.03 runs the trunk's copy of the curve over the first 97–98% of the
   clip: the trunk follows the same curve as the hip, a little ahead at every point, by up to 0.02–0.03 of the
   clip (40–60 ms) near the end. Its start moves earlier too, by p·r: `$Hip` stays at rest until 0.255, so the
   trunk leaves rest only 0.005–0.008 of the clip (10–15 ms) before the hip, and both stay still for the first
@@ -264,7 +261,7 @@ over, so the lifted foot stays where it was.
     spot in one frame (the toe reads 11.7–14.9 m/s and 1,400–1,800 m/s² there in the notes; with the opening
     clamped the jump was about 10 cm, judged from the renders).
 
-  Both are reported for fixing (`balance`'s continuity at a contact change). Permitting `spine_01` too turned
+  Permitting `spine_01` too turned
   the landing into a shorter settle over a few frames (about 6 cm by eye, measured before the opening was
   fixed), but tilts the head about 15°: the posture was the better choice here.
 - **Check those frames on every balanced action.** Render a short span at full frame rate around each release
@@ -277,8 +274,7 @@ over, so the lifted foot stays where it was.
 The kick is timed by hand because its foot lets go and lands mid-clip, and plant weights run on clip time. For an
 action whose contacts do not change during the move (a punch from a planted stance, a throw, a reach), time the
 action by effort and let the body ride its clock. (This snippet is a pattern and is NOT built in this example: the
-Balance rig declares no `ramp:`, `accel:` or `velocity:`, so `accel=90%` would be refused there. The mechanism
-itself is tested natively by `GraphCode.Move.Program.ClockFollow`.)
+Balance rig declares no `ramp:`, `accel:` or `velocity:`, so `accel=90%` would be refused there.)
 
 ```gcmove
 Punch = profile(0=0, 1=70)
@@ -303,8 +299,7 @@ sets when the support foot lands, the support foot's landing sets when the ball 
 and balance follow that one schedule. Synchronising the whole body means writing every part against the same
 events, in seconds, and letting the body carry the speed in between.
 
-**1. Write the events first, as times.** From reference (`Docs/Research/run-up-kick-kinematics.md` in this project;
-the numbers below are its cited values), for a right-footed instep kick:
+**1. Write the events first, as times.** From reference (the numbers below are cited values), for a right-footed instep kick:
 
 | Event | When |
 |---|---|
@@ -342,9 +337,6 @@ support stance, any pace shortfall. Then render a fixed side camera at normal sp
 the support foot lands beside the ball, the kicking foot meets it within a frame of the written contact, and the body
 carries on past the ball, losing speed but never moving backward.
 
-The run-up kick in this project (`Content/__MCPTests/Gait_20261007/Runner/RunKick.gcmove`, written by a generator from
-measured strides) is a test fixture for this method, not yet an accepted example.
-
 ## Sources for the reference numbers
 
 - Weight shift before a step or kick: Farinelli et al. 2021 (https://pmc.ncbi.nlm.nih.gov/articles/PMC8543010/),
@@ -358,6 +350,5 @@ measured strides) is a test fixture for this method, not yet an accepted example
 - The suggested human joint references (the 40,000 deg/s² knee figure): RIG.md, "How fast a joint can move"; the
   example's Balance rig declares none.
 - Run-up kick timing, plant placement and the speed lost on the support foot: Augustus et al. 2021, Langhout et al.,
-  Ruscello et al. 2020, Hay's support-foot rule, collected with their exact figures in this project's
-  `Docs/Research/run-up-kick-kinematics.md`. Balance while moving: Hof 2005 (extrapolated centre of mass), Pratt et al.
+  Ruscello et al. 2020, Hay's support-foot rule. Balance while moving: Hof 2005 (extrapolated centre of mass), Pratt et al.
   2006 (capture point), Raibert 1986 (running foot placement).

@@ -9,7 +9,7 @@ is not enough to understand how to build it well.
 not permission to improvise its unresolved details. Think through the construction, dependencies,
 connections and proof of each step; record the decision and its evidence before carrying it out.
 
-This is the standing game-making workflow requested on 2026-09-28. It complements the quality
+This is the standing game-making workflow. It complements the quality
 bar in [ASSET-QUALITY.md](ASSET-QUALITY.md) and the verification in [VALIDATION.md](VALIDATION.md).
 The guides teach the method; each project's plan records its own requirements and decisions.
 

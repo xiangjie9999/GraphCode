@@ -1,6 +1,6 @@
 # Human movement: grasping and reaching
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: how a hand grasps and how an arm reaches.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: how a hand grasps and how an arm reaches.
 
 This guide says what a hand does when it takes hold of something, and what an arm does on the way there. It gives the
 numbers a result can be checked against. How a grip is built and fitted in GraphCode is [HANDS.md](HANDS.md) and
@@ -148,7 +148,7 @@ Bullock et al. 2013: 2 housekeepers and 2 machinists, 7.45 h of video each.
 | Overall mix: 40.0% power, 22.4% intermediate, 37.6% precision | Bullock 2013 |
 | The top 10 grasps cover 81% of duration and 72% of frequency | Bullock 2013 |
 
-Feix 2016, Table I (the note treats it as the same data), frequency % / duration %:
+Feix 2016, Table I (the same data), frequency % / duration %:
 
 | Grasp | Frequency % | Duration % |
 |---|---|---|
@@ -247,7 +247,7 @@ Read from the rows above.
 | Fingers close in a real order | `MCP = bones(index_01_r, ...)`, `PIP`, `DIP` as in HANDS Step 3 | Knuckle first, then middle joint, then tip. A collision pose does this by itself ([POSES.md](POSES.md)) |
 | The thumb | HANDS Step 3 and Step 7: out, roll, curl, across | The notes give no thumb angles in a cylinder grip. See "What is not known yet" |
 | A pinch (pad to pad) | No recipe in the guides | The nearest tools are `contact(...)` with a thumb pad on the fingers and `reach(index_r, contact=IndexPad, ...)`. Nobody has built a pinch recipe here |
-| An arm reach | `reach(arm_R, to=$Point)` ([ANIMATION.md](ANIMATION.md#what-each-implemented-instruction-does)); a reach on a whole body roots the arm chain at the upper arm ([HANDS.md Step 2](HANDS.md#step-2-rig-the-hand-gcrig)) | Check the target's distance against the reach table. The reach note says how many cm short it ended. A far place or a cut: `[share=]` on the reach brings the trunk and hips ([The body joins a reach](#the-body-joins-a-reach)) |
+| An arm reach | `reach(arm_r_limb, to=$Point)` ([ANIMATION.md](ANIMATION.md#what-each-implemented-instruction-does)); a reach on a whole body roots the arm chain at the upper arm ([HANDS.md Step 2](HANDS.md#step-2-rig-the-hand-gcrig)) | Check the target's distance against the reach table. The reach note says how many cm short it ended. A far place or a cut: `[share=]` on the reach brings the trunk and hips ([The body joins a reach](#the-body-joins-a-reach)) |
 | The hand opening as it travels | `swing` on the finger bones with a `profile` | Peak opening at about 60-69% of the reach, about 4 cm wider than the object |
 | A reach's speed shape | The timing of your key poses (below), not the reach's `weight=` | A weight ramp from the start hands the whole journey to IK; see "Key poses carry the arm" |
 
@@ -275,8 +275,9 @@ solver tuck the arm in further.
 5. **Check the whole motion, not the end pose.** A refusal mid-travel is a path you authored too close; fix the key,
    not a tolerance.
 
-The kitchen cup fixture is built this way: `KitchenCupKeys.gcmove` solves the stand and the grip once,
-`KitchenCup.gcmove` travels between them.
+**Where a place stands.** A place with no `bone=` is in the character's own frame, its absolute front, measured from the origin between the feet: it does not turn with the chest. `Target = point(at=(forward=95, up=150))` stays at 95 cm ahead and 150 cm up while the trunk turns, so it is the place for something in the room (an opponent, a bag, a shelf). A place with `bone=` rides that bone and carries its offset with it: `Glove = point(bone=head, at=(forward=10, down=10))` is a glove at the chin, wherever the head goes. `relative=character` measures from where the bone stands at rest and rides nothing. `gc_describe kind:"move" block:"places"` has the rest.
+
+**The same reach in several keys is one hold.** Write `reach(arm_l_limb, to=$GloveL)` in every key where the hand stays at the chin: reaches on one chain with the same `from=`, place, facing and contact are ONE hold, weighing the larger of their weights at each frame, and the build says so (`so the two are one hold`). A reach with another goal on the same chain is still refused (`a chain has one goal`). To solve a contact reach into one pose and leave it out of the clip's live list, write `[key]` on it inside that pose ([GCMOVE.md](GCMOVE.md#put-each-fact-where-it-holds)).
 
 **A pose that places a HELD thing** (where a sword, a tool or a gun ends a motion) is solved the same way, with the
 thing as the target: `reach(chain, from=$Grip, to=$Place)` puts its grip there and `aim(chain, from=$Axis, at=$Point)`
@@ -299,8 +300,7 @@ ArmKey = clip(frames=1) {
 }
 ```
 
-Dry-run it with `gc_apply` (`dry_run:true`). On a clothed MetaHuman with `worn:` this took about 14 s a round (measured
-2026-10-12). The same key as a 30-frame clip with the fingers closing under `collision=` took about 3.5 minutes: the
+Dry-run it with `gc_apply` (`dry_run:true`). On a clothed MetaHuman with `worn:` this took about 14 s a round. The same key as a 30-frame clip with the fingers closing under `collision=` took about 3.5 minutes: the
 collision fit runs over every frame. So change one or two numbers a round on the one-frame arm, and add the fingers only
 once the palm lands where you want it.
 
@@ -312,11 +312,10 @@ key's build does, and asking a point builds that key with this arm's reach moved
 build's own ("accepted", or why not) and the one to trust: the build's balance moves the shoulder after the picture is drawn. A
 two-handed key works too: the bubble's arm takes its own reach, and the other hand stays where the key puts it.
 
-**The place is the bubble's MAX EXTENSION, every time** (user-ruled 2026-10-23: *"always use the maximum bubble approach, or else the
-hand look weird"*). Ask toward the target with no `distance` and write the max line it answers: `point(at=...)` for an empty hand,
+**The place is the bubble's MAX EXTENSION, every time.** Ask toward the target with no `distance` and write the max line it answers: `point(at=...)` for an empty hand,
 reached with the hand itself (`reach(arm3_l, to=$Place)`), the hand as the forearm carries it there. Do not pull the place a few
-centimetres inside the max to bend the elbow, and do not add a palm facing (`toward=`) the bubble did not test: BlueEdge's wall switch,
-placed 13 cm inside its max with the palm turned to the wall by hand, built with the wrist bent back 50 deg and the forearm twisted to
+centimetres inside the max to bend the elbow, and do not add a palm facing (`toward=`) the bubble did not test: a wall switch
+placed 13 cm inside its max with the palm turned to the wall by hand built with the wrist bent back 50 deg and the forearm twisted to
 its stop, and the hand looked awkward.
 
 Read the build's notes each round and fix the largest problem first:
@@ -334,37 +333,70 @@ Render the key from the front and the side before a timeline uses it ([HANDS.md]
 rig, probe the wrist's axis and sign with a two-frame clip and a render, the way
 [WALK-AND-RUN.md](WALK-AND-RUN.md#2-draw-the-legs-in-place) tests the shoulder, before you write an extension angle.
 
-**The trunk.** ~~From what the guides show, a reach moves the arm chain only. The chain starts at the upper arm
-(`arm_R = upperarm_r -> lowerarm_r -> hand_r`), so the reach does not lean the trunk. For a far target, swing the spine
-bones yourself, with `axis=fold` and `axis=twist` on the spine joints, and read the reach note to see whether the arm
-still ends short.~~ (SUPERSEDED 2026-10-15, MOVE-ACTION1: that is true only of a reach WITHOUT `[share=]`. A reach with
-`[share=]` brings the trunk, and the hips for a far place, itself: see [The body joins a reach](#the-body-joins-a-reach)
-below.) Without a share the reach still moves its arm chain only, and the spine bones are yours: swing them with
-`axis=fold` and `axis=twist` as an override, or for a lean you want to keep, and read the reach note to see whether the
-arm still ends short.
+**The trunk.** A reach with `[share=]` brings the trunk, and the hips for a far place, itself: see [The body joins a reach](#the-body-joins-a-reach) below. Without a share the reach moves its arm chain only, and the spine bones are yours: swing them with
+`axis=fold` and `axis=twist` as an override, or for a lean you want to keep, and read the reach note to see whether the arm
+still ends short.
 
 **Look at the result.** Close-ups from the palm side, the back of the hand and the far side of the object
 ([HANDS.md](HANDS.md#check-it)). A grip that passes every check can still look wrong.
 
 ### The body joins a reach
 
-*User, 2026-10-15: "You declare you intent, solver do the rest. Never guess where hips should go, where chest should go,
-etc."* Built the same day (MOVE-ACTION1, `Docs/GC-MOVE-ACTION-INTENT-PLAN.md`). The worked key is clip `C0` of
-`Content/__MCPTests/SwingCheck_20261022/SwingCheckKeys.gcmove` (built 2026-10-22; `Blade`, `Face`, `Opponent`, `Sword`,
-`Floor` are defined there): where the blade ends and points, `[share=]`, the plants, `balance`, the gaze.
+**Touch a point beyond the arm's span.** In the touch pose, write the reach `[share=1, key]` and name the trunk
+in `support=`. Keep both plants and balance on the clip. Check the reach fact for the touch pose first, then check
+the travel and balance. This standing example's isolated `Touch` key reaches its fingertip mark within 0.000 cm at
+the build's displayed precision.
 
 ```gcmove
+gcmove 1 character:/Game/GraphCodeExamples/MetaHumanStrike_20261025/BP_StrikeStage part:Body worn:SkeletalMesh
+         ik_rig:/Game/GraphCodeExamples/Fight_20261124/IKR_FighterBody
+         controls:/Game/GraphCodeExamples/Fight_20261124/FighterBody
+         physics_asset:/Game/GraphCodeExamples/MetaHumanBody_20261009/PHAT_ClothedReferenceBody
+         presets:(/GraphCodeMove/Presets/Human/HumanBody,/Game/GraphCodeExamples/Fight_20261124/HumanFight)
+         into:/Game/Animations/Examples/StandingReach fps:30
+build {
+  A_Touch = $ReachClip
+}
+PracticeFloor = ground(z=0.85)
+Spot = point(bone=upperarm_r, at=(forward=110%, down=75%), of=arm_r_limb, in=$AtSpot)
+Fingertip = point(bone=middle_03_r)
+Trunk = bones(spine_01, spine_02, spine_03, spine_04, spine_05)
+OverFeet = point(at=(forward=9))
+
+Ease = pose(from=reference) {
+  $Stance(knees=12)
+}
+Touch = pose(from=reference) {
+  $Stance(knees=18)
+  $Head(look_at=$Spot)
+  reach(arm_r_limb, from=$Fingertip, to=$Spot, support=$Trunk) [share=1, key]
+}
+Keys = pose(steps) { $Ease, AtSpot: $Touch }
+ReachClip = clip(frames=30) {
+  $Keys [accel=(80%)]
+  plant(leg_l, on=$PracticeFloor)
+  plant(leg_r, on=$PracticeFloor)
+  balance(pelvis, over=(leg_l, leg_r), at=$OverFeet, max=24, lower=10)
+}
+```
+
+The worked key: where the blade ends and points, `[share=]`, the plants, `balance`, the gaze. The example uses the sword rig’s declared leg limbs and its named ball contacts.
+
+```gcmove
+Trunk = bones(spine_01, spine_02, spine_03, spine_04, spine_05)   # the bones the share turns
 CutLoad = frame(at=(up=149, forward=43, right=39), toward=(up, back=30))   # where the blade ends, which way it points
-C0 = clip(source=/Game/__MCPTests/BlueEdgeProbe/A_Motion_Low1, frames=1) {
-  reach(sword3_r, from=$Blade, to=$CutLoad) [share=0.4]    # the intent; the share is how much the body joins
-  plant(stand_r, on=$Floor)  plant(stand_l, on=$Floor)    # the feet stay
-  balance(pelvis, over=(stand_r, stand_l), max=35)        # the weight stays over them
+C0 = clip(source=/Game/MySlash/A_Guard, frames=1) {
+  reach(sword3_r, from=$Blade, to=$CutLoad, support=$Trunk) [share=0.4]    # the intent; the share is how much the body joins
+  plant(leg_r, contact=Ball_R, on=$Floor)  plant(leg_l, contact=Ball_L, on=$Floor)    # the feet stay
+  balance(pelvis, over=(leg_r, leg_l), max=35)        # the weight stays over them
   aim(neck, from=$Face, at=$Opponent)                     # the gaze
   collision(self, $Sword)
 }
 ```
 
-What the share (`0 < s <= 1`) does, read from the code and the help text; the build's notes say each step:
+**`support=` names the bones the share turns.** Use a `bones()` group (`support=$Trunk`) or a list of bones. The bone names above are the MetaHuman's. Use your rig's names on another body.
+
+What the share (`0 < s <= 1`) does; the build's notes say each step:
 - **The trunk turns toward the place by the share**: from the first bone above the planted legs' hips up to the chest
   (`spine_01` to `spine_05` on a MetaHuman), each joint by the room it has. A place above the chest opens the chest upright
   toward it (a turn, not a tilt); for a place below, the trunk keeps its coil and takes the least turn onto it, which
@@ -375,22 +407,14 @@ What the share (`0 < s <= 1`) does, read from the code and the help text; the bu
   [HUMAN-THROW-AND-STRIKE.md](HUMAN-THROW-AND-STRIKE.md#a-cut-with-a-held-blade)).
 - **The hips rise or sink for a place past the limb's reach.** With a `balance` line in the clip, a place beyond 0.95 of the
   limb's span moves the hips straight up or down by the excess, the planted legs re-solving with the feet staying; it stops
-  at `balance(max=)` and where a leg would pass 0.97 of its span. A place farther ACROSS the floor than the limb spans is
-  not brought in.
-- **The free arm counters the working hand.** The rig's mirror chain (`hand_r` to `hand_l`) reaches a point away from the
-  working hand through the chest, between waist and chest height, on its own side, riding the chest, at the reach's weight
-  times the share. Above the chest it is drawn toward a waist chamber. With the working hand at or below the chest, the
-  PUBLISHED build keeps it only half the shoulder's width out from the trunk's middle, which can put a low cut's free hand
-  4 cm into the ribs (the build warns `keeps 'hand_l' in 'spine_03'`); write the free arm's line yourself there. (Fixed in the
-  source 2026-11-12, MOVE-CUT1 B1, to the shoulder's width and 4 cm out; not in the published build yet.) A
-  written `reach`, `aim` or other constraint line on a chain sharing a bone with that arm replaces it, and dropping the share
-  switches it off (the code counts constraint lines, not plain `swing` lines; read from the code, not from a run).
+  at `balance(max=)` and where a leg would pass 0.97 of its span. For an authored lean, solve the contact with the trunk
+  in the touch key as above and read the final fingertip and support results.
+- **The build does not place the free arm.** A reach with `[share=]` says `the other hand is not placed by the build`; give the free arm a line of its own in the key, after the working reach: `reach(arm_l_limb, to=$FreeHand)` to a point you declare. A written `reach`, `aim` or other constraint line on the free arm's chain is yours alone.
 - **The edge is the arm's when `up=` is omitted.** A body-words `frame(toward=...)` with no `up=`, reached with `from=`, asks
   only where the blade points; its edge is the line from the shoulder to the place made square to the blade, then turned to
   the forearm the solve built (up to 8 passes). Keys each solved alone can still come far apart (85 degrees in the swing
   check), so for a swing name the edge at both keys ([the swing's keys](HUMAN-THROW-AND-STRIKE.md#a-cut-with-a-held-blade)).
-- **Cautions.** A share cannot make a push lean and can undo a lean you wrote ([HUMAN-LIFT-CARRY-PUSH.md](HUMAN-LIFT-CARRY-PUSH.md),
-  measured 2026-10-23). A written pelvis, chest, thigh, knee, heel, free-arm or edge line is the plan's OVERRIDE (or your style):
+- **Cautions.** A share cannot make a push lean and can undo a lean you wrote ([HUMAN-LIFT-CARRY-PUSH.md](HUMAN-LIFT-CARRY-PUSH.md)). A written pelvis, chest, thigh, knee, heel, free-arm or edge line is the plan's OVERRIDE (or your style):
   read the notes for how it combined with the share; the guides do not show every combination.
 
 ## What is not known yet
@@ -409,15 +433,12 @@ What the share (`0 < s <= 1`) does, read from the code and the help text; the bu
 - **Jeannerod's own values** were reached only through Heath's citation (about 75%).
 - **How a reach `weight=` profile maps to hand speed** is not stated in the guides. Check the hand's speed in playback
   against the 32% peak. Do not assume a weight ramp gives a bell-shaped speed curve.
-- ~~**No automatic trunk recruitment** is shown in the guides.~~ (SUPERSEDED 2026-10-15: a reach with `[share=]` turns the
-  trunk by the share you write and rises the hips for a place past the limb's span, see
-  [The body joins a reach](#the-body-joins-a-reach). It is not the studies' rule of WHEN the trunk joins by distance: the
-  turn is the share's amount, and the hips' rise starts only past 0.95 of the limb's span.)
+- **The trunk's joining is the share's amount**, not the studies' rule of WHEN the trunk joins by distance: the hips' rise starts only past 0.95 of the limb's span (see [The body joins a reach](#the-body-joins-a-reach)).
 - **Eye-hand timing** (where the eyes go before and during a reach) is in [HUMAN-GAZE-AND-HEAD.md](HUMAN-GAZE-AND-HEAD.md).
 
 ## Sources
 
-All read 2026-10-07 unless the entry says "candidate". "Abstract" means only the abstract was read. Authors and titles
+"Abstract" means only the abstract was read. Authors and titles
 are given only as the research note gives them.
 
 **Grasping**

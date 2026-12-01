@@ -5,8 +5,7 @@ human: an action that is a few valid poses and the time between them. It uses th
 `Hand`, `Stance` ...). The language of a preset (values, `none`, `if`, ranges, `max`/`min`, timing a list by effort) is in
 [MOVE-PARAMETRIC-POSES.md](MOVE-PARAMETRIC-POSES.md); this guide does not repeat it. A strike with a held thing (a sword) is a
 different form: [HUMAN-THROW-AND-STRIKE.md](HUMAN-THROW-AND-STRIKE.md). Every example below is a line from a file that was
-built; the file is named. The worked example is the zombie's claw strike, in
-`Content/GraphCodeExamples/ParamPoses_20261116/ZombieClaw/`.
+built. The worked example is the zombie's claw strike.
 
 ## The recipe in ten lines
 
@@ -24,6 +23,43 @@ built; the file is named. The worked example is the zombie's claw strike, in
 9. The graph is the gate: one hump, no spike, head and free hand well under the point's speed, clean feet, the length asked for.
 10. Open it in the pose tab, tune by sliders (Apply keeps a trial, Save keeps it for good), Play. Only then show a video.
 
+## Layer a reusable intent under the action
+
+Keep the rig's chains and contacts in the rig. Keep reusable pose and constraint instructions in a Move library.
+The action file chooses the keys, the path and the pace. Build the Starter keys from step 0, then save this
+library as `Content/HumanStarter/Support.gcmove`. It uses the Starter rig's `leg_l` and `leg_r` chains. The action
+supplies its floor when it calls the library.
+
+```gcmove
+gcmove 1 fps:120
+build {
+}
+
+KeepFeet = pose(floor=none) {
+  if ($floor != none) {
+    plant(leg_l_limb, on=$floor)
+    plant(leg_r_limb, on=$floor)
+  }
+}
+```
+
+In your copy of `Starter.gcmove`, add the `Support` declaration below `build` and replace the `Hook` clip with
+the one below. Keep the existing `Floor`, `MFist` and key declarations. If you save the library in another
+folder, use its package path in `move(...)`.
+
+```gcmove
+Support = move('/Game/HumanStarter/Support')
+
+Hook = clip(frames=300, effort=60, effort_min=20, effort_max=200) {
+  $Keys [effort=(30%, $effort%, $effort%, 30%), point=$MFist, fastest_at=$Contact2K, stops=($Windup1K, $Follow3K)]
+  $Support.KeepFeet(floor=$Floor)
+}
+```
+
+Dry-run and build the action. Render side and overhead fist trails with a speed graph. Check for foot drift
+and read the contact speed alongside the speed of the return to guard. In the Starter, the outgoing fist peaks
+near contact and the return is faster. [Validation guide](VALIDATION.md#judge-a-clip-on-its-trails-and-its-graph)
+
 ## Step 0: copy the starter
 
 The human presets ship with the plugin as one library file. Your file brings it in with ONE header line, so your file holds only
@@ -33,12 +69,12 @@ your calls and a correction of a preset reaches every file:
 presets:/GraphCodeMove/Presets/Human/HumanBody
 ```
 
-(The `presets:` line needs the Move build published on or after 17 Nov 2026. It takes `presets:(/A,/B)` for several libraries;
+(The `presets:` line takes `presets:(/A,/B)` for several libraries;
 your own entry with a library preset's name stands over the library's and the build says so; the build also says when the library
 changed since this file's last real build.) The plugin folder `/GraphCodeMove/Presets/Human/` holds `HumanBody.gcmove` (14
 presets, 97 ranged values, an empty `build { }`), `Starter_Keys.gcmove`, `Starter.gcmove` and a README. **Copy `Starter_Keys.gcmove`
-and `Starter.gcmove` into your own folder.** The starter is a right hook in four keys (guard, wind-up, contact, follow-through)
-and the action that plays them. The header of the keys file as shipped:
+and `Starter.gcmove` into your own folder.** The starter is a right-hand punch in four keys (guard, wind-up, contact, follow-through)
+with a wide wind-up, a nearly straight arm at contact and a follow-through across the body. The keys file starts with this header.
 
 ```gcmove
 gcmove 1 character:/Game/GraphCodeExamples/MetaHumanStrike_20261025/BP_StrikeStage part:Body worn:SkeletalMesh
@@ -68,13 +104,16 @@ reason: one clip cannot hold two aims on one bone in turn. Name them `<Name>_Key
 action beside a keys file by that name. Build the keys first; the cut reads them as built assets. A strike needs a key after its
 contact, so the fist travels THROUGH the contact: the starter's follow-through key is there for that.
 
+In the Starter's left-foot-forward guard, `$Stance(turn=-10)` turns the pelvis ten degrees to the character's left.
+Positive `turn` turns it to the character's right. `forward_l` and `forward_r` set which foot is ahead.
+
 ## Step 1: choose the poses
 
 - **An action is two or three valid poses and the time between them.** Start with two: the loaded pose and the end of the blow.
   Add a third only where the path between must bend (the contact). Add the stance in and out after.
   *Why:* six keys with an effort each was over-building; the cut that read as "one blow" was three poses.
 - **Keep the wind-up short.** At one effort the build turns distance into time, so a big wind-up becomes the fastest thing in the
-  clip (`A_ZC_Claw3P_Full`, stance to wind-up, claw 23.57 m/s: "a violent wind-up at the slash's effort").
+  clip (a stance-to-wind-up stage once drove the claw to 23.57 m/s, a violent wind-up at the slash's effort).
 - **Keep the free hand and the head near where they were.** A part that moves a lot between keys binds the clock or peaks late
   (`upperarm_l` bound a stage at a 58 degree blend). In the claw the free arm stays at 25/20, 27.5/30, 30/110 (raise/azimuth).
 
@@ -111,8 +150,8 @@ KWindup = clip(frames=1) {
   written, they follow the arm's raise. They act when `raise` or `azimuth` is written.
 - **Weight inside the feet:** if the build's balance reading says outside, raise `weight_fore` (toward the balls), do not move the
   hips back. The claw's wind-up went from outside by 0.70 cm to inside by 1.89 cm at `weight_fore=1.0`
-  (`ZombieClaw/ZombieClaw_Meter.gcmove` measures a key: `balance(pelvis, over=(leg_l, leg_r), max=0)`).
-- **A hand shape:** the example file `Hand.gcmove` (not shipped) has worked shapes (`Rest`, `One`, `Point`, `Claw`, `Relaxed`, `Limp`, `Cocked`...). A hand that
+  (a meter clip measures a key: `balance(pelvis, over=(leg_l, leg_r), max=0)`).
+- **A hand shape:** a hand that
   reads as a fist at a distance needs its fingers apart: the claw is `knuckle=-0.3, tip=0.4, spread=1, thumb=1, thumb_across=0`.
 
 Build the keys (a keys file, one build line per key, `[readings=(0)]` asks for the solved readings):
@@ -125,7 +164,8 @@ build {
 }
 ```
 
-A dry run is `unreal_gc_apply` with `asset_path` the file as an asset path and `dry_run:true`; the keys are built for real
+A dry run is `unreal_gc_apply` with `asset_path` the file as an asset path and `dry_run:true` (add `brief:true` for the
+warnings, each clip's verdict and its length instead of every joint's description); the keys are built for real
 (`dry_run:false`) before the cut is built. A note such as `'lowerarm_r' could not be turned to look where the file asked - 38.7
 short` means the value is past what the body can do (the wind-up's raise 140 reached 109): write the number it read, or change a
 neighbour (the swivel), then build again. A value past its range is refused with the way out in the sentence.
@@ -204,8 +244,8 @@ Follow2K = pose(source=/Game/GraphCodeExamples/ParamPoses_20261116/ZombieClaw/A_
 Keys = pose(steps) { $Windup0K, $Contact1K, $Follow2K }
 ClawSlash = clip(frames=300) {
   $Keys [effort=270%, pace=Preset.FastStop, point=$MClaw, fastest_at=$Contact1K]
-  plant(leg_l, on=$Floor)
-  plant(leg_r, on=$Floor)
+  plant(leg_l_limb, on=$Floor)
+  plant(leg_r_limb, on=$Floor)
 }
 ```
 
@@ -217,10 +257,10 @@ as the effort says. The older words (`accel=`, `strike=`, `Preset.Attack`, `Pres
 - **One effort across a move; different efforts only across a rest** (wind-up, hit, recovery). Neighbouring efforts read as
   "multiple speeds"; the strike pose and any `through=` pose are passed, so their two stretches make one stage (written with
   different efforts, the stage eases from one to the other: keep them close).
-- **A list flows by default (23 Nov 2026):** every in-between pose is passed, each joint stopping only where it turns back; write
+- **A list flows by default:** every in-between pose is passed, each joint stopping only where it turns back; write
   `stops=($Pose)` only where the whole body truly stops (a hold, a reversal of the whole body, the jab's fist turning back).
 - **`fastest_at=` names the contact, `point=` the striking point.** The build shapes the stage so the point is fastest at the contact.
-  `fastest_at=` splits the stage at the contact (each side its own length and curve, one top speed there); `peak_at=` and `strike=` name the contact on the one-bell law, as files before 19 Nov time. A pose is a value, so `fastest_at=$Contact1K` can be a
+  `fastest_at=` splits the stage at the contact (each side its own length and curve, one top speed there); `peak_at=` and `strike=` name the contact on the one-bell law, as older files time. A pose is a value, so `fastest_at=$Contact1K` can be a
   clip value too (below).
 - **`pace=` is the speed curve:** `Preset.Even` (top in the middle), `Preset.FastStop` (top late, a hard stop: the claw's
   choice, peak 2/3), `Preset.FastStart` (top early, a long settle), `Preset.Flat` (alone, no contact). Not `Preset.EaseIn/EaseOut`.
@@ -235,7 +275,7 @@ as the effort says. The older words (`accel=`, `strike=`, `Preset.Attack`, `Pres
   **A peak belongs to a STAGE, not a stretch.** Beside an effort list it is written one value per stretch, but a stage (the
   stretches between two rests; a passed pose starts none) has ONE top, placed by the first of its stretches written off 0.5.
   A four-pose cross with K1 and K4 passed, `[effort=(100%), peak=(0.5, 0.8, 0.5)]`, leaned the whole stage K0..K6 (held at
-  0.75) and left the fist's top where it was (`S39_FourPeak`, 26 Nov 2026). No word places a top inside one passed stretch.
+  0.75) and left the fist's top where it was. No word places a top inside one passed stretch.
 - **A hard stop comes from a short follow-through pose, not from the speed shape.** A pose just past the contact (22 cm for the
   claw: key `KHitStop`, the contact's values blended 0.35 toward B, with its own `reach(... to=$HTarget) [share=0.2]`) stops the
   hand soon after the contact. As built (`ZombieClawClawStrikeStop.gcmove`, 0.317 s, 9.68 m/s, 92% at the contact, fall 0.050 s):
@@ -256,15 +296,15 @@ ClawSlash = clip(frames=300) {
 ```gcmove
 ClawSlash = clip(frames=300, effort=270, effort_min=100, effort_max=600, peak=0.6, peak_min=0.26, peak_max=0.74) {
   $Keys [effort=$effort%, peak=$peak, point=$MClaw, fastest_at=$Contact1K]
-  plant(leg_l, on=$Floor)
-  plant(leg_r, on=$Floor)
+  plant(leg_l_limb, on=$Floor)
+  plant(leg_r_limb, on=$Floor)
 }
 ```
 
   A value out of range is refused with the way out (`effort=700 ... give a wider effort_max in the call ((effort=700,
   effort_max=700))`).
-- **Do not:** time a list of inline preset keys (two keys aiming one arm in one list are refused, and an `$ArmReach`'s upper-arm roll for its forearm is not in the timing: time built keys); use `pace=` or
-  `phase=` beside a list; write unequal efforts in one stage; fake a late peak with unequal efforts; pass a whole-body contact
+- **Do not:** time a list of inline preset keys (each key that aims one arm is solved alone as a still, and an `$ArmReach`'s upper-arm roll for its forearm is not in the timing: time built keys); write `phase=`, `Preset.Flat` or a pace in numbers
+  beside a list (refused); write unequal efforts in one stage; fake a late peak with unequal efforts; pass a whole-body contact
   pose with `through=` for a strike (two bells and a stop).
 
 ## Step 6: the graph is the gate
@@ -324,8 +364,8 @@ with the panel (sidebar) on the left and its own viewport with a copy of the fil
   **Changing a timing value builds nothing**: the state line reads "Changed, not saved ... Apply builds the action". **Apply**
   builds a trial of the action only (6 to 16 s measured; the keys are not rebuilt) and the results appear under the sliders:
   "Length", "Whole move 0.264 s at 400%", "Top speed 14.84 m/s at 0.190 s", "Top speed lands 0.003 s after the contact". Play
-  and the scrubber show the trial; **Discard** drops it. **Save** writes the values at the build line (the owner's own saved
-  line is `A_ZC_ClawSlash = $ClawSlash(hit=200, windup=30)`) and rebuilds the action.
+  and the scrubber show the trial; **Discard** drops it. **Save** writes the values at the build line (for example
+  `A_ZC_ClawSlash = $ClawSlash(hit=200, windup=30)`) and rebuilds the action.
 - **Timing rows, one line each:** a row per stage named by its poses ("Stance → Windup"), its effort slider with the stage's seconds
   beside it, then its speed curve (`Even`, `FastStop`, `FastStart`; `Custom` turns the curves into numbers); each in-between pose has one
   choice, Stops / Passes / Fastest here (also on its scrubber label); "timed by" switches between effort and seconds, and timed by seconds
@@ -348,7 +388,6 @@ with the panel (sidebar) on the left and its own viewport with a copy of the fil
 | "a loose part (the other hand, the head) moves before the rest" | `parts=own` is written (each part then runs its own clock), or the keys ask that part to travel much further than the others | take `parts=own` out (the published engine puts the whole body on one clock); make that part's values closer between the two keys |
 | "the animation became so slow" (after Apply in the tab) | a rebuilt action played slower than the file asks: an engine change, not your values (stages came out 0.342/1.618/0.788 s against 0.753/0.757/0.788 s) | dry-run the saved action and compare the length with before; do not Save while it differs |
 | "very fast end stop" (wanted) | the speed shape alone barely stops harder: `peak=` took the claw's stop from 0.108 s to 0.092 s | a HIT-STOP POSE 22 cm past the contact gave 0.050 s (`A_ZC_ClawStrikeStop`, `[accel=(900%), peak=0.74, point=$MClaw, strike=$Contact1K]` in the older words, 0.317 s) at the cost of a lower top speed and a much higher effort. End the action on the hit-stop pose: a slow settle as a further stage pulled the top off the contact |
-| "can't change back" | a refused value left the tab stuck (fixed 17 Nov: set the number back, Undo or Discard) | set the value back; if the tab still sticks, report it |
 | no sliders in the tab | the file holds an unranged pasted copy of the presets, or the clip declares no `_min`/`_max` | `presets:` header; declare `effort`, `effort_min`, `effort_max` on the clip |
 | `... is outside its range ...` | a number outside the preset's range | write a value inside it, or widen the end in the call: `$Back(lean=75, lean_max=75)` |
 | `'lowerarm_r' could not be turned ... N short` | the value asks more than the shoulder or elbow stop allows | write the number the build read; change a neighbour (`swivel`) |
@@ -386,7 +425,7 @@ leave it. A sided preset also takes `left` and `right`.
 | `Foot` (sided) | first | the FREE foot's ankle and toes (foot fold and twist, ball fold), as offsets from where the leg ... | point [-39..61.8], toes_up [-35..65.6], ankle_roll [-27.7..27.7] |
 
 The worked whole-body poses (`Rest`, `ZombieStance`) and the hand shapes (`Rest`, `Claw`, `Relaxed`, `Limp`, `Cocked`...) are not in the
-shipped library; they are in `Content/GraphCodeExamples/ParamPoses_20261116/Body.gcmove` and `Hand.gcmove`, as examples to read.
+shipped library.
 
 ## Checklist: tick all before saying the animation is done
 

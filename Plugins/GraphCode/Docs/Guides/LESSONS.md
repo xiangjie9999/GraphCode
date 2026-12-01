@@ -2,7 +2,7 @@
 
 *A GraphCode guide. Each lesson below is something that went wrong on a real project, why it went
 wrong, and what to do instead. Read the section for the work in front of you. The tool's own help
-still owns exact parameters; [AI-COLD-START.md](AI-COLD-START.md) and [TOOLS.md](TOOLS.md) own the
+still owns exact parameters; [TOOLS.md](TOOLS.md) owns the
 read-apply-verify loop.*
 
 ## 1. Quality and planning
@@ -65,19 +65,19 @@ material for the mesh.
 real surface and built as two pieces (`parts 2`). *Do instead:* read `parts` and the "NOT TOUCHING"
 note, and sink the part with a negative `gap=`.
 
-**Presets can be wrong too.** Measured 2026-09-28: `Solids.Dome` with a height different from its
+**Presets can be wrong too.** Measured: `Solids.Dome` with a height different from its
 radius sat its base at z = (r − h) / 2 instead of 0, so the shipped `Mechanical.Rivet` built as two
 loose pieces (fixed the same day). *Do instead:* build a preset part alone first and read its `parts`,
 `open`, `folds` and bounds before repeating it.
 
-**A thin open plate is harder than it looks.** Measured 2026-09-28: `revolve` closes a profile to the
+**A thin open plate is harder than it looks.** Measured: `revolve` closes a profile to the
 axis by default, and `shell` on the result gives a sealed hollow body. A profile widened into a band
 then revolved came out inside-out with square ends, and folded with rounded ends at a fine `smooth:`.
 *Do instead:* revolve the open profile as a surface and give it thickness,
 `curve(...) revolve(capped=false) shell(0.25)`, which builds as one clean closed part, and weld a bead
 round the rim for a rolled edge. Check `volume` (negative means inside-out) and render it.
 
-**A rewrite that "meant the same" builds differently (measured 2026-11-19/20, the kit rewrites).** *Symptom:* a hand rewrite of a generated preset adds or loses a few triangles, with the same formulas. *Cause:* a set once stored `%.10g`, so naming a sub-expression rounded it and flipped a near-degenerate boolean. *Do instead:* in a current build a set keeps full precision (G28), so name freely; and prove a rewrite by building old and new under the same package path, comparing triangles, bounds, per-slot triangles and area on every build line plus extra lines at other seeds and knobs.
+**A rewrite that "meant the same" builds differently (measured on kit rewrites).** *Symptom:* a hand rewrite of a generated preset adds or loses a few triangles, with the same formulas. *Cause:* a set once stored `%.10g`, so naming a sub-expression rounded it and flipped a near-degenerate boolean. *Do instead:* in a current build a set keeps full precision (G28), so name freely; and prove a rewrite by building old and new under the same package path, comparing triangles, bounds, per-slot triangles and area on every build line plus extra lines at other seeds and knobs.
 
 **A seedless draw re-rolls when you edit around it (measured).** *Symptom:* debris or a crack changes shape after you renamed an entry, merged two entries into one with a flag, or built the same text from another path, though the text is the same. *Cause:* a seedless `random()` is keyed by the entry's name and file path plus what its line is (verb, part, argument names, `if`/`loop` arm, pass), not by its line number. Old kits padded files with up to 1,537 blank lines to pin line offsets; that is no longer needed, and a comment or a moved block no longer moves a draw. *Do instead:* put `seed=` on every draw that must survive a rename or merge; compare old and new under one path.
 
@@ -92,7 +92,7 @@ whose faces coincide, shimmer in stripes as the camera moves. *Do instead:* let 
 default); seat parts with depth, never flush; leave a small gap between separate assets. See
 [ASSET-QUALITY.md §7](ASSET-QUALITY.md#7-parts-must-not-share-a-surface).
 
-**The overlap count cannot tell harmful from harmless.** Measured 2026-09-28: a plate buried flush in a
+**The overlap count cannot tell harmful from harmless.** Measured: a plate buried flush in a
 wall (flickers) reported `crossings 19`, and a plate 1 cm proud (fine) reported 22. The note on both
 said overlap is how parts attach. *Do instead:* read `coincident`, which a build line now prints only
 when two separate surfaces lie on each other facing the same way, and a Blueprint write now reports
@@ -109,7 +109,7 @@ holds it.
 *Do instead:* Garment fits and skins the layers, and Shape makes the hard parts, which the garment
 seats on its rings. See [GARMENT.md, armour](GARMENT.md#armour-is-a-garment).
 
-**Folded, pinched or twisted cloth usually starts at a ring.** Measured 2026-09-28: a chest ring given
+**Folded, pinched or twisted cloth usually starts at a ring.** Measured: a chest ring given
 front and back points near the armpits tilted 29°. The plate built between it and a level waist ring
 had no warning in the build, and rendered covered in black-and-white speckle with its top rising to a
 point over one shoulder. The same plate with a four-point chest ring rendered clean. Two rings whose
@@ -165,8 +165,8 @@ scale, pose and skeleton, and plan all of them before building any. See [CHARACT
 rig exposes no reachable control, or no animation drives it. *Do instead:* prove motion in a render or
 play session, not in the asset's text.
 
-**A motion tuned to find its own end goes in circles** (owner's ruling, 2026-10-13: "the rule is simple,
-poses, then add constraint and speed in the middle"). A one-handed sword cut was rebuilt six times by
+**A motion tuned to find its own end goes in circles**
+Rule: poses first, then add constraint and speed in the middle. A one-handed sword cut was rebuilt six times by
 changing shoulder, elbow and wrist angles inside the swing; the hand kept landing beside the wrong hip and
 the wrist was wrong. Its end pose, built once on its own with IK placing and pointing the sword, was right
 first time, and the travel from the start pose to it was the cut. *Do instead:* build and render the start
@@ -195,7 +195,7 @@ and end poses first, then the motion between them ([GCMOVE.md](GCMOVE.md),
   client's long task may never have run (a character kept playing the previous clip, and a whole render was
   judged against the wrong motion).
 
-## 8. Rigging and walking an animal (2026-10-19, the British Shorthair cat; measured)
+## 8. Rigging and walking an animal (measured on a cat)
 
 - **Typed numbers from someone else's animal make yours wrong.** A lab cat's 1 s cycle at 0.4 m/s, typed on a smaller
   cat, made it stride 40 cm, crouch 2.4 cm and fold its hind knees to 67 degrees in swing (a cat's least is ~82).
@@ -213,7 +213,7 @@ and end poses first, then the motion between them ([GCMOVE.md](GCMOVE.md),
 - **A fix that touches more than its target is a patch.** A weight rule meant for the back over the hips re-weighted
   4,000 vertices at the head and knees; a full band meant for the thigh re-laid half the body. Both were taken back.
   *Do instead:* the smallest change in the mechanism that decides it, then read every view.
-- **A leg's pose found by a hand-run solver is a second copy of the rig, and it drifts** (measured, 2026-10-31). The cat's and the elephant's gait
+- **A leg's pose found by a hand-run solver is a second copy of the rig, and it drifts** (measured). The cat's and the elephant's gait
   pictures were folds Python solved on its own copy of the rig: its axes read off a rebuilt picture came out 0.72 long, and a box round its start
   stopped a leg its range did not. *Do instead:* write the rule and let the build solve it: each joint at its measured angle with `give=`, the paw
   on its place with a contact pair (`swing(stifle_L, axis=fold, to=67, give=8)`, `reach(leg_B_L, contact=(Sole_B_L, Pad_B_L), to=$Land)`), solved at
@@ -226,13 +226,13 @@ and end poses first, then the motion between them ([GCMOVE.md](GCMOVE.md),
   pinned at that pose's own moment, as the cycle's join reads it.
 - **Reading a built clip in the shared editor holds it** (measured): the next headless spec could not save over it and failed "could not be
   saved". *Do instead:* `Tools/GaitCheck/gaitcheck.py release` after reading, `reload` before (its README, `Tools/GaitCheck/README.md` in the GraphCode development checkout: a link from here would leave the plugin).
-- **A green spec is not a pose within its give** (measured, 2026-11-01). The cat's rule walk passed every gait spec while its right foreleg landed with
+- **A green spec is not a pose within its give** (measured). The cat's rule walk passed every gait spec while its right foreleg landed with
   the wrist 34 degrees and the shoulder 19 past their give: the specs read footfalls and timing, the give is in the build's notes. *Do instead:*
   read every `PAST ITS GIVE` and `at its stop` note of a gait after each build, all four legs.
-- **A foothold read off a built clip is read at the contact the reach places, not at a joint** (measured, 2026-11-01). The picture gallop's
+- **A foothold read off a built clip is read at the contact the reach places, not at a joint** (measured). The picture gallop's
   landings measured at the toe JOINT stood 1.0-1.3 cm ahead of its toe pads; drawn there, the rules gallop landed its knee 6 degrees straighter and
   yielded 38 in a frame. Read at the pads they were the walk's own footholds. *Do instead:* measure the rig contact the line names.
-- **A paw whose two pads do not lie as its joints put them stands on the lower one** (measured, 2026-11-01). The cat sculpt's right forepaw has its
+- **A paw whose two pads do not lie as its joints put them stands on the lower one** (measured). The cat sculpt's right forepaw has its
   palm pad 2.3 cm under the metacarpus against the left's 0.9: held exactly flat, its wrist opened 34 past its give; let off flat either way
   (`flat=1`, before the fix), its palm sank 1.5 cm into the floor. *Do instead:* `flat=1` on a standing pair, which stands it on its lower contact
   as a plant rolls a paw; a big remaining tilt is the sculpt's, for the rig, not the words ([WALK-AND-RUN.md](WALK-AND-RUN.md) 6c).

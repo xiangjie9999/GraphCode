@@ -10,7 +10,7 @@ installed `gc_apply` dry run for the exact parser answer. `.gcgroom` program gra
 `gc_describe kind:"groom"` (its `recipe` blocks); the [Groom guide](GROOM.md) teaches it, and a
 `gc_apply` dry run validates a whole recipe.
 
-If this is your first GraphCode task, begin with [AI-COLD-START.md](AI-COLD-START.md). If you know
+If this is your first GraphCode task, begin with [GRAPHCODE.md](../../GRAPHCODE.md). If you know
 the task but not which product, document or asset owns it, use
 [CAPABILITY-MAP.md](CAPABILITY-MAP.md). For failures that survive the normal loop, use the
 [lessons tree](LESSONS.md).
@@ -154,7 +154,7 @@ the plan before sending its `plan_sig`.
 per-frame bone-follow option, including when a named level camera supplied the initial view.
 Frame the full path, use shorter views of the relevant regions, or record a native moving-camera
 sequence through Unreal's cinematic workflow. A Blueprint treadmill is an authored workaround,
-not a prerequisite for building a moving clip. See [cinematic camera movement](CINEMATICS-CAMERA-MOVEMENT.md).
+not a prerequisite for building a moving clip. See [cinematics](CINEMATICS-GRAPHCODE.md).
 
 A view is limited to 120 rendered frames. A span including both 0 and 4 seconds at 30 fps needs
 121 images; a `count` request of 120 at 30 fps ends at 119/30 seconds. Preserve the intended times

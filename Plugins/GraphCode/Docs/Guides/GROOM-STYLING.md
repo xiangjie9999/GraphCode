@@ -157,13 +157,12 @@ not supply missing hairs. Judge length variation, taper, clump size and loose en
 style reference. For British Shorthair fur, preserve the supporting coat and rounded silhouette;
 for a braid, preserve the readable sections and crossings before adding loose hairs.
 
-**Visual evidence, 2026-10-07:** the five passing-hair test variants were inspected from back and
+**Visual evidence:** the five passing-hair test variants were inspected from back and
 quarter views. Smooth noise breaks up uniform sweeps coherently, per-strand noise visibly fans
 individual turns, and joint controls give a gradual change of heading across the selected patch.
 The proxy still has sparse coverage, exposed skin and concentrated bends at brush boundaries.
 These captures demonstrate the controls and improved variation; they do not establish a finished
-natural hairstyle, realistic cat coat, or collision-free result. In GraphCode's development project the comparison is
-`Saved/GroomComb/NoiseComparison.html`, with recipes in `Content/__MCPTests/GroomComb/`.
+natural hairstyle, realistic cat coat, or collision-free result.
 Agents must render and assess the complete intended style separately before calling it natural.
 
 ## Example: prepare and construct a three-section plait
@@ -173,7 +172,7 @@ starts with controlled, approximately equal sections and an alternating crossing
 Feeding new sections along the scalp is an additional construction step. A gathered free plait
 does not become a French braid merely by changing its name.
 
-This excerpt adapts GraphCode's `Content/__MCPTests/GroomVisual/PresetBraid.gcgroom`.
+This excerpt adapts a braid recipe.
 Declare `$Braided`, `$LeftCol`, `$MidCol`, `$RightCol`, `$Crown`, `$Nape`, `$Fibre` and `$Hair`
 first. The columns must be disjoint and carry comparable hair amounts, not merely equal areas.
 The numbers below fit that fixture head in centimetres; remeasure them for another head.

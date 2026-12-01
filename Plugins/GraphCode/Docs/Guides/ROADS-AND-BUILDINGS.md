@@ -103,7 +103,7 @@ fitting. Native support and GraphCode's exposed authoring are separate checks.
 Also distinguish native half-width from a GCW terrain course's full corridor
 width; inspect the installed operation rather than transferring numbers by name.
 A GCW course highlight is a declaration overlay, not proof of the road's final
-height or a finished road mesh. See [scene inspection](SCENE-INSPECTION.md).
+height or a finished road mesh. See [scene inspection](ASSEMBLY-VALIDATION.md#measure-a-scene-join-and-use-it-in-shape).
 
 ## Build the complete street-to-door connection
 

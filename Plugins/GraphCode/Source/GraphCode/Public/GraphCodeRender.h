@@ -1474,7 +1474,15 @@ struct GRAPHCODE_API FGraphCodeRenderRequest
 	/** Returns the absolute camera and scoring inline as well as in the manifest. */
 	bool bDetailsFull = false;
 
+	/**
+	 * A PAGE (`page:` on gc_render, Docs/GC-MOVE-READER.md 5d point 9): the views are composed into ONE picture, so the reply is one image
+	 * however many views made it, and the count may reach MaxPageViews. The eight of MaxViews is a count of pictures handed back (with
+	 * several only their paths come back); what protects memory and time is MaxTotalPixels, and a page keeps it unchanged.
+	 */
+	bool bPage = false;
+
 	static constexpr int32 MaxViews = 8;
+	static constexpr int32 MaxPageViews = 16;
 	static constexpr int32 MinDimension = 1;
 	static constexpr int32 MaxDimension = 4096;
 	/** Eight 2048² views, or two 4096². Eight 4K views cannot be asked for at all. */

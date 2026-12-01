@@ -13,24 +13,53 @@ a preset library for the body, or who wants to time a list of poses by effort. I
 > across, the graph as the gate, tuned in the pose tab. The library is used by the `presets:` header
 > (`presets:/GraphCodeMove/Presets/Human/HumanBody`), not by pasting copies of its presets into your file.
 
-> A four-legged animal has its own library in this language (`presets:/GraphCodeMove/Presets/Quadruped/QuadrupedBody`, no animal shipped): [QUADRUPED-PRESETS.md](QUADRUPED-PRESETS.md).
+> A motion written for people to watch is dramatic unless the person asks for less: a big wind-up, a big follow-through, hips
+> leading, a slow load and a fast strike. The efforts, `stagger=`, `stops=` and `seconds=` below are how it is timed;
+> the principles and the dials are in [GCMOVE.md](GCMOVE.md#make-it-read-dramatic-by-default).
 
-Every example below was built (dry run) on the product's build. Every refusal is quoted in the build's own words, without the
-`line N:` the build puts first (your file's line numbers will differ). The short form of the first part is also in
-[POSES.md](POSES.md#a-pose-with-values).
+> A four-legged animal has its own library (`presets:/GraphCodeMove/Presets/Quadruped/QuadrupedBody`, no animal shipped): [QUADRUPED-PRESETS.md](QUADRUPED-PRESETS.md).
 
-The examples in parts 1 to 3 sit under this header. Use your own skeleton, rig and bones; every number in them is only an amount
-that stays inside this skeleton's joint stops:
+Every refusal below is quoted in the build's own words, without the `line N:` the build puts first. The short form of the
+first part is also in [POSES.md](POSES.md#a-pose-with-values).
+
+## Quick start
+
+**What it makes:** one designed pose used at many amounts (`$Back(lean=20)`), and a list of poses timed by effort. Use it when
+a pose has a number you want to change in a call, or an action should be timed by how hard the body works.
+
+Save as `Content/Animations/Examples/ParamBent.gcmove` (use your own skeleton and rig; every number only has to stay inside
+that skeleton's joint stops):
 
 ```gcmove
-gcmove 1 skeleton:/Game/GraphCodeExamples/Balance_20261009/SK_Balance_Skeleton ik_rig:/Game/GraphCodeExamples/Balance_20261009/IKR_Balance into:/Game/__MCPTests/Param1/Docs fps:30
+gcmove 1 skeleton:/Game/GraphCodeExamples/Balance_20261009/SK_Balance_Skeleton ik_rig:/Game/GraphCodeExamples/Balance_20261009/IKR_Balance into:/Game/Animations/Examples fps:30
 build {
   A_Doc_Bent = $Bent
   A_Doc_Plain = $Plain
 }
+Back = pose(lean=0.0, round=0.0) {
+  swing(spine_01, axis=fold, by=$lean * (1 - $round))
+  swing(spine_03, axis=fold, by=$lean * $round)
+}
+Bent = clip(frames=1) {
+  $Back(lean=20, round=0.4)
+}
+Plain = clip(frames=1) {
+  $Back
+}
 ```
 
-A clip of one frame (`clip(frames=1)`) is a still pose. The build says "barely moves" about it: that is expected.
+1. **Build:** `gc_apply create:true` on the file, `dry_run:true` first to read the notes, then `dry_run:false`. A one-frame clip
+   is a still pose; the build says "barely moves" about it, which is expected.
+2. **See it:** `gc_render` (or `gc_open`) on `A_Doc_Bent`, then on `A_Doc_Plain`.
+3. **Change one thing:** `lean=20` to `lean=40`, rebuild, compare.
+
+| It looks wrong | Change this |
+|---|---|
+| The pose is refused for a value | Read the quoted sentence: it names the value and the way out (part 1 to 3) |
+| A bone is pinned to a number you did not mean | Give the value `none` and guard the line with `if ($x != none)` (part 2) |
+| A value goes past what the body can do | Give it a range (`x_min`, `x_max`) and call `x=max` (part 3) |
+| An action reads as several speeds | Write the same effort on every stretch (part 5) |
+| The fist is not fastest at the hit | Move a pose, not the effort (part 5, "Reading a finished action") |
 
 ## 1. A pose or clip with values
 
@@ -181,7 +210,7 @@ Refused by name, checked when the file is read (the preset is checked at its own
   ($left) { ... }'`.
 - An `else` with no `if` before it: `'else' follows the } of an if (...) { ... } block, and here there is none before it`.
 - `collision()` inside an `if`: `collision() is a step of the whole clip: write it outside the if`.
-- A single `&` or `|` in a condition is refused too (by the specs).
+- A single `&` or `|` in a condition is refused too.
 
 All of a condition's words are checked when the file is read, in a branch taken or not and in a preset nothing calls yet, so a
 typo cannot hide.
@@ -275,32 +304,99 @@ character, with the presets' own rig (`IKR_PoseBody`, `PoseBody`):
 - `Body.gcmove`: `Back`, `Head`, `UpperArm`, `Forearm`, `ArmReach`, `Hang`, `Hips`, `FootAt`, `Stance`, `Thigh`, `Shin`,
   `LegReach`, `Foot`, and the whole-body clips `Rest` and `ZombieStance`.
 - `Hand.gcmove`: `Hand`, the fingers and the thumb.
-- Above each preset a comment lists its values, their ranges, what `none` means, and worked values that were built.
+- Above each preset a comment lists its values, their ranges, what `none` means, and worked values.
 - Entries marked "helper ... not listed" carry arithmetic for the preset above them: copy them with it.
 - A value named `rig_...` is a number of that skeleton (a bone length, a rest direction) with its default. On another skeleton,
   give the call another value.
 
-There is no way yet for one file to use another file's presets. A file carries its own copy. To use the library today:
+A file normally brings the library in with the `presets:` header (see the note at the top and [HUMAN-PRESET-ANIMATION.md](HUMAN-PRESET-ANIMATION.md)); copy entries only for a file that must not depend on a library:
 
 1. Start your `.gcmove` with the header of `Body.gcmove` (character, `ik_rig`, `controls`, `physics_asset`, `into`, `fps`): the
    presets were measured on that rig.
 2. Copy the entries you need, with their helpers, from `Body.gcmove` and `Hand.gcmove` into your file below the `build { }`
    block. Copy the whole entry, comments included: the comment is the preset's description.
-3. Write your clips under them and list them in `build { }`. A file made this way (the header of `Body.gcmove`, every entry
-   from its `Face` frame down to `Foot`, and one clip `Mine = clip(frames=1) { $Back(lean=30)  $Head(turn=-20, nod=10)
-   $ArmReach(raise=70, azimuth=10, reach=0.9, swivel=30, left=false) }`) was dry-run and builds.
+3. Write your clips under them and list them in `build { }`, for example `Mine = clip(frames=1) { $Back(lean=30)
+   $Head(turn=-20, nod=10) $ArmReach(raise=70, azimuth=10, reach=0.9, swivel=30, left=false) }`.
 
-Every file that does this holds its own copy, so a fix to a preset in the library does not reach a file that copied it.
+A file that copies holds its own copy, so a fix to a library preset does not reach it.
 
-The zombie's whole action is an example of this: `Content/GraphCodeExamples/ParamPoses_20261116/ZombieClaw/` holds the keys
+The zombie's whole action is an example: `Content/GraphCodeExamples/ParamPoses_20261116/ZombieClaw/` holds the keys
 (`ZombieClawV4_Keys.gcmove`: five stances, each a clip of the part presets) and the cut (`ZombieClawV4.gcmove`: the five
-stances read back as poses and timed in order). The keys must be built first, because the cut reads them as built clips.
+stances read back as poses and timed in order). Build the keys first: the cut reads them as built clips.
+
+### Words written once, a preset named by a value, a place with a word in it
+
+The examples use the fight library (`presets:(/GraphCodeMove/Presets/Human/HumanBody,/Game/GraphCodeExamples/Fight_20261124/HumanFight)`),
+where `Strike` plays keys and `Cross` is a punch.
+
+**A word written once reaches every key.** On a use, `all.word=value` is a default for every call below it that declares the word:
+
+```gcmove
+build {
+  A_Cross = $Strike(poses=$Keys, start=$Start, hit=$Hit, point=$RearFist, all.drive=0.9)
+}
+Ready = pose(from=reference) { $Guard() }
+Start = pose(from=reference) { $Cross(start=1) }
+Hit   = pose(from=reference) { $Cross(drive=0.2) }
+Keys  = pose(steps) { $Ready, $Start, $Hit, $Ready }
+```
+
+- `$Start` writes no `drive`, so it takes 0.9, and the build's note says where from: `drive=0.9 from all.drive=0.9 on line N`.
+- `$Hit` writes `drive=0.2` itself, so it keeps it (a key's own value wins), and the note says so: `drive=0.2 as this call writes it, over ...`.
+- `$Guard` declares no `drive`, so it takes nothing.
+- `all.Cross.drive=0.9` narrows it to the calls of `Cross`.
+- A word no call below declares (`all.drvie=0.9`) is refused, with the words the calls below do declare. `drive=` and `all.drive=` on one use is refused (one use plays one value). Only `all.word=` and `all.Preset.word=` exist; a longer path is refused.
+- A preset can mark its words: `Strike = clip(..., words=(drive, commit))` makes a bare `drive=0.9` on `$Strike(...)` mean the same, and the note says `(one of Strike's words)`. Each word is named once.
+
+**A preset named by a value.** A value can hold a pose, and `$of(...)` calls the pose it holds, so a motion is written once for a family:
+
+```gcmove
+AnyPunch = pose(of=$Cross, load=0) {
+  $of(load=$load)
+}
+Load = pose(from=reference) { $AnyPunch(of=$Cross, load=1) }
+Hit  = pose(from=reference) { $AnyPunch(of=$Cross) }
+```
+
+A value that names no pose of the file (`of=$Nope`) is refused by name.
+
+**A word inside a place handed in a call.** The place is written in the call and takes the caller's value:
+
+```gcmove
+Wrist = point(bone=hand_l)
+Reach = pose(to=none) {
+  if ($to != none) {
+    reach(arm_l, from=$Wrist, to=$to)
+  }
+}
+Glove = pose(below=10, below_min=0, below_max=30) {
+  $Reach(to=point(bone=head, at=(forward=12, down=$below)))
+}
+Hold = clip(frames=12) {
+  $Glove(below=20)
+}
+```
+
+The `if` is decided as the file is read: a written place is always given.
+
+**A step's label is its name.** In a `pose(steps)` list, `Name: $Preset(...)` names that step, so a step that is a call with values can be named by `strike=`, `to=`, `stops=` and `through=`:
+
+```gcmove
+CrossSteps = pose(steps, d=0.6) { $Guard(), Start: $Cross(start=1, drive=$d), Hit: $Cross(drive=$d), $Guard() }
+OwnKeys = clip(frames=72, d=0.6) {
+  $CrossSteps(d=$d) [accel=(300%, 300%, 75%), point=$RearFist, strike=$Hit]
+}
+```
+
+A step with no label is named by its preset. Two steps with one label are refused (`labelled Start`).
+
+**Two rules that break a library.** An entry of your file with a library entry's name stands over the library's, and a library line that calls that name then plays YOURS: the build says `this file's own X stands over the library's X`. Give yours another name. A balance is written once, on the clip: a second `balance` in one clip is refused (`balance is already owned by line N; one skeleton has one balance owner`), see [MOVE-BALANCE.md](MOVE-BALANCE.md).
 
 ## 5. Timing a list of poses by effort
 
 An effort tells the build how hard the body works. `effort=(...)` on a list of poses gives one effort per stretch, a stretch
-being the move from one pose to the next. A list of `n` poses has `n - 1` stretches. The older words (`accel=`, `strike=`,
-`Preset.Attack`, `Preset.Smooth`, `Preset.Linear`) still build; this part writes the new ones.
+being the move from one pose to the next. A list of `n` poses has `n - 1` stretches. (`accel=`, `strike=`, `Preset.Attack`,
+`Preset.Smooth` and `Preset.Linear` are the older spellings and still build.)
 
 ### The normal way: one effort across
 
@@ -354,15 +450,14 @@ What the list form gives you even at one effort, over a single `effort=60%`:
 - **Soft ends:** each stage starts and ends with speed and acceleration at zero.
 - **Notes that name each stage** (what bound it and how long it took), so you can tune by reading them (below).
 
-**A cut with a held blade** (`$Keys [clock=blade_r]` and `travel(blade_r, ..., path=trailing)`, HUMAN-THROW-AND-STRIKE.md) is
-timed by its travel, so its one effort is written on the travel, `travel(blade_r, velocity=12m/s, effort=100%, path=trailing)`
-(`effort=` is `accel=`'s plain spelling there too; both on one travel is refused). The accepted slash lasts 1.784 s at 100% and
-1.261 s at 200%. The `$Keys [clock=blade_r]` line takes no timing word of its own: `effort=` there is refused with the travel's
-spelling to write, and `pace=` beside the clock is refused.
+**A cut with a held blade** (`$Keys [clock=blade_r]` and `travel(blade_r, ..., path=trailing, trail=X)`, HUMAN-THROW-AND-STRIKE.md) is
+timed by its travel, so its one effort is written on the travel, `travel(blade_r, velocity=12m/s, effort=100%, path=trailing, trail=X)`
+(`effort=` is `accel=`'s plain spelling there too; both on one travel is refused). The `$Keys [clock=blade_r]` line takes no
+timing word of its own: `effort=` there is refused with the travel's spelling to write, and `pace=` beside the clock is refused.
 
 ### A value of yours in the list
 
-One number can drive every stretch, which is exactly one effort across. These build (dry run), each on a clip or pose that
+One number can drive every stretch, which is exactly one effort across. Each of these is on a clip or pose that
 declares `e`:
 
 ```gcmove
@@ -375,7 +470,7 @@ Slow = pose(e=60.0) {
 ```
 
 Both gave the same three stages as `(60%, 60%, 60%)`. `$Slow(e=40)` gave stages at 40%. `effort=($e)%` on a plain travel builds too.
-What does not build (the build's sentences below still say `accel=` in their advice; read it as `effort=`):
+What does not build (the build's sentences still say `accel=` in their advice; read it as `effort=`):
 
 - `effort=($e, $e, $e)` with a bare number: `accel= needs a unit: 90%, 3000deg/s2 or 8m/s2`. Write the `%` after each value.
 - An absolute rate from a value, `($e)deg/s2` or `$e deg/s2`: refused, `'($e)deg/s2' has 'deg/s2' after the expression`. A
@@ -386,17 +481,15 @@ What does not build (the build's sentences below still say `accel=` in their adv
 
 - **One value per stretch.** The values are all shares (`60%`) or all absolute (`8000deg/s2`). A list of one value on two poses
   is the same as the single `effort=40%` (both took 0.120 s).
-- ~~**Every in-between pose is a REST.**~~ *Superseded 23 Nov 2026: every in-between pose is passed unless `stops=` names it (FLOW BY DEFAULT, below).* A rest: the body arrives there and leaves from zero speed.
-- **Two poses are not rests:** the fastest pose (it is passed at speed by its meaning), written `fastest_at=` (the split strike law below) or `peak_at=` / `strike=` (the one-bell law, as every file before 19 Nov times), and any pose named in `through=($Pose)`. `through=` names an in-between pose, once,
-  not the fastest one.
-- **FLOW BY DEFAULT (23 Nov 2026, superseding the two bullets above):** every in-between pose is PASSED; the body rests only at the first
-  and last pose, each joint still stopping where it turns back. `stops=($Load, $Land)` names the poses where the whole body rests;
-  `through=` and `through=all` still read and change nothing. Files from before had `stops=` added so they play as before (the owner's
-  high kick froze the whole body at its three rests: "transition pose should interpolate between all the motion").
+- **A rest** is a pose where the body arrives and leaves from zero speed.
+- **Flow by default.** Passed keys share a continuous join through their stage. The whole body rests at the first and
+  last poses and at any other poses named in `stops=($Load, $Land)`. With a lead or lag, each shifted bone comes to
+  rest at its own time. Give bones the same timing when they need to rest together. Intermediate poses pass by default,
+  including when `through=` is present.
+- **Rest only the striking part.** On a timed list with a named strike pose, `[rests=($Arms=$Hit)]` brings the
+  declared part and its descendants back from rest at `$Hit` while the other parts pass the pose.
 - **A stage** is the run of stretches between two rests. A stage with a passed pose holds more than one stretch.
-- **Stretches that share a stage may differ in effort**: the stage eases from one to the next. Measured 18 Nov on the claw's version 4
-  keys, `effort=(60%, 150%, 100%)` with `fastest_at=$Contact2K` built `$Windup1K to $Follow3K at 150% easing to 100% 0.390 s`. (Until
-  then this was refused; that refusal is gone.) Keep them close: the warning below still holds.
+- **Stretches that share a stage may differ in effort**: the stage eases from one to the next. `effort=(60%, 150%, 100%)` with `fastest_at=$Contact2K` builds `$Windup1K to $Follow3K at 150% easing to 100% 0.390 s`. Keep them close: the warning below still holds.
 - **Beside a list:** `pace=` takes a speed curve per stretch, or one word for every stretch: `Preset.Even`, `Preset.FastStop` or
   `Preset.FastStart` (under `peak_at=` the stretches of one stage write one curve: a stage has one top, and the first written off Even places it; under `fastest_at=` each side of the hit takes its own).
   `Preset.Flat` and a pace written as numbers are refused there, and so is `phase=`. `velocity=` is one cap for every stage (the notes
@@ -408,18 +501,18 @@ What does not build (the build's sentences below still say `accel=` in their adv
 ### Different efforts on neighbouring stretches
 
 Between two STOPS the build does not blend one effort into the next: each stage is timed alone and the stages are joined at
-rest, so a slow stretch beside a fast one reads as two different speeds, not as one body speeding up. For example, the same
-list with `effort=(50%, 100%, 25%)` builds as three stages of 0.108 s, 0.114 s and 0.478 s, each a full rise and fall at its own
-level. If an action looks like "multiple speeds", check that first: write one number on every stretch and judge it.
+rest, so a slow stretch beside a fast one reads as two different speeds, not as one body speeding up. If an action looks like
+"multiple speeds", check that first: write one number on every stretch and judge it.
 
 Through a **Fastest here** pose written `fastest_at=` the two sides are joined at speed instead, by the split strike law below, so
 different efforts (or lengths, or curves) either side of the hit read as one body speeding up into it and slowing after it.
 
 ### The split strike law: the hit is the fastest moment
 
-**It is opt-in by the word.** `fastest_at=` (what the Pose tab's "Fastest here" writes) turns it on; `peak_at=` and `strike=` keep the one-bell law exactly,
-so every file written before it times as it did. Both words name the fastest pose; only `fastest_at=` splits its stage. At one effort either side and Even
-curves the split law is the one-bell law within a frame, and a curve moved off Even meets no jump.
+`fastest_at=`, the Pose tab's "Fastest here", requests a split stage. `peak_at=` requests a peak at a named pose, and
+`strike=` names the contact. With declared stretch seconds, the clock can place the top at the passed strike key
+while keeping those times. At even effort and even curves on both sides, the split stage matches a single bell
+within one frame.
 
 A stage that passes its `fastest_at=` pose is split there into two sides joined at ONE top speed of the `point=`: the in-side
 speeds up from the stop before it to the top, reaching it exactly at the pose; the out-side slows from that same speed to the
@@ -437,7 +530,7 @@ next stop. There is no jump at the pose, and nothing is faster in the stage. Eac
   hit lands at its declared second exactly and the stage ends at its own; each side's curve shapes that side, and the build says the
   effort the lengths need (`its stage is timed by its lengths ... so it needs about N% effort`). When the lengths cannot share one
   top speed at the hit (the way before it over its length against the way after it over its length), a side's shape bends to keep
-  one speed, to an exponent of 64 at most (the accepted TP_W2's roughly 12 times between its sides is met inside it). Past that the
+  one speed, to an exponent of 64 at most (a roughly 12 times difference between its sides is met inside it). Past that the
   seconds still win: each side plays its own curve over its own length, so the motion fills the seconds, the speed drops at the hit,
   and the build says it: `WARNING strike=$Slash: the seconds win ... the speed drops at $Slash by N% of its top. Slash → Spent: one
   top speed needs about ... s here (asked ...), or Cock → Slash about ..., or a pose further along the path`.
@@ -448,11 +541,9 @@ next stop. There is no jump at the pose, and nothing is faster in the stage. Eac
 
 ### Momentum
 
-A stage is an even rise and fall to a full stop. A list made only of rests reads as stop, go, stop: the same arm swing with
-every pose a rest (`$Start, $Target, $Over, $Settle` at 60%, no `through=`) built as three stages, `0.124 s + 0.112 s +
-0.141 s`, stopping at `$Target` and again at `$Over`. What carries an attack through is a pose the body PASSES (`through=`)
-and a pose beyond the target that the swing arrives at, an overshoot. Name the target in `through=`, and let the rest be the
-overshoot:
+A stage is an even rise and fall to a full stop, so a list made only of rests reads as stop, go, stop. What carries an attack
+through is a pose the body PASSES (`through=`) and a pose beyond the target that the swing arrives at, an overshoot. Name the
+target in `through=`, and let the rest be the overshoot:
 
 ```gcmove
 Swing = pose(steps) { $Start, $Target, $Over, $Settle }
@@ -461,14 +552,13 @@ Cut = clip(frames=240) {
 }
 ```
 
-(`Start` 10, `Target` 50, `Over` 65, `Settle` 40 degrees of `upperarm_r` fold.) The build made two stages: `$Start to $Over at 60%
-0.253 s`, passing `$Target`, and `$Over to $Settle at 60% 0.141 s`. The arm does not stop at the target. Keep the weight inside
-the feet at each of these poses ([MOVE-BALANCE.md](MOVE-BALANCE.md)): a swing past the target is only believable if the body
-could hold it.
+(`Start` 10, `Target` 50, `Over` 65, `Settle` 40 degrees of `upperarm_r` fold.) The build makes two stages, `$Start to $Over`
+passing `$Target`, and `$Over to $Settle`; the arm does not stop at the target. Keep the weight inside the feet at each of
+these poses ([MOVE-BALANCE.md](MOVE-BALANCE.md)): a swing past the target is only believable if the body could hold it.
 
 ### The speed curve, the length and the library preset
 
-All three build today (`SB_Words.gcmove`, `SB_Seconds.gcmove`, `FA_Preset.gcmove`; the claw's keys, 0.315 s at 270%):
+All three build:
 
 ```gcmove
 $Keys [effort=270%, pace=Preset.FastStop, point=$MClaw, fastest_at=$Contact1K]
@@ -482,18 +572,37 @@ A_Claw = $FastestAt(poses=$Keys, at=$Contact1K, point=$MClaw, effort=270)
 - `seconds=` times by length: the first line lasted 0.315 s, the second 0.450 s and its note said `seconds=0.45: needs 129.2% effort`. Write one of the two.
 - `FastestAt` is in the library (`presets:/GraphCodeMove/Presets/Human/HumanBody`): one effort across, the point fastest at `at=`, a stop curve
   (`stop=`). It gave the same timing as the first line. A refusal inside it (`at=` the last pose) names the library's line, not yours.
-- A curve per stage, measured 18 Nov on the claw's version 4 keys (`effort=(60%, 150%, 150%)`, fastest at the contact; stage 1 Stance0K to
-  Windup1K, stage 2 through the contact): on a stage between two stops the curve plays as named (stage 1 at 60%: Even 0.360 s, FastStart
-  0.362 s, FastStop 0.341 s) and changes no other stage. (Measured before the split strike law, which now times that stage: a curve on the stage holding the fastest pose was held near Even, FastStop 0.403 to 0.395 s, and FastStart moved the top off the pose, 0.045 s before the contact.)
+- A curve per stage: on a stage between two stops the curve plays as named (stage 1 at 60%: Even 0.360 s, FastStart
+  0.362 s, FastStop 0.341 s) and changes no other stage.
+
+### A time to a named pose
+
+`seconds=0.2, to=$Hit` lands that pose of the list at 0.2 s from the travel's start. It is one factor on all the list's efforts, so their written proportions hold. Write it beside an effort list, as the test and the fight library do:
+
+```gcmove
+Timed = clip(frames=72) {
+  $Keys [accel=(300%, 300%, 75%), point=$RearFist, strike=$Hit, seconds=0.2, to=$Hit]
+}
+```
+
+`to=` may name a passed pose (`seconds=0.12, to=$Start`) or a rest (`stops=($Start), seconds=0.15, to=$Start`), and a labelled step by its label. It names one pose after the first. The build says `to $Hit: reached at 0.200 s`, within one frame. A time that needs a huge effort is built, and the note says the effort it needed and how many times what the line writes; it is refused only where no effort meets the time, naming the soonest or latest it can be. `to=` without one `seconds=`, or twice, is refused. A word of yours serves as the time: the fight library's `Strike` writes `seconds=$snap, to=$hit`.
 
 ### One length per stretch
 
 `seconds=(0.40, 0.15, 0.30)` gives each stretch its own length, as `effort=(...)` gives each its own effort (one value per stretch; the
 travel lasts their sum). Each stage is timed alone, so the build finds each stage's effort for its own length and says it: `seconds=(...):
 one length per stretch, each stage's effort found for its own length: $GuardK to $CockK needs N% effort; ...`, then when each pose is
-reached against when it was asked. A stage that passes its Fastest here pose is timed by the split strike law (above), that pose reached when its lengths say; a stage passing a pose named in `through=`, with no curve written for it, finds the curve that brings that pose in when asked. A WARNING names a pose reached more than one frame off, and why (a written curve places it; or the speed law cannot play
-those lengths with those poses). With no effort written the list is timed from 100% on every stretch, its stops declared as an effort
-list's; one bare effort beside it is refused. `pace=(...)` beside it still gives each stage its curve.
+reached against when it was asked. A stage that passes its Fastest here pose uses the split strike law above.
+For a stage passing a named strike, the clock tries to reach its top speed at that key while keeping the declared times.
+If it cannot both reach the top there and keep moving forward, the build reports the nearest result and the timing
+that would allow the top.
+
+In the same declared-seconds stage, a passed key where the measured point changes direction by more than 90 degrees
+is crossed more slowly at its declared time. A complete reversal can momentarily stop. The strike key uses the strike
+rule instead. Read the build's warning if a key is reached more than one output frame off its requested time.
+
+With no effort written, the list starts at 100% effort on each stretch and uses the declared stops. A list accepts
+one effort value per stretch. `pace=(...)` still gives each stage its curve.
 
 ### In the pose tab
 
@@ -530,11 +639,10 @@ acceleration binds
   With `e=40` the last stretch read `acceleration 26.7%, speed 40% as played, its speed binds (the top speed its effort gives)`.
 - With `fastest_at=` and `point=`, a WARNING is printed when the point's top speed misses the contact by more than 0.03 s.
 
-Refused by name (each was built to see the sentence):
+Refused by name:
 
 - A count that does not match: `$Line3 [accel=(50%)] gives 1 value(s), and $Line3 passes 3 poses, so it has 2 stretch(es): one
   value per stretch`.
-- (Superseded 18 Nov: different efforts in one stage now build, eased; see the rules above.)
 - A pace that is no peak beside a list (`Preset.Flat`, or numbers): `an effort per stretch times each stretch, and a pace shapes one
   effort's speed over the travel; write one of them (beside a list a peak word plays: Preset.Even (Preset.Smooth), Preset.FastStop
   (Preset.Attack) or Preset.FastStart; Preset.Flat (Preset.Linear) is no peak)`.
@@ -548,28 +656,29 @@ Refused by name (each was built to see the sentence):
 - `through=` with no list: `through= names the poses an effort per stretch passes at speed, and $Line3 has none: write
   accel=(...) with one effort per stretch beside it`.
 - Mixed units: `'3000deg/s2' is in another unit than '50%'; one list is written in one unit`.
-- By the specs: `through=` naming the first pose, a pose twice, a pose that is not a step, or the strike; a strike with no
-  `point=`; and a passed pose where the point turns back more than 90 degrees (take it out of `through=`).
+- `through=` naming the first pose, a pose twice, a pose that is not a step, or the strike; a strike with no
+  `point=`. A turn back at a passed pose can slow the point on a declared-seconds stage as described above.
 
 ### Reading a finished action: the zombie's claw slash
 
-This is an example of how to READ the stage notes, not of how to write an action (the file is in the older words; it is written
-here in the new ones). Its efforts differ from stage to stage, which
-today reads as different speeds (see the warning above). `ZombieClaw/ZombieClawV4.gcmove` times six poses (stance, wind-up,
-contact, follow-through, hang, stance) with five efforts and one point on the middle fingertip:
+An example of how to READ the stage notes. `ZombieClaw/ZombieClawV4.gcmove` times six poses (stance, wind-up, contact,
+follow-through, hang, stance) with five efforts and one point on the middle fingertip; its efforts differ from stage to stage,
+so it reads as different speeds (see "Different efforts on neighbouring stretches"). In a new PoseBody recipe use the declared
+`leg_l_limb` and `leg_r_limb` plant names.
 
 ```gcmove
 MClaw = point(bone=middle_03_r)
+Spine = bones(spine_01, spine_02, spine_03, spine_04, spine_05)
 Keys = pose(steps) { $Stance0K, $Windup1K, $Contact2K, $Follow3K, $Hang4K, $Stance5K }
 ClawSlash = clip(frames=300) {
-  $Keys [effort=(25%, 100%, 100%, 35%, 22%), point=$MClaw, fastest_at=$Contact2K, stagger=(spine=0.2,arm_r=-0.2)]
+  $Keys [effort=(25%, 100%, 100%, 35%, 22%), point=$MClaw, fastest_at=$Contact2K, stagger=($Spine=0.2,arm_r=-0.2)]
   plant(leg_l, on=$Floor)
   plant(leg_r, on=$Floor)
 }
 ```
 
-The contact is the strike, so it is passed, and the two stretches either side of it share one stage: both are written 100%.
-The build made four stages from the five stretches:
+The contact is the strike, so it is passed, and the two stretches either side of it share one stage (both written 100%). The
+build makes four stages from the five stretches:
 
 | Stage | From to | Effort | Time | Bound by |
 |---|---|---|---|---|
@@ -578,33 +687,30 @@ The build made four stages from the five stretches:
 | 3 | follow-through to hang | 35% | 0.358 s | neck_01, acceleration 35.0% |
 | 4 | hang to stance | 22% | 1.043 s | head, speed |
 
-Read it so: stages 2 and 3 are bound by acceleration, so they play at the effort written; stages 1 and 4 are bound by speed, so
-raising their efforts would not shorten them. The whole clip is 2.952 s. The notes read `$MClaw, as timed, moves 5.75 m/s
-there, 100% of its fastest (5.75 m/s)` at the contact, and no WARNING is printed.
+Stages 2 and 3 are bound by acceleration, so they play at the effort written; stages 1 and 4 are bound by speed, so raising
+their efforts would not shorten them. The notes read `$MClaw, as timed, moves 5.75 m/s there, 100% of its fastest (5.75 m/s)`
+at the contact, and no WARNING is printed.
 
 Things to read for a strike:
 
-- **Read the WARNING first.** The cut `ZombieClaw.gcmove`, with the efforts `(25%, 60%, 60%, 28%)` over five poses (no hang),
-  prints: `WARNING strike=$Contact2K: under the effort per stretch $MClaw is fastest at 1.091 s (6.54 m/s), 0.098 s before the
-  contact at 1.189 s, where it moves 4.48 m/s`. It says how early the top is and how fast the point moves at the contact, and
-  the strike's verdict adds `author $Follow3K further the same way`: the claw is slowing at the contact because the
+- **Read the WARNING first.** `WARNING strike=$Contact2K: under the effort per stretch $MClaw is fastest at 1.091 s (6.54 m/s),
+  0.098 s before the contact at 1.189 s, where it moves 4.48 m/s` says how early the top is and how fast the point moves at the
+  contact; the strike's verdict adds `author $Follow3K further the same way`: the claw is slowing at the contact because the
   follow-through pose is too near it, a fault of the poses and not of the efforts.
 - Lowering the effort of the stage that holds the strike moves the top FURTHER from the contact, so do not use a lower effort
-  to bring the top to the contact. The same five poses with `effort=(25%, 100%, 100%, 28%)` and with `(25%, 40%, 40%, 28%)`
-  gave: at 100%, 2.095 s, the claw's top 8.98 m/s at 0.996 s, `0.075 s before the contact`; at 40%, 2.681 s, top 4.36 m/s,
-  `0.148 s before the contact`. Both print the WARNING. Move a pose instead.
+  to bring the top to the contact. Move a pose instead.
 - A note about the floor of the contact's bell (`asked a share under the law's floor at 106 of its 1201 points ... held at 0.05
   there`) is information: the build held a small share up so the claw is still fastest at the contact.
 - A pose a joint turns back at (`pelvis fold turns back at $Contact2K ...`) is named in the strike's verdict. Re-author that
   joint's value at the pose so it keeps going the same way.
 
-The claw is also two files today. The keys (`ZombieClawV4_Keys.gcmove`) build five clips, one per stance, and the cut reads them
-back with `pose(source=/Game/.../A_ZCV4_Contact, from=reference)`. The keys must be built first: a cut whose source clip is not
-built is refused (`$K0: source=/Game/__MCPTests/Param1/Docs/A_NoSuchKey must name a native AnimSequence with animation data`).
+The claw is two files: the keys (`ZombieClawV4_Keys.gcmove`) build five clips, one per stance, and the cut reads them back with
+`pose(source=/Game/.../A_ZCV4_Contact, from=reference)`. A cut whose source clip is not built is refused (`$K0:
+source=/Game/__MCPTests/Param1/Docs/A_NoSuchKey must name a native AnimSequence with animation data`).
 
-### A part takes over: `[over]` (25 Nov 2026)
+### A part takes over: `[over]`
 
-The owner asked for "a way to declare what part to use/override? Like how to blend pose". A pose reference written with `[over]`
+A pose reference written with `[over]`
 takes the parts it poses from what the same pose's earlier lines gave them, and leaves every other part as they were:
 
 ```gcmove
@@ -621,13 +727,13 @@ Key = pose(from=reference) {
 - Two arm presets on DIFFERENT arms need no `[over]`: each sided preset writes only its own side (a right punch and a left block).
 - A hold is one goal and does not blend: at `@50%` the earlier aim is replaced whole while the swings blend. Bones the `[over]` pose
   does not move keep what the earlier lines gave them (an earlier shrug the punch does not write stays).
-- A `pose(from=reference)` called later in a pose takes over the same way (it was refused as two goals before 25 Nov). Two presets
-  of one use (two plain arm presets in one key) are still refused. Test: GraphCode.Move.Over.TakesThePart.
+- A `pose(from=reference)` called later in a pose takes over the same way. Two presets
+  of one use (two plain arm presets in one key) are refused.
 
 ## 6. A pose back to preset values, and bone overrides
 
 A key you already have (built from reaches and plants, a frame of an animation, a key of direct lines) can be written again as
-preset calls with values (ruling 106, slice 1). What the presets cannot say is written as a **bone override**.
+preset calls with values. What the presets cannot say is written as a **bone override**.
 
 **A bone override** sets one bone at its readings:
 
@@ -648,75 +754,7 @@ preset calls with values (ruling 106, slice 1). What the presets cannot say is w
 - Refused by name: a word the rig does not declare on that bone, a value on an axis the IK rig locks, a header with no
   `ik_rig:`, `by=`, `to=`, `axis=`, `give=`, `follow=`, a group, a modifier.
 
-**The conversion.** Add `[as_presets]` (frame 0) or `[as_presets=(0, last)]` to a build line and dry-run it. It is read-only:
-the notes give the converted key, and you write it with `gc_apply`. In the Pose tab, **Convert to presets** does the same for
-the chosen pose: the key's text is rewritten, shown on the body, Undo takes it back, Apply builds it, Save writes it. The button is
-shown only on a key with something to convert: a `source=` frame, or a `swing`, `shift` or `aim` that is not a bone override. A
-key made only of preset calls has none, and shows no button.
-**Upload pictures...** in the same tab does it toward a pose read off one or two pictures (the character's joint reader, then the
-rig fitted to them: MOTION-FROM-VIDEO.md, "In the editor") instead of the pose as built.
-
-- Only the lines that set the pose are replaced: preset calls, `swing`, `shift`, `aim`. Everything else stays as written, where
-  it stands: the declaration (`source=`, `frames=`), `plant`, `balance`, `reach` and its `[share=]`, `collision`, comments. The
-  notes list what was kept and what was replaced.
-- The presets, in this order: `Stance` when both feet stand (the key plants both, or both are within 1 cm of its floor,
-  its `ground(z=)`), with `Back` on top of it; otherwise `Hips`, then `FootAt` for a foot the key plants or stands, `LegReach`
-  and `Foot` for a free one; `Back`; `Head` after `Back` (it counts from the chest); `ArmReach` per arm; `Hand` per hand.
-  (Superseded 18 Nov: "`Hips` always, `Stance` never written".)
-- **What the kept holds move is fitted to where they start, so they act once** (19 Nov, CODER-NOTES-17). A plant, a reach
-  (with its `[share=]`), a grab and a `balance` solve on the pose they are handed: a converted key fitted to the key AS BUILT
-  handed them a pose they had already moved, and they moved it again (the slash's cock: the share turned a trunk the presets
-  had already turned, and the arm took another elbow, 30 degrees off). So the bones a kept hold moves (its own limb, and every
-  bone above that limb or above a kept balance's pelvis: the trunk a share turns, the pelvis) are fitted to the key's own pose
-  lines on its base pose with no hold and no `aim()` (an aim is solved with the holds, and a limb's elbow is chosen from the
-  pose before any aim); every other bone to the key as built. Where those bones are still off (more than 0.02 degrees), plain
-  swings (`swing(spine_04, axis=twist, by=0.17)`) are written under one comment, `# small corrections so this pose matches the
-  original exactly; delete them to let the balance settle on its own`: they add to the presets' turn where the holds start and are
-  not preset sliders. They matter because a `balance(at=)` that is not reached stops where its start leads it: a tenth of a degree
-  on the spine moved the slash's hips 7 cm. A kept reach whose upper arm the converted key would roll more than 2 degrees from the
-  source's gets `upper_roll=` the source's roll before its collision fit (`reach(sword3_r, to=$SlashHand, upper_roll=-22.9) [share=0.9]`):
-  the key's `collision()` fit moves the arm after the reach and `balance` hold it, so the converted arm starts the fit where the
-  source's did, and where it still lands more than a quarter of a degree off, the word is moved by that once. (The slash's arm
-  is a twister elbow: its roll IS its swivel, held by the elbow going round, in `balance`'s trials too.)
-  The check is then made as built, against the key as built: a trunk bone that a replaced aim also turned (a look past the
-  neck's room) gets its override there, and the place each held limb hangs from (the collarbone, the hip) counts as an end,
-  within 1 cm. Measured: the accepted slash's three keys build back the same pose (GraphCode.Move.ToPresets.SameSlash): every
-  joint within 2 degrees except a held forearm, within 3 (the collision fit slides it by an amount its start decides; the
-  hand, the sword and the ends are in their bounds), and the cut through them within 5 % of its time and of its blade's path
-  (GraphCode.Move.ToPresets.SameCut1-5: 1.783 s against 1.792 s, 444.4 cm against 446.4 cm).
-- Known limit: a key takes up to 90 s to convert (the slash's, 52 to 81 s on a busy machine): each check builds the whole key,
-  its collision set up again every time. The note `time ... s` says where it went.
-- A foot a kept plant holds: with the pose its plant starts from known (above), its heel, turnout and knee are fitted to that
-  pose too, so the plant stands the converted foot from the sole it stood the source's on. (18 Nov, superseded 19 Nov: only its
-  place, because a heel fitted to the built, stretched frame left no sole to stand on.) Otherwise only its place
-  (`forward`, `out`); the plant decides the sole. Where the
-  plant cannot stand the foot as the presets pose it (a stretched front leg pins the foot at its stops, and its sole has no
-  facet to stand on: `no_sole`), it stands it on the sole of the key's **base pose** instead: the `source=` frame, or else
-  the reference pose, taken before the preset calls and the key's own lines, with that pose's toe turn, at the place the
-  presets give. The build says so: `plant 'stand_r' on ...: no facet as posed (...), stood on the base pose's facet (the
-  source frame: vertices ..., ... cm^2) with its toe turn; the place is the posed one`. This holds for every plant, not
-  only a converted key, and only where the plant would refuse: a key that builds today builds the same. A base pose with no
-  standing facet either still refuses, naming both.
-- Each preset's values are fitted with the library's own arithmetic: every try is the file's text solved as written.
-  `Stance` starts from its feet in closed form (each ankle's `forward`, `out`, `turnout`, `heel` and `knee_out`, and the
-  weight, from FootAt's and Stance's own arithmetic), so a lunge is found, not a nearby straight-legged stand.
-- **A key on a `source=` frame whose pelvis is not at its rest** gets that offset in its Stance call:
-  `$Stance(..., rig_base_px=-3.47, rig_base_py=-16.53, rig_base_pz=-11.91, rig_base_turn=-19.8, rig_base_hike=0.3)`. Hips adds
-  to the pelvis the frame already has, while each FootAt works its leg out from the rest pelvis plus what Stance passes it;
-  the `rig_base_` values (cm, degrees; the base pose's pelvis off its rest, read on the hip joints) are passed to FootAt beside
-  them, so the legs are worked out from the pelvis as it stands; Hips' shift goes along the base pelvis's turned frame, so
-  Stance tells FootAt that shift turned by `rig_base_turn`. They are facts of the frame, not sliders; 0 on the reference pose.
-  Where Hips is written instead of Stance, the same offset goes into each FootAt's `px`..`turn`.
-- Each key's conversion says where its time went (a `time` note by stage and by kind of work).
-- A value the pose does not fix (moving it changes nothing) is written `none`, or left to its default. A value that ends at its
-  range end is said.
-- A bone override is written only for a joint still more than 2 degrees off, and only on the axes the rig leaves free. Joints
-  between 0.5 and 2 degrees off are left to the presets, so their values stay adjustable; the notes count them.
-- The converted key is then solved once as written, its plants and reaches in. The notes give its worst joint and its worst
-  chain end against the key as built.
-- **A library gap** is a value a preset is missing: one bone and one reading overridden with the same sign in two or more keys
-  of a file, moving a chain end by more than 1 cm. The notes name it (`as_presets: library gaps ...`).
-- Each key's conversion says how long it took. Keys of one file are converted in order, each starting from the one before.
+The old `[as_presets]` conversion, and the Pose tab's **Convert to presets**, are refused. Measure the clip instead: a pose with `source=` and the reader's `reading()`, `point()` and `note()`, then write the values it gives into the library's presets.
 
 ## 7. The face
 
@@ -728,46 +766,33 @@ face's keys can land on the body's poses as the body's build times them (`body:`
 
 ## What is not built yet
 
-- A smooth change from one effort to the next. Today each stage is timed alone and joined at rest, so different efforts on
+- A smooth change from one effort to the next beyond what the list eases (see part 5). Between two stops each stage is timed alone and joined at rest, so different efforts on
   neighbouring stretches read as different speeds. Keep them close.
-- Different efforts for the stretches inside one stage (refused, see part 5). Write them the same, or make the pose between
-  them a rest.
 - A rest in which the parts do not all stop in the same frame (every part of the body stops together at a rest today).
 - Trailing of a loose part (a tail, a cloth, hair) on a list of built keys: a `follow=` line beside the list builds, but it
   takes that part out of the travel, so it does not trail.
 - A part starting before another by a word under a list: `[phase=]` is refused beside a list. `stagger=` still works inside the
-  strike's stage, or, with no strike, in the stretch into the pose its `into=` names (`stagger=(into=$Reach, pelvis=0.25, arm_r=-0.1)`).
+  strike's stage, or, with no strike, in the stretch into the pose its `into=` names (`stagger=(into=$Reach, $Hips=0.25, arm_r=-0.1)`, `$Hips` a `bones()` group the file declares, `arm_r` a chain of its IK rig).
 - An effort on an aimed preset (one that works by `aim(...)`, as every arm and leg said by direction does). Do not use one. It
   is not refused, but it is timed by the collar bones alone, a few degrees, so the time is wrong. Time the move as a built key
   (a pose of joint turns) instead, or time the list of poses.
-- Two poses in one list that aim the same bone (two inline `$ArmReach` keys; ruling 112): each such key is solved alone, as a
+- **Built, with limits:** two poses in one list that aim the same bone (two inline `$ArmReach` keys): each such key is solved alone, as a
   one-frame still of its own lines with the `collision()` of the clip that plays the list (its plant, reach and balance lines left
   out), and enters the list as that pose from the reference, as a key built by hand and read with `pose(source=..., from=reference)`
   does; its plant, reach and balance lines, and those it brings through a pose it calls, stay live in the list. The build says it
   per key (`$CockK: a key of $Keys ... solved alone ... with collision(self, $Sword), as the clip that plays it`). Two aims on one
-  bone inside ONE key are still refused (`'upperarm_r' is already held by the aim() on line N`). The preset slash as one file:
-  `PresetSlash_One.gcmove`, the same motion as part 5's two files.
-  A still is kept and used again while nothing that decides it changed (the key's text, the clip's collision targets, the presets,
-  rig, skeleton, meshes and files it names, the Move build); an unsaved edit to any of them solves it afresh, and the build says
-  why. Limits: two clips that play the list with different `collision()` are refused (write the keys as built clips); a key solved
-  so plays as that pose wherever the file uses it.
+  bone inside ONE key are refused (`'upperarm_r' is already held by the aim() on line N`). A solved still is reused while nothing
+  that decides it changed (the key's text, the clip's collision targets, the presets, rig, skeleton, meshes and files it names,
+  the Move build); an unsaved edit to any of them solves it afresh, and the build says why. Limits: two clips that play the list
+  with different `collision()` are refused (write the keys as built clips); a key solved so plays as that pose wherever the file
+  uses it.
 - A palm the whole arm cannot face. `palm_raise`/`palm_azimuth` say where the palm faces in the room; the forearm turns about
   its length only to its stop (+-90.6 degrees on the MetaHuman). On a straight arm the shoulder turns the whole arm for the rest; on a
   bent arm it cannot without moving the forearm, so the palm stops short and the build says by how much (`'lowerarm_r' is turned N
   short of its up=`). Past what the arm can turn at all, the forearm takes the nearer stop, so two keys that ask the same far palm
-  from different arms can land on opposite stops: read that note, and ask a palm the arm can face (measured on the preset slash's
-  Spent key: palm_azimuth -100 to -60 held the forearm at one stop, -40 to 60 at the other).
+  from different arms can land on opposite stops: read that note, and ask a palm the arm can face.
 - `[share=]` on a list of poses: a pose reference with an effort list does not take it (the build answers `a pose reference takes
   one optional [profile=$Curve] multiplier, one optional [phase=] lead or lag, an effort [accel=80%] ...`).
-- An absolute rate from one of your values inside the list (`($e)deg/s2`): write absolute rates as numbers.
-- One-file actions: a part, a stance and an action in one file that uses a library file's presets, or keys and cut in one file.
-  Today every file holds its own copy of the presets (part 4), and an action built from keys is two files (part 5).
 - An effort on one line inside a pose (`swing()` in a pose takes no `effort=` yet), and efforts on a step of a list other than
   through the list above.
 - Names: a pose named inside another value is reached at its defaults only (part 1).
-- A conversion (part 6) from pictures, where an unseen roll should be `none` though the fit could set it: today the input is
-  a whole pose, and only a value whose change moves nothing is written `none`.
-- The as-built blade path of converted slash keys under the cut that reads them (ruling 106 slice 1, Done when (3)): waits on
-  ruling 104's fix.
-- A `Stance` that leaves a foot a kept plant holds unaimed (the plant owning its turn). Today `Stance` aims every foot, and a
-  plant that cannot stand the foot as aimed stands it on the base pose's sole (part 6).

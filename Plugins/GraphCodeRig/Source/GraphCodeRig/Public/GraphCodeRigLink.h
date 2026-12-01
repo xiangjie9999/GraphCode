@@ -63,6 +63,10 @@ struct FGcRigLinkedJoint
 	/** `twists_raised=` (FGcRigJoint::TwistsRaised): merged per key, cleared wherever `Twists` is cleared, and DROPPED where a later file
 	 * restates `twists=` without it (it was written against the earlier pair); copied whole to a mirror twin. */
 	FGcRigRange TwistsRaised;
+	/** `everyday=`, `everyday_side=`, `everyday_twists=` (FGcRigJoint::EverydayRange and the rest): merged per key; cleared where the joint's motion is. */
+	FGcRigRange EverydayRange;
+	FGcRigRange EverydaySide;
+	FGcRigRange EverydayTwists;
 	EGcRigCloses Closes = EGcRigCloses::Unset;
 	TOptional<double> Roll;
 	TOptional<double> RestFold;
@@ -243,6 +247,8 @@ struct GRAPHCODERIG_API FGcRigLinkedRig
 	TMap<FString, bool> ControlOverrides;
 	TArray<FGcCharacterContact> Contacts;
 	TArray<FGcCharacterGrip> Grips;
+	/** `limbs { }`, merged root first (a child adds names, never re-maps one) and mirrored as contacts are. */
+	TArray<FGcCharacterLimb> Limbs;
 
 	/**
 	 * `morphs { }`, merged by name as whole values (GC-MORPH-DESIGN.md §3.1). Each is also a control of its own name,

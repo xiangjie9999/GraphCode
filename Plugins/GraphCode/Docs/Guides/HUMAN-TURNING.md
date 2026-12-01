@@ -1,6 +1,6 @@
 # Human movement: turning while walking
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: how a person turns while walking.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: how a person turns while walking.
 
 This guide says how a person changes direction while walking: which foot strategy, how often, and in what order the
 eyes, head, shoulders, pelvis and feet move. It gives timings and distances. Walking itself, with its foot rolls and
@@ -83,7 +83,7 @@ The sources give timings and orders far more than angles. The angles and distanc
 | Head leads body yaw by about **200 ms** | Courtine & Schieppati 2003 (above) |
 | Head against pelvis at peak head speed: about **54°/s** (visible target), **25°/s** (remembered) | Solomon 2006 (above) |
 | Corner radius **50 cm** (2 steps) or **200 cm** (5-7 steps) | Imai 2001 (above) |
-| Head yaw range, neck rotation, trunk twist and head speed in a gaze shift | [HUMAN-GAZE-AND-HEAD.md](HUMAN-GAZE-AND-HEAD.md) and the joint-range guide linked from [HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) |
+| Head yaw range, neck rotation, trunk twist and head speed in a gaze shift | [HUMAN-GAZE-AND-HEAD.md](HUMAN-GAZE-AND-HEAD.md) and [HUMAN-JOINT-RANGES.md](HUMAN-JOINT-RANGES.md) |
 
 **Where the sources disagree.** All of these are shown, not reconciled:
 
@@ -95,8 +95,7 @@ The sources give timings and orders far more than angles. The angles and distanc
 - **Step against spin turns.** The step turn is the more stable strategy (Hase & Stein, Taylor), yet older adults mostly
   chose spin turns (Akram 2010).
 - **What comes first.** Patla, Adkin & Ballard 1999 put a centre-of-mass move (foot placement or trunk roll) first,
-  then the head. Other rows put the eyes or head first. They are different tasks, cues and populations, and the note
-  does not reconcile them. This guide's author noticed the pairing; it is not the note's own comparison.
+  then the head. Other rows put the eyes or head first. They are different tasks, cues and populations, and are not reconciled.
 
 ## The most common mistakes
 
@@ -148,17 +147,15 @@ into a curve (about 0.4 g in a sharp corner) is dynamic and is authored by hand 
 - **The proportion of step against spin turns in young adults** is not quantified in any abstract that was read.
 - **Head yaw onset 800 ± 200 ms before the corner pivot** appeared only as a search snippet. It is not used.
 - **"Eyes led (407 ms prior to IFC1), followed by the head (50 ms prior to IFC1)"** also appears as a listing quote for
-  Kim 2021 whose abstract has no numbers and does not define "IFC1". The note judged the figures to agree with Baker
+  Kim 2021 whose abstract has no numbers and does not define "IFC1". The figures agree with Baker
   2020, whose results are used above.
 - **Trunk and pelvis onset means** in Baker 2020 are in a figure only and were not read as numbers.
 - **No automatic whole-body turning recipe:** root/pelvis twist, head aim, native face curves and
   [balance](MOVE-BALANCE.md) are available primitives. A coordinated curved gait, planted-foot spin
   and a shared calibrated head/eye target still require authored composition and verification.
-  The earlier claim that root heading, pelvis yaw, eye curves and balance were all absent was stale.
-
 ## Sources
 
-All read 2026-10-07 unless the entry says "candidate". Europe PMC forms: search =
+Europe PMC forms: search =
 `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=<q>&resultType=core&format=json`; full text =
 `https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML`.
 

@@ -25,8 +25,8 @@ regions, silhouettes or stroke centre lines into named paths and writes a previe
 
 ## The `.gc` merge driver
 
-Two scripts, and the git guide behind them is [`../Docs/Guides/GIT.md`](../Docs/Guides/GIT.md). They
-let git merge two people's edits to the same `.gc` / `.gcw` **as a three-way over the document**
+Follow the [safe setup order](#the-safe-order--this-is-the-whole-point) when enabling these two scripts. They
+let Git merge two people's edits to the same `.gc` / `.gcw` **as a three-way over the document**
 instead of line-by-line — so *one dev moved a wall, another rotated it* merges cleanly, and a real
 clash becomes a `conflict { }` construct a person resolves, never a silently interleaved file.
 

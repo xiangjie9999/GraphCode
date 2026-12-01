@@ -6,13 +6,11 @@ is the order to write one in, with two worked rigs: Epic's VR hand, kept as impo
 ship as text in [Docs/Examples](../Examples/README.md).
 The grammar itself is in the tool: `gc_describe kind:"rig"`, then `kind:"rig"` with one block. How the rig is then
 used to hold things is [HANDS.md](HANDS.md); motion is [POSES.md](POSES.md).
-For procedural behavior authored on top of this setup, see [Control Rig authoring](CONTROL-RIG.md):
-`control_rig()` beside a `skeletal_mesh()` build output creates a native starter with calibrated
-inputs. Edit its members in `properties {}` and its logic in `graph {}`. Without that output,
-applying the source does not create or refresh a starter. The `.gcrig` header defaults to
-`override:true`: it replaces only recorded generated functions, preserving unrelated functions
-and authored solve wiring. Header `override:false` preserves an existing output; `[!override]`
-on an individual `control(...)` preserves that control's generated function.
+For procedural behavior on top of this setup see [Control Rig authoring](CONTROL-RIG.md): `control_rig()` beside a
+`skeletal_mesh()` build output creates a native starter with calibrated inputs (edit members in `properties {}`, logic in
+`graph {}`); without that output, applying the source creates no starter. The `.gcrig` header defaults to `override:true`:
+it replaces only recorded generated functions, preserving unrelated functions and authored solve wiring. Header
+`override:false` preserves an existing output; `[!override]` on a `control(...)` preserves that control's generated function.
 
 Two rules run through all of it:
 
@@ -23,46 +21,80 @@ Two rules run through all of it:
 - **Every limit is the real animal's.** A joint's range is what that joint does in life, from straight. When a pose
   later cannot reach something, the answer is never a joint bent past life (see "When a limb cannot reach" below).
 
+## Quick start
+
+**What it makes:** a skeleton's limits, contacts, sockets, skin behaviour, physics asset and IK rig, from a mesh the file never
+modifies. Use it before any `.gcmove` for a character that has none of these.
+
+A trimmed `.gcrig` (from the shipped `VRHandRig_20261001/VRHand.gcrig`, one finger; work on copies of the mesh and skeleton, because the build writes sockets and joint axes onto the skeleton it is given):
+
+```gcrig
+gcrig 1  mesh:/Game/GraphCodeExamples/VRHandRig_20261001/SKM_MannyXR_right  into:/Game/GraphCodeExamples/VRHandRig_20261001  mirror:false
+points {
+  index_pad_r = (3.5, 15.4, -4.0)
+}
+chains {
+  index_r = index_01_r -> index_02_r -> index_03_r
+}
+joints {
+  index_01_r [range=(-20, 90), side=(-15, 15)]
+  index_02_r [range=(0, 110)]
+  index_03_r [range=(0, 80)]
+}
+contacts {
+  IndexPad = contact(chain=index_r, at=$index_pad_r) [radius=1.25, cone=35]
+}
+build {
+  SKM_MannyXR_right = skeletal_mesh()
+  IKR_VRHand        = ik_rig()
+}
+```
+
+1. **Read first:** `gc_read kind:"rig" source:"live"` on the mesh for its bone hierarchy; ask `gc_describe kind:"rig"` for the grammar.
+2. **Build:** `gc_apply create:true` (`dry_run:true` first), then rebuild every `.gcmove` that uses the rig.
+3. **See it:** `gc_render` the skeleton, or play a `.gcmove` that bends the finger to its limits.
+4. **Change one thing:** a range, then rebuild the rig, then the clips.
+
+| It looks wrong | Change this |
+|---|---|
+| A limb cannot reach | Climb the ladder in "When a limb cannot reach"; never bend past life |
+| A joint folds off its plane | Move the region's point onto the skin where the joint closes; leave `closes=` off |
+| Skin tears or a far bone pulls it | Check the `DIAG_<Mesh>_Weights` overlay; do not widen a limb's root band |
+| A limit reads wrong in a note | Notes count from the rest pose, the rig's from straight |
+| A fold goes sideways | Centre the region on the side the joint closes toward (or wrap it `wide=100%`) |
+
 ## Main declarations, each holding one kind of line
 
-A joint can declare its default animation pose with `rest=(fold=20, side=-5)` inside its
-modifiers. State either angle or both. Fold counts from straight; side counts from the native
-bind pose. Each needs its matching `range=` or `side=` and must be inside it. The default
-applies fold first, then side. A `.gcmove` holds it when nothing moves the joint; swings and
-reference poses count from it. Native source animation keeps its recorded pose on the bones
-it animates. Parent files inherit each rest angle separately, so `rest=(fold=0)` resets fold
-while keeping an inherited side. Omitting `rest=` in a child keeps the parent's values; only a joint
-with no inherited or local rest override uses its imported default. Fold zero means straight,
-not necessarily the native mesh's curl. A bare joint name in a child clears inherited motion
-ranges and rest values and makes the joint rigid; use an explicit legal rest override to keep
-a finger movable. Do not freeze all fingers merely to replace the template's rest curls. The mesh's
-bind pose and limit frames stay unchanged; for a shared imported skeleton, the Move file
-reads the character's child `.gcrig` through `controls:`.
-The resulting default must also fit the native IK limits. Move refuses a conflicting default
-before writing animations, rather than silently clamping it to a different pose.
-On imported joints constrained near a native axis, rest folds use the same effective native
-axis as constrained motion. Build notes report its difference from the anatomical direction;
-the existing ranges and bind frames remain unchanged.
+A joint can declare its default animation pose with `rest=(fold=20, side=-5)` inside its modifiers. State either angle
+or both. Fold counts from straight; side counts from the native bind pose. Each needs its matching `range=` or `side=` and
+must be inside it. The default applies fold first, then side. A `.gcmove` holds it when nothing moves the joint; swings and
+reference poses count from it. Native source animation keeps its recorded pose on the bones it animates. Fold zero means
+straight, not necessarily the native mesh's curl.
 
-The shared [MetaHuman body template](Examples/MetaHumanBody.gcrig) now supplies a relaxed
-standing animation rest: shoulder side 25 degrees from its A-pose, elbow fold 10 degrees,
-and different gentle curls for each finger joint. Finger and thumb MCP/IP starting angles
-come from [Lee et al. 2008, table 3](https://www.jstage.jst.go.jp/article/jergo/44spl/0/44spl_0_436/_pdf)
-(neutral forearm, shoulder flexion zero); shoulder/elbow settings are authored choices
-checked on two bodies. Trunk, legs, wrists and thumb base retain the body's native stance.
-An empty `Default = clip(frames=24) {}` with `controls:` naming a child of that template
-holds these defaults. Rebuild a clip to pick up changed defaults; an existing native source
-retains its recorded bone motion.
+Inheritance: parent files inherit each rest angle separately, so `rest=(fold=0)` resets fold while keeping an inherited side.
+Omitting `rest=` in a child keeps the parent's values; a joint with no inherited or local rest uses its imported default.
+A bare joint name in a child clears inherited motion ranges and rest values and makes the joint rigid; use an explicit legal
+rest override to keep a finger movable. The mesh's bind pose and limit frames stay unchanged; for a shared imported skeleton,
+the Move file reads the character's child `.gcrig` through `controls:`. The default must also fit the native IK limits; Move
+refuses a conflicting default before writing animations rather than clamping it. On imported joints constrained near a native
+axis, rest folds use the same effective native axis as constrained motion, and build notes report the difference from the
+anatomical direction.
 
-For a new MetaHuman, follow the [per-character adapter quick start](METAHUMAN-RIG.md): inherit this shared file, name the fitted body mesh and build its IK rig. Joint ranges and defaults are already supplied.
+The shared [MetaHuman body template](Examples/MetaHumanBody.gcrig) supplies a relaxed standing rest: shoulder side 25 degrees
+from its A-pose, elbow fold 10 degrees, gentle curls for each finger joint (finger and thumb MCP/IP angles from
+[Lee et al. 2008, table 3](https://www.jstage.jst.go.jp/article/jergo/44spl/0/44spl_0_436/_pdf)). Trunk, legs, wrists and
+thumb base keep the body's native stance. An empty `Default = clip(frames=24) {}` with `controls:` naming a child of that
+template holds these defaults; rebuild a clip to pick up changed defaults (an existing native source keeps its recorded
+motion).
 
-The template explicitly declares all 84 MetaHuman body/placement joints: root/pelvis, limbs, fingers,
-palm metacarpals and toes. Ring/pinky metacarpals cup the palm with positive `fold`; index/middle stay
-rigid. The ball carries shared toe-off (negative `fold`) and toe curl (positive); proximal toe carriers
-stay rigid so MTP motion is not doubled, and distal toes curl with positive `fold`. Face and corrective
-helpers remain outside these authored controls. The template comments identify measured ranges and
-modelling allowances. **Ball migration, 2026-10-13:** its explicit central toe chain replaces the old
-averaged branch direction; remove or recalibrate child ball ranges based on the old +98–100° rest reading.
+For a new MetaHuman, follow the [per-character adapter quick start](METAHUMAN-RIG.md): inherit this shared file, name the
+fitted body mesh and build its IK rig. Joint ranges and defaults are already supplied.
+
+The template declares all 84 MetaHuman body/placement joints: root/pelvis, limbs, fingers, palm metacarpals and toes.
+Ring/pinky metacarpals cup the palm with positive `fold`; index/middle stay rigid. The ball carries shared toe-off (negative
+`fold`) and toe curl (positive); proximal toe carriers stay rigid so MTP motion is not doubled, and distal toes curl with
+positive `fold`. Face and corrective helpers stay outside these controls. A child that recalibrated ball ranges against the
+old averaged toe branch (about +98 to +100 degrees at rest) removes or recalibrates them.
 
 | Block | Holds | Example |
 |---|---|---|
@@ -113,7 +145,7 @@ another block's place is refused, naming the block it belongs to.
    measured); `web_grip_r = palm_grip_r [at=$web_r]` puts a pistol's grip point in the web of the hand.
 7. **Bodies that stop each other.** `PHAT_VRHand = physics_asset() [bodies=hull, gives=0.35]`: each bone's body is its
    own skin, and a held thing may press 0.35 cm into it, as real flesh compresses about 3 mm round what it holds. A
-   soft region can give more (`skin { web_fold_r [gives=1.0] }`), and since 2026-10-21 it gives where skin meets skin
+   soft region can give more (`skin { web_fold_r [gives=1.0] }`), and it gives where skin meets skin
    too: a fingertip pressing a thumb's thenar pad is in only as deep as it is past what both fleshes give beyond 0.35.
 
 ## Route B: a mesh with no bones (the elephant)
@@ -123,9 +155,9 @@ another block's place is refused, naming the block it belongs to.
 2. **Place every joint by measurement,** in the mesh's own space and units. The elephant is 2.1× life size; the format
    works in what the asset hands you. A spine point is the measured back surface less the depth of muscle over the
    vertebrae, and is marked derived.
-3. **Chains: parentage, one line each.** The chain's name is also its IK chain's. `[dynamic=]` marks a chain
-   meant to sway on its own; today it is read and inherited but reaches no asset, so the trunk below does not
-   swing yet: write it on the joints, where it reaches the physics asset ([How freely a joint's body moves](#how-freely-a-joints-body-moves-dynamic);
+3. **Chains: parentage, one line each.** The chain's name is also its IK chain's. `[dynamic=]` on a chain is read and
+   inherited but reaches no asset; write it on the joints, where it reaches the physics asset
+   ([How freely a joint's body moves](#how-freely-a-joints-body-moves-dynamic);
    see [ANIMATION-HAIR-AND-CLOTH.md](ANIMATION-HAIR-AND-CLOTH.md)):
    ```gcrig
    spine   = root -> pelvis -> spine_01 -> spine_02 -> spine_03 -> chest -> neck_01 -> neck_02 -> skull
@@ -136,91 +168,66 @@ another block's place is refused, naming the block it belongs to.
    names the region it bends in, and its range: `spine_01 [turns_in=$back_lumbar, range=(-12, 12), side=(-8, 8)]`.
    Several joints may share one region (both neck bones in `neck_band`, both ear bones in `ear_fan_L`). Twist only
    where the animal wrings (`twists=` adds helper bones; a trunk twisting at every joint would spawn thirty).
-   **The region a joint turns in sets the axis it folds about** (built 2026-10-19): the fold is square to the bone and to
-   the side the region sits on, so where you put the region's point decides how the joint bends, for a joint that is
-   only a little bent at rest too. Put the point on the skin where the joint closes, measured as the skin hit straight out
-   from the joint: a wrist's on the side its paw points to (the cat's left paw points 44 degrees out, and a point straight
-   ahead of the band's line folded its carpus 33 degrees off the paw), a spine's straight above the joint on the back's
-   midline (three points 3 cm to one side folded the cat's back 25 degrees off, and every sideways sway tipped the chest).
-   **One point says three things: where along `along=` the band's skin blends (it is centred where the point lies along that
-   line), its side (the point's offset square to the line), and so the fold.** On a neck that rises, a point straight ahead of the
-   joint lies far along the line: the cat's neck and head points sit 8.1 and 4.5 cm along, so its neck band covers the head and its
-   folds lie 33 and 76 degrees off a nod (the head "folds" mostly by rolling). Measured square to the line instead (tried 2026-10-20
-   and 2026-10-27), the folds nod but the neck's sided band, which reaches to any depth on its side, takes the upper arm's skin
-   behind the throat, so the cat keeps its old points until a band's two jobs are separated (GC-MOVE-CAT-PLAN.md, W42). Measure
-   both before you settle a neck.
+   **The region a joint turns in sets the axis it folds about**: the fold is square to the bone and to the side the region
+   sits on, so where you put the region's point decides how the joint bends, even for a joint only a little bent at rest.
+   Put the point on the skin where the joint closes, measured as the skin hit straight out from the joint: a wrist's on the
+   side its paw points to, a spine's straight above the joint on the back's midline. A point off to one side folds the joint
+   off its plane (a wrist point straight ahead of the band's line folded the carpus 33 degrees off the paw).
+   **One point says three things: where along `along=` the band's skin blends (centred where the point lies along that
+   line), its side (the point's offset square to the line), and so the fold.** On a neck that rises, a point straight ahead
+   of the joint lies far along the line, so the neck band covers the head and its folds lie far off a nod. Measured square
+   to the line instead, the folds nod but the neck's sided band, which reaches to any depth on its side, can take the upper
+   arm's skin behind the throat. Measure both before you settle a neck.
    The build notes each joint that folds this way and how far that is from the plane its bones bend in. A full band
    (`wide=` unset) has no side, so its joint folds in its bones' plane and needs `closes=`. `closes=` still beats the region.
-   **So leave `closes=` off a joint whose region you measured** (2026-10-21, the Bigfoot hand): `closes=` is a world
-   direction, and on a hand rolled 18 degrees `closes=down` folded every finger 18 degrees off its palm, toward the thumb
-   and into its neighbours. **Where the bones' bend cannot say which way the joint closes** (a spread finger's knuckle bends
-   sideways at rest, more than 60 degrees from the region's axis) it closes toward the region's side; nearer, the bend decides.
-   **A helper from `twists=` rides the bone that ends at its joint** (a hip's on the thigh, never on the pelvis it
-   branches off) **and takes no skin by nearness**: its skin is its bone's, shared along that bone. (Built 2026-10-19: hung
-   on the pelvis, the cat's hip helpers held the skin over its thighs and its legs swung inside a still body; given skin
-   by nearness at the hip joint, they held the back above the hips and the back stepped as the legs moved.)
+   **So leave `closes=` off a joint whose region you measured**: `closes=` is a world direction, and on a hand rolled 18
+   degrees `closes=down` folded every finger 18 degrees off its palm. **Where the bones' bend cannot say which way the joint
+   closes** (a spread finger's knuckle bends sideways at rest, more than 60 degrees from the region's axis) it closes toward
+   the region's side; nearer, the bend decides.
+   **A helper from `twists=` rides the bone that ends at its joint** (a hip's on the thigh, never on the pelvis it branches
+   off) **and takes no skin by nearness**: its skin is its bone's, shared along that bone.
 5. **Regions: where skin bends.** A band round a limb takes a percentage of the way round (`wide=45%`); a blob with no
    ring round it takes centimetres (`belly = region($belly_pt, long=260, wide=170)`). Orient a band along its limb:
-   `[along=($hip_L, $hock_L), tilt=10]`. Measure a region that wraps far round its own line (the ear flap needed 259 cm
-   of arc before it stopped tearing at 40° of flap). **A full band holds its own limb's skin** (2026-10-19 evening): it takes
-   only skin nearer its own bones (the limb it turns, the bone that limb turns from, and helpers riding them) than any
-   other bone, so a full band round a limb buried in its body (a cat's thigh inside its flank) no longer selects a slab
-   through the whole body (it did, up to the head, and re-laid 57,000 triangles). ~~Keep such a band sided (`wide=`) until
-   the tool can bound a band to its own limb~~. Check the flank's weights with the build's `DIAG_<Mesh>_Weights` overlay
-   (`gc_render ... overlay:`) before you animate.
-   **Rev 5 — BUILT, MEASURED, REVERTED 2026-10-20; not in force.** A band's family is still its joint, its parent
-   BONE and everything below. Rev 5 changed nothing visible on the cat (chest wall 0.14 of the humerus's motion, was 0.13),
-   and the foreleg folding into the chest is the motion: the shoulder folds -84 degrees with the arm flat under the chest
-   (GC-RIG-BIND-OWNERSHIP-PLAN.md "Rev 5"). If an arm sinks into the body, check the pose before the skin.
-   ~~**A band hands over from the whole part its joint turns from** (2026-10-20): its family is the joint, everything below
-   it, and every bone that moves exactly as its parent, through bones that never bend. A blade that hangs from a rigid
-   attachment on the ribcage (`mount_F_L = chest -> scapula_border_L -> scapula_L`) therefore turns from the chest: the
-   chest skin under the blade's band blends into the blade and the upper arm as the bind blends it, and keeps its chest
-   share. That band's size is how far the trunk hands over to the limb: measure it over the trunk skin the limb moves
-   against (a cat's chest wall, where its elbow slides back), as every region is measured.~~ **Do not widen a limb's root band
-   over the trunk to make the trunk follow the limb** (tried on the cat 2026-10-20 with Rev 5 on, and removed;
-   GC-MOVE-CAT-PLAN.md "the blend"). The take-back only rescales what the bind gave, so the chest wall followed the humerus
-   0.21 (was 0.14). Meanwhile the arm's bones spread back along the belly line and notched it up to 5 cm behind the elbow.
-   Skin under no band of the limb
-   still keeps only the bones it meets at a joint, so a far bone (a foreleg on the face) never reaches it.
+   `[along=($hip_L, $hock_L), tilt=10]`. Measure a region that wraps far round its own line (an ear flap needs its full arc).
+   **A full band holds its own limb's skin**: it takes only skin nearer its own bones (the limb it turns, the bone that limb
+   turns from, and helpers riding them) than any other bone. Skin under no band of the limb keeps only the bones it meets at
+   a joint, so a far bone (a foreleg on the face) never reaches it. **Do not widen a limb's root band over the trunk to make
+   the trunk follow the limb**: the take-back only rescales what the bind gave, and the arm's bones spread back along the
+   belly line and notch it behind the elbow.
+   Check the flank's weights with the build's `DIAG_<Mesh>_Weights` overlay (`gc_render ... overlay:`) before you animate.
+   If an arm sinks into the body, check the pose before the skin.
 6. **Skin: how each region behaves.** One hard fold with flesh rolling out: `[crease=0.9, folds=1, bulge=0.35,
-   keep_volume=0.5]`. Broad soft bends state no `folds=` (it is a floor on the ring count; dropping it on three spine
-   bands cut 9% of the mesh with no visible change).
+   keep_volume=0.5]`. Broad soft bends state no `folds=` (it is a floor on the ring count).
 7. **Sockets** for what rides the animal: `saddle = spine_02 [on=surface]`, `howdah = spine_01 [at=(0, 0, 110)]`.
 
 ## How a rebuilt rig keeps separate skin pieces on their limb
 
-A `turns_in=$Region` band named by one joint also determines which whole connected mesh pieces beyond that band
-belong to the joint and its descendants. A qualifying shoe shell or toe piece then takes its skin weights only from
-that bone family, so moving the other leg does not pull it away. This is inferred when rebuilding skin; write the
-band and joint as usual. The old bare `owns_skin` flag is refused and should be removed from older recipes.
+A `turns_in=$Region` band named by one joint also determines which whole connected mesh pieces beyond that band belong to
+the joint and its descendants. A qualifying shoe shell or toe piece then takes its skin weights only from that bone family,
+so moving the other leg does not pull it away. This is inferred when rebuilding skin; write the band and joint as usual. The
+bare `owns_skin` flag is refused; remove it from older recipes.
 
 A piece cut through by the band keeps the original bind's blend, and a band shared by several joints makes no
 ownership claim. A connected body therefore does not become rigid limb by limb. Uncertain, oversized or conflicting
 claims, and pieces without weight in the claiming family, can be left out; read the build's ownership and skip notes.
 Nested ancestor/descendant claims compose. Imported meshes that keep their existing skin bypass this reweighting.
 
-Coincident vertices split for materials, UVs or normals belong to the same connected skin at the asset's float
-position precision. Before binding or cutting, unique matching boundary edges are joined in the working mesh,
-so a ring cannot subdivide just one side of a material seam. UV and normal overlays and material IDs stay split;
-nearby positions are not welded. The topology receipt counts joined pairs and ambiguous/unmergeable groups
-left separate. After all weight passes, remaining coincident copies receive identical weights. The build's
-`skin seam audit` reports how many coincident pairs it checked, how many still differ, their largest per-bone
-weight difference, and how many differences it corrected. These counts describe the working skin before the
-asset writer creates render-section copies. Source assets are unchanged. Rebuild existing rigs to apply this repair.
+Coincident vertices split for materials, UVs or normals belong to the same connected skin at the asset's float position
+precision. Before binding or cutting, unique matching boundary edges are joined in the working mesh, so a ring cannot
+subdivide just one side of a material seam. UV and normal overlays and material IDs stay split; nearby positions are not
+welded. After all weight passes, remaining coincident copies receive identical weights. The build's `skin seam audit` reports
+how many coincident pairs it checked, how many still differ, their largest per-bone weight difference, and how many it
+corrected. Source assets are unchanged. Rebuild existing rigs to apply this repair.
 
-`diagnostic()` colours the `_Weights` mesh by the strongest bone on every material slot. Black means no positive
-weight. Grey is not a weight value: check the display material. Older builds assigned the vertex-colour material
-only to slot 0, so other sections appeared grey despite carrying valid weights. Rebuild the diagnostic to repair it.
+`diagnostic()` colours the `_Weights` mesh by the strongest bone on every material slot. Black means no positive weight.
+Grey is not a weight value: check the display material.
 
 Rebuilding a generated rig updates its skeleton in place, so existing clips retain their skeleton reference.
 Rebake clips when changed joint intent or rest proportions require new motion; rebuilding does not orphan them.
 
-Rebuild the rig before inspecting every affected clip. Look at ankles, fingers, neck and deep folds as well as the
-corrected piece: a compact foot alone does not establish good deformation everywhere. The shipped elephant text uses
-straight-zero ranges and `influences:12`, matching its repaired native build; deep-fold playback still shows leg/hip
-skin fins and slits, so that extreme deformation is unaccepted. For your own mesh, measure the rest bend and respond
-to any required influence-cap message, then judge the actual skin in motion.
+Rebuild the rig before inspecting every affected clip. Look at ankles, fingers, neck and deep folds, not one corrected
+piece. The shipped elephant text uses straight-zero ranges and `influences:12`; its extreme leg/hip folds still show skin fins
+and slits. For your own mesh, measure the rest bend, respond to any influence-cap message, then judge the skin in motion.
 
 ## How fast a joint can move: `velocity:`, `accel:` and `ramp:`
 
@@ -229,7 +236,8 @@ these from the rig, so an animation never has to state them.
 - **In the header, for every joint:**
   - `velocity:` is the character's normal full-effort turn rate, in deg/s;
   - `accel:` is how fast that rate can change, in deg/s²;
-  - `ramp:` is the quickest a joint builds to full acceleration, in seconds.
+  - `ramp:` is the quickest a joint builds to full acceleration, in seconds. The effort clock reads a joint
+    coordinate's change of speed across the ramp, with a minimum window of one frame at 120 Hz.
   Each is a plain number above 0, with the unit implied by the key: `velocity: 600`, never
   `600deg/s`.
 - **On one joint, overriding the header:** `[velocity=1500]`, `[accel=40000]`, `[ramp=0.035]`.
@@ -237,6 +245,12 @@ these from the rig, so an animation never has to state them.
 - **They are references, not maximums.** A measured motion past one is reported, not refused.
 - **Nothing is defaulted.** A joint with no reference is unknown: a `.gcmove` asking a share of
   it is refused, naming the joint and the key.
+- **`none` removes an inherited acceleration**: `hand_r [accel=none]` declares that the joint
+  has no acceleration of its own. A child rig cannot delete its parent's row, so `none` is how it says so.
+  On a pose travel's clock that joint is then not held back by acceleration while another moving joint
+  declares one; its `velocity=` and `ramp=` still bind. `twist_accel=none` does the same for the turn about
+  the bone's own length. The clip's build note names what it freed: `the no-accel rule: hand_l, hand_r
+  declare no acceleration of their own, so they are not bound in it; ...`.
 
 ```gcrig
 gcrig 1  velocity:600  accel:8000  ramp:0.05
@@ -246,16 +260,12 @@ joints {
 }
 ```
 
-The example values are human-scale starting points from published motion studies: knee about
-40,000 and hip about 25,000 deg/s², with ramps near 0.035 s. A whipped joint in a skilled strike
-reaches them; a joint moved by its own muscles alone reaches about 15-50%. Set them for your
-character.
+The example values are human-scale starting points from published motion studies: knee about 40,000 and hip about 25,000
+deg/s², ramps near 0.035 s. A whipped joint in a skilled strike reaches them; a joint moved by its own muscles alone reaches
+about 15-50%. Set them for your character.
 
-The shipped [MetaHuman body template](Examples/MetaHumanBody.gcrig) declares the following
-references per joint (research revised 2026-10-10). Copying it and naming it as `parent:` carries
-these into a character's rig. A `.gcmove` naming that child's `controls:` reads the current
-inherited references when building its clip. Rebuild timed clips to use changed values;
-existing baked clips retain their keys until rebuilt.
+The shipped [MetaHuman body template](Examples/MetaHumanBody.gcrig) declares these references per joint; a child rig that
+names it as `parent:` inherits them. Rebuild timed clips to use changed values (baked clips keep their keys until rebuilt).
 
 | Joint | Velocity (deg/s) | Accel (deg/s²) | Ramp (s) |
 |---|---:|---:|---:|
@@ -270,18 +280,11 @@ existing baked clips retain their keys until rebuilt.
 | Each of five spine joints | 190 | 7400 | 0.04 |
 | Each of three neck/head joints | 266.67 | 3333.33 | 0.08 |
 
-These are starting references, with rounded cited speeds and mostly extrapolated acceleration
-and ramp values. The revised elbow and knee accelerations use published throw/kick estimates;
-hip acceleration also uses scaled project gait measurements. The revised elbow, hip and knee
-ramps use muscle-model measurements. Some recent citations were available only as search
-summaries, so these values have not been calibrated on the template body. Whole-trunk and
-whole-neck speed/acceleration are divided across their serial joints.
-
-Clavicles and thumbs have no matching reference row; toes and corrective/twist helpers receive
-no invented default. The current format carries one reference set per joint. It therefore uses
-the shoulder's bending reference and the elbow's flexion/extension reference: the much faster
-throwing-twist references (shoulder 7000/500000/0.01; forearm 2000/150000/0.015) require separate
-axis references before they can be used accurately for percentage timing.
+These are starting references (rounded cited speeds, mostly extrapolated acceleration and ramp), not calibrated on the
+template body. Whole-trunk and whole-neck speed and acceleration are divided across their serial joints. Clavicles and thumbs
+have no row; toes and twist helpers get no invented default. One reference set per joint is carried, so the shoulder uses its
+bending reference and the elbow its flexion/extension reference; the much faster throwing-twist references (shoulder
+7000/500000/0.01; forearm 2000/150000/0.015) cannot be stated until axes carry separate references.
 
 As starting effort bands, everyday reaching uses about `accel=1%` to `9%`, walking `3%` to
 `17%`, and running near 4 m/s `22%` to `53%`. Skilled strikes can use `50%` to `100%` through
@@ -290,12 +293,11 @@ references. Inspect the resulting clip and adjust for your character and action.
 
 ## How freely a joint's body moves: `dynamic=`
 
-`dynamic=<0..1>` says how freely a part's physics body moves when a clip simulates it: 0, only
-animation moves it; 1, it swings free; between, a spring holds it toward the clip's pose, weaker as the
-number rises. It acts in a `.gcmove` clip that simulates physics (`gravity=true`), never in plain
-playback; a Control Rig Physics setup made by hand reads the same drive but pulls toward the middle of
-the joint's range unless it follows the animation. On a joint it sets that joint's body; on a chain it
-reaches no joint yet: write it on the joints.
+`dynamic=<0..1>` says how freely a part's physics body moves when a clip simulates it: 0, only animation moves it; 1, it
+swings free; between, a spring holds it toward the clip's pose, weaker as the number rises. It acts in a `.gcmove` clip that
+simulates physics (`gravity=true`), never in plain playback; a hand-made Control Rig Physics setup reads the same drive but
+pulls toward the middle of the joint's range unless it follows the animation. On a joint it sets that joint's body; on a
+chain it reaches no joint: write it on the joints.
 
 ```gcrig
 build {
@@ -308,18 +310,16 @@ joints {
 
 - It reaches the rig's own `physics_asset()` and nothing else: a rig with no such build line notes that
   its declarations reach no asset. A hand-made physics asset a clip names is not changed by it.
-- Unset is 1, free, which is what every rig-built asset already was. Absent `jiggle=` is 0 for the same
-  reason from the other side: each default is what happens today.
-- The scale is not linear, and its numbers are starting values until the calibration table lands
-  (MOVE-RELAX1 S1): below about the middle a joint barely leaves its pose. The build notes what it wrote
-  for each declared joint; how far a joint actually swings is measured in the clip's bake.
+- Unset is 1, free, which is what every rig-built asset does. Absent `jiggle=` is 0.
+- The scale is not linear: below about the middle a joint barely leaves its pose. The build notes what it wrote for each
+  declared joint; how far a joint actually swings is measured in the clip's bake.
 - The clip's `physics($Hand, weight=…)` releases a share of what the joint declares; at 100% only the
   body's damping is left. Write `dynamic=` for what a joint is, `weight=` for what one clip does with it.
 
 ## A twist range that follows the bone's elevation: `twists_raised=`
 
-A person turns the upper arm out further with the arm raised than with it hanging (outward 55-74 hanging, about 90 at the arm
-level, active, in clinical studies: `Docs/Research/shoulder-rotation-by-arm-elevation.md` in the GraphCode development project). `twists=` is one pair
+A person turns the upper arm out further with the arm raised than hanging (outward 55-74 hanging, about 90 at arm level,
+active). `twists=` is one pair for every arm position; `twists_raised=` is the same roll's pair with the bone LEVEL, 90 degrees up from the trunk's down:
 for every arm position; `twists_raised=` is the same roll's pair with the bone LEVEL, 90 degrees up from the trunk's down:
 
 ```gcrig
@@ -346,19 +346,38 @@ build {
   `upperarm_l` sign is unchecked, so do not copy the right line to the left by guess.
 - **A wrong sign is NOT refused.** A pair that grows the wrong end still contains `twists=`, so it builds and silently widens the INWARD
   end instead. Only a sign checked on the body (a short probe clip) tells you which end to grow.
-- **Tested only on the upper arm's roll.** No other joint has been checked with it.
-- **What it reaches today:** the IK rig keeps `twists=` as its own limit, so every native reader is unchanged, and carries the raised
+- **Tested only on the upper arm's roll.**
+- **What it reaches:** the IK rig keeps `twists=` as its own limit, so every native reader is unchanged, and carries the raised
   pair beside it as metadata (read back with `gc_read kind:"rig"` on the IK rig). **A file with the key and no `build { ... ik_rig() }`
-  records it nowhere**; its build note says the pair is carried nowhere. **A `.gcmove` reads it**: for a joint that carries the key, Move
-  takes the twist range at the pose's own elevation, not the hanging pair, in its IK placement and clamps, limb placement, balance's trials,
-  collision's fit and slide, and the cut-building side (the key rule, the free-wrist search, the trailing travel's margins, a key near a stop,
-  and the stop a refusal names, which says "at elevation e"). Measured on the test rig: an arm about level keeps an outward turn of 89 where
-  the plain rig keeps 73.8; hanging keeps 75.7; an arm forward and down (elevation about 36) stops at 80.2. **A rig without the key builds
-  and moves exactly as before**: a rig opts in per joint.
+  records it nowhere**; its build note says so. **A `.gcmove` reads it**: for a joint that carries the key, Move takes the twist
+  range at the pose's own elevation, not the hanging pair, in its IK placement and clamps, limb placement, balance's trials,
+  collision's fit and slide, and the cut-building side (the key rule, the free-wrist search, the trailing travel's margins, a key
+  near a stop, and the stop a refusal names, which says "at elevation e"). **A rig without the key builds and moves exactly as
+  before**: a rig opts in per joint.
 
-  Worked example, to copy for a right upper arm: `upperarm_r [twists_raised=(-90, 73.8)]` beside an inherited `twists=(-73.8, 73.8)`.
-  The MINUS end is the outward one for the MetaHuman right arm, so it grows from -73.8 (hanging) to -90 (level); the plus end stays.
-  The 90 is the active outward turn with the arm level, from two goniometer studies (`Docs/Research/shoulder-rotation-by-arm-elevation.md`).
+  To copy for a right upper arm: `upperarm_r [twists_raised=(-90, 73.8)]` beside an inherited `twists=(-73.8, 73.8)`. The MINUS
+  end is the outward one for the MetaHuman right arm, so it grows from -73.8 (hanging) to -90 (level); the plus end stays.
+
+## The range everyday tasks use: `everyday=`, `everyday_side=`, `everyday_twists=`
+
+Beside each stop a joint may carry the range everyday tasks use, a measured figure with its study in a comment:
+
+```text
+joints {
+  # Elbow 30 to 130 and forearm 50 each way in daily tasks (Morrey 1981, 33 adults).
+  lowerarm_r [everyday=(30, 130)]          # beside range=, the fold
+  hand_r [everyday_twists=(-50, 50)]       # beside twists=
+  # Neck rotation 57 each way (Bible 2010, n=60), over its three joints as the stop is.
+  neck_01 [everyday_twists=(-19, 19)]
+}
+```
+
+- **The same zero as the stop beside it (straight), and it must hold the rest pose**, as a stop must. Each is its own pair, as each stop is.
+- **It limits nothing.** The IK rig carries it as one metadata record (`GraphCodeRig.Everyday`), resolved exactly as the stop beside it is
+  (the bind's own bend, the axis), and a `.gcmove`'s comfort line marks a motion `PAST EVERYDAY USE` when every joint of the motion has one and
+  the pose passes their sum (the neck's three joints at 19 each: 57). A motion with none is ranked, never marked.
+- **Carry measured figures only.** A rig without the keys builds exactly as before; a child line may carry one alone and
+  inherit the rest of its joint, and a mirrored twin takes it.
 
 ## Reading what the build says about joints
 
@@ -367,18 +386,17 @@ build {
   Check the rest bend before concluding a limit is too tight.
 - **"At a limit then: '<joint>' ..."** at the end of a reach note means that joint is at its stop: the anatomy is
   what stops the motion.
-- **"joint '<j>' is turned N degrees about its own length so it folds about its bone's own Y axis"** (since 2026-10-17):
+- **"joint '<j>' is turned N degrees about its own length so it folds about its bone's own Y axis"**:
   a bone built from points is framed by its aim, and where the world's up would have left its fold more than 15° off
   every axis of the bone (a leg pointing straight down, a body standing diagonally), the build turns it about its length
   so the fold IS one of its axes. Then `swing(axis=fold)`, the IK rig's per-axis limits and the physics asset all mean the
   same turn. Nothing to do; a rig built before this keeps its old frames until rebuilt, and its clips need rebuilding then.
 - **A band centred on a point on a limb's SIDE folds the limb sideways.** A band's `wide=` runs round the limb and is the
-  fold axis, so a part-wide band (`wide=45%`) round a point on a tail's flank made the tail's `fold` swing it sideways and
-  its `side` tip it back and down at once: no line could lift it (the cat, 2026-11-04). Centre a part-wide band on the
-  side the joint closes toward (a knee's back, the toes' top), or for a tube that bends every way (a tail, a trunk) wrap it,
-  `wide=100%`, and say which way it closes, `closes=back`. Check with a few-frame probe clip (one joint, one axis, 20
-  degrees a frame) read off its readings before writing motion. Changing a band re-rolls its bones on the rebuild, so clips
-  BUILT on the old frames read as a twist on the joint's locked axis: rebuild them, or stop reading those bones from them.
+  fold axis, so a part-wide band (`wide=45%`) round a point on a tail's flank makes `fold` swing the tail sideways and `side`
+  tip it back and down at once. Centre a part-wide band on the side the joint closes toward (a knee's back, the toes' top), or
+  for a tube that bends every way (a tail, a trunk) wrap it, `wide=100%`, and say which way it closes, `closes=back`. Check with
+  a few-frame probe clip (one joint, one axis, 20 degrees a frame) before writing motion. Changing a band re-rolls its bones on
+  the rebuild, so clips BUILT on the old frames read as a twist on the joint's locked axis: rebuild them.
 
 ## When a limb cannot reach
 

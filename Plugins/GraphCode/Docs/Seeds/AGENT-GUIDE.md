@@ -143,7 +143,7 @@ they are linked, never copied.*
 | check customer access, sign out or remove this PC | `<plugin>/SETUP.md`, step 2a — check installed status and help first |
 | learn any unfamiliar or complex subject and plan its implementation before building | `<plugin>/Docs/Guides/RESEARCH-AND-PLAN.md` |
 | make game content or presentation — models, animation, VFX, UI, audio and other media | `<plugin>/Docs/Guides/ASSET-QUALITY.md`, **first, every time** |
-| arrive with no useful GraphCode context | `<plugin>/Docs/Guides/AI-COLD-START.md` |
+| arrive with no useful GraphCode context | `<plugin>/GRAPHCODE.md` |
 | choose the owning product, source document or asset kind | `<plugin>/Docs/Guides/CAPABILITY-MAP.md` |
 | start or expand a production game or polished slice | `<plugin>/Docs/Guides/PRODUCTION.md`, then the project's production targets |
 | connect gameplay systems, save state or networked interactions | `<plugin>/Docs/Guides/GAMEPLAY.md` |
@@ -153,10 +153,9 @@ they are linked, never copied.*
 | make an AI character choose a destination, detour or recover | `<plugin>/Docs/Guides/AI-NAVIGATION.md` |
 | verify a milestone, profile performance or hand over a package | `<plugin>/Docs/Guides/VALIDATION.md` |
 | know where an asset may come from, or generate one | `<plugin>/Docs/Guides/CONTENT.md` — then log it in `<asset log>` |
-| change a GraphCode setting, sidecars, excluded folders | `<plugin>/Docs/Guides/SETTINGS.md` |
-| touch git, `.gitattributes`, or a conflicted file | `<plugin>/Docs/Guides/GIT.md` |
+| change a GraphCode setting, sidecars, excluded folders | `<plugin>/SETUP.md` (Configuring GraphCode) |
+| touch git, `.gitattributes`, or a conflicted file | `<plugin>/SETUP.md` (Git) |
 | know how to design with these tools rather than around them | `<plugin>/Docs/Guides/DESIGNING.md` |
-| work while somebody else is working here | `<plugin>/Docs/Guides/TEAM.md` |
 | choose the right verb and verify a write | `<plugin>/Docs/Guides/TOOLS.md`, then `{help:true}` on the verb |
 | work with Shape, World, Move, Play, Rig, Groom, Garment or Human | `<plugin>/Docs/Guides/AUTHORING.md`, then the focused guide for that product |
 | generate a model by part and combine prepared anatomical connections | `<plugin>/Docs/Guides/ORGANIC-PART-ASSEMBLY.md` |

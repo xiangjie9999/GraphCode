@@ -616,10 +616,48 @@ namespace GraphCodeRender
 		double From = -1.0;
 		double To = -1.0;
 		TArray<FString> Of;
+		/** Ghosts at named moments (Docs/GC-MOVE-READER.md 5d point 5: `at: ["$KLoad", "$KContact", 0.42]`, the names already seconds): in place of
+		 *  Count / From / To, each one drawn. */
+		TArray<double> At;
 	};
 	/** Render, with trail points and ghosts beside the request. Empty Ghosts is exactly Render(Request, OutResult, OutErrors, TrailPoints). */
 	GRAPHCODE_API bool Render(const FGraphCodeRenderRequest& Request, FResult& OutResult,
 		TArray<FString>& OutErrors, const TArray<FTrailPoint>& TrailPoints, const TArray<FGhosts>& Ghosts);
+
+	/**
+	 * PLACES BESIDE THE REQUEST (Docs/GC-MOVE-READER.md 5d points 1 to 4, 27 Nov 2026), as the trail points and the ghosts are, so the request's own
+	 * structs keep the layout every published GraphCode module was built with: places of the .gcmove that built the previewed animation, each read
+	 * on the posed skeleton at the view's moment. Offset is in Bone's own axes, or in the skeleton component's own space when Bone is empty.
+	 */
+	struct FPlace
+	{
+		FString Name;
+		FString Bone;
+		FVector Offset = FVector::ZeroVector;
+	};
+	/** A place drawn: a wire sphere of Radius through the body, or, Solid, an opaque sphere the body hides; no radius, a small marker. */
+	struct FPlaceMark
+	{
+		FPlace Place;
+		double Radius = 0.0;
+		bool bSolid = false;
+	};
+	struct FViewPlaces
+	{
+		int32 View = 0;
+		/** The orbit framed Radius round a place (`anchor: {place: "$Ball", radius: 45}`), followed as it moves. */
+		TOptional<FPlace> Anchor;
+		double AnchorRadius = 0.0;
+		/** The absolute camera at a place, looking at a place (the eye's view): written into the view's Location and LookAt at its moment. */
+		TOptional<FPlace> Location;
+		TOptional<FPlace> LookAt;
+		TArray<FPlaceMark> Marks;
+		/** The view's trails drawn only between these seconds (a trails entry's from= and to=, a named pose given as its seconds); below 0, the clip's end. */
+		double TrailsFrom = -1.0;
+		double TrailsTo = -1.0;
+	};
+	GRAPHCODE_API bool Render(const FGraphCodeRenderRequest& Request, FResult& OutResult,
+		TArray<FString>& OutErrors, const TArray<FTrailPoint>& TrailPoints, const TArray<FGhosts>& Ghosts, const TArray<FViewPlaces>& Places);
 
 	// ---- `kind:"thumbnail"` — the engine's own renderer, `GC-VISION-DESIGN.md` §6.5 -------------
 	//
@@ -807,4 +845,19 @@ namespace GraphCodeRender
 	 */
 	GRAPHCODE_API bool BesideReference(const FString& RenderPath, const FString& PicturePath, const FString& OutPath,
 		FString& OutError);
+
+	/** One cell of a page: a view's own picture and the caption over it (its label, else its name). */
+	struct FPageCell
+	{
+		FString Caption;
+		FString Path;
+	};
+
+	/**
+	 * A PAGE (Docs/GC-MOVE-READER.md 5d points 7 and 8): several views of one moment in one picture. `Rows` are the page's rows; each row holds
+	 * cells side by side; a cell is one view or a column of views (two deep only). Every picture keeps its own size and sits under its caption;
+	 * the title is over the whole and `Notes` (the build's note( ) lines, never typed text) under it, wrapped to the page's width. Writes `OutPath`.
+	 */
+	GRAPHCODE_API bool ComposePage(const FString& Title, const TArray<TArray<TArray<FPageCell>>>& Rows, const TArray<FString>& Notes,
+		const FString& OutPath, FString& OutError);
 }

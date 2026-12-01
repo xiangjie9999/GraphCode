@@ -206,6 +206,9 @@ struct GRAPHCODEGARMENT_API FGcGarmentPanel
 	 */
 	TArray<FVector2f> Placed;
 
+	/** Painted hold coordinates in line and station order: fraction around the ring (X) and down the garment (Y). */
+	TArray<FVector2d> PaintPlaces;
+
 	/**
 	 * A cut across its lines (`FGcGarmentAcross`, Private/GraphCodeGarmentCutAcross.h, the third route of reports/cut-across-lattice-routes-15nov.md):
 	 * `WeldSheet` splits the cells it crosses, the lattice itself unchanged. Null on every panel today: only the CutAcross test sets it (slice 1).

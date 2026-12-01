@@ -17,7 +17,7 @@ new installation
 ├─ connect an AI client .............. Docs/CONNECTING.md
 ├─ configure the project ............. SETUP.md
 ├─ what it can and cannot do ......... Docs/Guides/CAPABILITY-MAP.md
-└─ begin normal work ................. Docs/Guides/AI-COLD-START.md
+└─ begin normal work ................. GRAPHCODE.md
 
 normal work
 ├─ what it can/cannot do, workarounds  Docs/Guides/CAPABILITY-MAP.md
@@ -28,7 +28,7 @@ normal work
 
 - [Connect the client](Docs/CONNECTING.md)
 - [Set up a new project](SETUP.md)
-- [Cold-start an AI](Docs/Guides/AI-COLD-START.md)
+- [Start an AI session: GRAPHCODE.md](GRAPHCODE.md)
 - [Browse the guide tree](Docs/Guides/README.md)
 - [What GraphCode can and cannot do, and the workaround for each gap](Docs/Guides/CAPABILITY-MAP.md)
 
@@ -112,11 +112,3 @@ recovery, and never empty GraphCode's recovery trash for the user.
 - [Content sourcing, modular models and ElevenLabs sound](Docs/Guides/CONTENT.md)
 
 The complete lazy-loaded index is [Docs/Guides/README.md](Docs/Guides/README.md).
-
-## Historical material
-
-The former long-form README is preserved as
-[Docs/Historical/README-LONG-FORM-2026-07.md](Docs/Historical/README-LONG-FORM-2026-07.md). It is a
-design and positioning record, not current operating guidance. Its old counts, status statements
-and Git instructions are intentionally kept out of this entrypoint so a cold AI does not mistake
-history for installed capability.

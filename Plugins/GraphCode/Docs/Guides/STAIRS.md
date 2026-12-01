@@ -78,10 +78,12 @@ For the baked example below, three rules decide who owns what:
 
 ## 1. The rig you need
 
-A humanoid `.gcrig` with leg chains from the pelvis to the toe, a sole contact per foot, fold axes and
-ranges on hip, knee, ankle and ball, and hull bodies (RifleMan.gcrig has them: `leg_R`, `Sole_R`,
+The measured steps use a humanoid `.gcrig` with leg chains extending from the pelvis to the toe and a sole contact per foot, fold axes and
+ranges on hip, knee, ankle and ball, and hull bodies (RifleMan declares `Sole_R` on `leg_R`,
 `thigh_r [closes=forward, range=(-30, 120)]`, `calf_r [closes=back, range=(-5, 150)]`). Without a sole
 contact a plant holds the ankle, and the foot sinks a sole's depth into the tread.
+
+The measured examples below keep `leg_R` and `leg_L`. RifleMan also declares `leg_R_limb` and `leg_L_limb` through the ankle. A plant on either ankle-ending limb keeps the drawn toe bend. For a new limb-based step, declare the sole contact on the limb and check the held point and sole height in the bake.
 
 ## 2. One step up
 
@@ -272,7 +274,7 @@ Flight = clip(frames=60) {
 | `the plants on lines A and B drive one root with different blends` | driving plants of one clip, including ones inherited through `clip(from=)`, fade the root over different times | give them the same `blend=` (unset is 0.2 s) |
 | `form fitting needs a legal starting pose` | a foot starts inside a floor it collides with | start the swing above the tread, or plant before colliding |
 
-## 6. What the grammar does not do yet (2026-10-05)
+## 6. What the grammar does not do yet
 
 - **It does not find the tread.** The plant projects the foot onto the height you typed, wherever the
   swings put it: a foot short of the tread's edge is held in mid-air at that height, and nothing says

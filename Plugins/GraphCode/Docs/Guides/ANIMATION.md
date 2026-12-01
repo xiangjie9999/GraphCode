@@ -9,6 +9,10 @@ A fist, a held handle, pistol or rifle, keeping the hold in later clips, and wal
 Walking with independently timed breathing, additive references, native masks and action layers:
 [animation layers](ANIMATION-LAYERS.md).
 
+**What this guide covers:** how each `.gcmove` instruction works (`swing`, `shift`, `plant`, `reach`, `aim`, effort timing, collision), how to prepare the rig, and how a built clip reaches a game. Use it after you have built your first clip. **The complete minimal example is [Start with a complete file](GCMOVE.md#start-with-a-complete-file)**; copy it, then follow the steps and the "it looks wrong, change this" list at the top of [GCMOVE.md](GCMOVE.md). For reusable poses with values: [POSES.md](POSES.md).
+
+**Build and look, every time:** `unreal_gc_apply` with `dry_run:true` (read the notes), then `dry_run:false`; then `unreal_gc_render` or play the clip; change one thing; repeat.
+
 Start with the motion the viewer must see: where the body or object starts, what moves it,
 what stays in contact, and how it stops. A successful build is not evidence of a convincing
 performance. Inspect playback, including approach, contact, fastest motion and release.
@@ -20,17 +24,13 @@ transition through repeated playback. A few attractive key poses do not prove th
 For a living character, include the [natural-motion pass](#natural-movement-is-part-of-the-performance)
 as part of production authoring, even when the request names only the main action.
 
-**Split 2026-10-20.** This guide passed 800 lines, so its superseded stride-rule bullet moved verbatim to
-[ANIMATION-DONE.md](../Historical/ANIMATION-DONE.md) and the step-by-step `grab()` walkthrough to [HANDS.md](HANDS.md#the-grab-route-named-pads-on-a-rig-without-skin-hull-bodies), a pointer
-standing where each was. Every heading kept its place.
-
 ## Choose the appropriate animation path
 
 | Subject | Authoring and playback |
 | --- | --- |
 | One rigid prop moving through the world | Native Level Sequence transform tracks or a Blueprint timeline. A static mesh does not need a skeleton. |
 | An articulated machine, hinge, piston or creature | A skeleton/IK rig describing its actual joints; `.gcmove` produces a native animation sequence. |
-| A character's body | `.gcmove`, imported animation (motion capture, or [measured from video](MOTION-FROM-VIDEO.md)) or retargeted animation; play and combine sequences through an AnimBP, montage or Sequencer. |
+| A character's body | `.gcmove`, imported animation (motion capture) or retargeted animation; play and combine sequences through an AnimBP, montage or Sequencer. |
 | A native MetaHuman body and face | Keep the native meshes and rigs. Animate the resolved body and face separately and synchronize native playback. The body takes `.gcmove` directly through an adapter `.gcrig` ([CHARACTERS.md §7.4](CHARACTERS.md#74-animate-a-metahuman-body-with-gcmove-an-adapter-gcrig)); a retarget is also possible. See [CHARACTERS.md](CHARACTERS.md). |
 | A held sword, steering wheel or other prop | Animate the character and prop together through native attachments/playback. A static `grab` contact bake alone does not animate possession or carrying. |
 
@@ -69,14 +69,7 @@ clips: interpolation can introduce sliding, clipping or poor weight transfer bet
 Epic documents [Blend Spaces](https://dev.epicgames.com/documentation/en-us/unreal-engine/blend-spaces-in-unreal-engine?application_version=5.7)
 and their intended native playback path.
 
-A one-axis blend space whose samples are looping root-motion clips on one skeleton, when written or dry-run
-through GraphCode, carries notes beginning "slide in place:". They first check that each sample sits at its own
-clip's speed (within 5%), then say how far each planted foot would slide if a game moved the body at that speed and
-played the blend in place, at each sample's own place and the middle between neighbours, and whether the engine
-synced by markers or by the share of the loop. "In place" needs the Animation Blueprint's root motion mode Ignore (or
-Everything) or the clip's force root lock, not the engine's default. The slide is read on bones, not contact points,
-and no asset changes; two-axis spaces and aim offsets get no such note. Example: "at 62.5 cm/s (between A_G1Walk and
-A_G1Trot, weights 50% and 50%): the planted feet slide up to 1.9 cm (toe_B_L, over its 0.13 s on the ground)".
+A one-axis blend space whose samples are looping root-motion clips on one skeleton carries notes beginning "slide in place:" when written or dry-run. They check that each sample sits at its own clip's speed (within 5%), say how far each planted foot would slide if a game moved the body at that speed and played the blend in place (at each sample and the middle between neighbours), and whether the engine synced by markers or by loop share. "In place" needs the Animation Blueprint's root motion mode Ignore (or Everything) or the clip's force root lock. The slide is read on bones, not contact points, and no asset changes; two-axis spaces and aim offsets get no note.
 
 Verify marker names, order and group membership on the actual delivered sequences. `clip(source=...)`
 copies bone motion and float curves, **not source events or Sync Markers**; author or restore the
@@ -99,7 +92,7 @@ can blend suitable uphill/downhill or stair clips, but does not sense geometry o
 | Case | Current boundary |
 | --- | --- |
 | Moving a character over walkable collision | Native Character Movement has slope and step policies. Match its movement mode, collision and travel to the intended course; moving the capsule alone does not establish convincing feet. |
-| A walk or a run on a flat floor | Built 2026-10-07: `plant(..., roll=(Heel, Ball, Toe), drive=Root)` keeps each planted foot rolling as drawn with its touching point still, the feet carry the body, and a run keeps its speed in the air. Measured on the example walk: foot within 0.02° of the drawn turn, held point within 0.16 cm. [WALK-AND-RUN.md](WALK-AND-RUN.md). |
+| A walk or a run on a flat floor | `plant(..., roll=(Heel, Ball, Toe), drive=Root)` keeps each planted foot rolling as drawn with its touching point still, the feet carry the body, and a run keeps its speed in the air.  [WALK-AND-RUN.md](WALK-AND-RUN.md). |
 | An authored step up and the next step | Demonstrated with declared `ground(z=...)` targets, calibrated sole contacts, authored leg motion and `plant(..., drive=Root)`. Follow [STAIRS.md](STAIRS.md); its fixture values are not a general terrain solution. |
 | Reactive runtime ground clearance | `constraints(collision=world, contacts=...)` queries calibrated contact samples and corrects penetration within joint limits. Its `slope=` filters ground normals; current correction lifts along the configured up axis, without solving a desired sole rotation or lowering a hovering foot onto support. |
 | A flat walk fitted to stairs at runtime | Measured recipe: capsule on a hidden ramp, foot traces onto the steps, hips held at the touch-down height, back foot settling at rest. Smooth ascent; the back foot floats late in each step. [STAIRS-IN-A-GAME.md](STAIRS-IN-A-GAME.md). |
@@ -111,11 +104,7 @@ knee/hip reach, stance drift, body travel and recovery together. The existing as
 does not prove descent or automatic adaptation. Do not turn the missing planner into per-stair angle
 tables for a request that requires reusable environment adaptation.
 
-Epic's [walkability guidance](https://dev.epicgames.com/documentation/en-us/unreal-engine/walkable-slope-in-unreal-engine)
-describes the movement policy. Its [Pose Warping documentation](https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine?application_version=5.7)
-explicitly labels Slope Warping as still in development on the project's engine version; do not
-present that node's existence as production acceptance. Use a verified native setup for the actual
-rig and course, and report the remaining adaptation gaps plainly.
+Epic's [walkability guidance](https://dev.epicgames.com/documentation/en-us/unreal-engine/walkable-slope-in-unreal-engine) describes the movement policy. Epic labels Slope Warping in [Pose Warping](https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine?application_version=5.7) as still in development on this engine version. Use a verified native setup for the actual rig and course, and report remaining adaptation gaps plainly.
 
 ## Inspect and prepare the rig
 
@@ -133,10 +122,7 @@ rig and course, and report the remaining adaptation gaps plainly.
 5. Test one joint at its lower limit, rest pose and upper limit before composing the performance.
    Check both the bone movement and the visible skin. Bad skin weights require a rig/mesh repair.
 
-The 2026-09-28 implementation applies a supplied full-body IK rig's declared angle limits before
-and after solving, including `swing` and bone channels driven by `drive`. Build notes identify
-corrected bones and frames. This behavior requires the updated plugin binary. Unconfigured/free
-axes remain free; the system cannot infer anatomical limits from a bone name.
+A supplied full-body IK rig's declared angle limits are applied before and after solving, including `swing` and bone channels driven by `drive`. Build notes identify corrected bones and frames. Unconfigured/free axes remain free; limits are never inferred from a bone name.
 
 Limit projection clips an infeasible rotation to its legal range; in a moving clip a joint asked
 on past a stop stays there, never jumping to the other end. It does not ease into the stop: a
@@ -151,15 +137,9 @@ or `[readings]` for every output key. The notes give the IK rig's joint readings
 and signs, chain ends, points/frames, named sockets and achieved plant contacts. Positions are
 component-space centimetres; facing is labelled as an `(x,y,z,w)` quaternion. Frames refer to the
 final output after timing and refinement. Dry runs report the same solved keys, before compression;
-these notes do not measure compressed playback. Requires the updated native plugin (2026-10-13).
+these notes do not measure compressed playback.
 
-**A held thing's direction is its own line, not a chain end** (21 Nov 2026). A chain's `end` line is its end BONE
-(`arm_r end` is middle_metacarpal_r and `sword_r end` hand_r on the BlueEdge body). A held part rides its own
-carrier (palm_r), and the carrier's own turn (a grip's seat) shows in no chain end: a blade read off a chain end
-was 10-12 deg off the blade the build placed. Each `surface(part=)` a bone holds is read on its own:
-`held part $Sword (part Sword, on 'palm_r') at (...) facing quaternion(...)`, then
-`held part $Sword axes, the part's own, in the character's space: +X (...) +Y (...) +Z (...)` (a sword's blade is
-its +Z). Spec: `GraphCode.Move.Readings.HeldPart.BladeFromTheCarrier`. Needs the build after 21 Nov.
+**A held thing's direction is its own line, not a chain end**. A chain's `end` line is its end BONE (`arm_r end` is middle_metacarpal_r and `sword_r end` hand_r on the BlueEdge body). A held part rides its own carrier (palm_r), and the carrier's own turn (a grip's seat) shows in no chain end, so a blade read off a chain end is off the blade the build placed. Each `surface(part=)` a bone holds is read on its own: `held part $Sword (part Sword, on 'palm_r') at (...) facing quaternion(...)`, then `held part $Sword axes, the part's own, in the character's space: +X (...) +Y (...) +Z (...)` (a sword's blade is its +Z).
 
 For a hand at output frame N, add a named `point(bone=hand_l)` if the exact landmark is not already
 reported, select `[readings=(N)]`, and use `gc_apply dry_run:true`. This avoids publishing a test
@@ -181,11 +161,10 @@ the frames you wrote: the timing sets the length. The build's timing note says w
 
     A_Cut = $Cut [readings=(0, 75, last)]
 
-`[as_presets]` (or `[as_presets=(0, last)]`) is read the same way and is read-only too: the key at that frame written again as
-preset calls and bone overrides, its other lines kept, the text in the notes ([MOVE-PARAMETRIC-POSES.md](MOVE-PARAMETRIC-POSES.md), part 6).
+`[as_presets]` is refused. Measure the clip instead, a pose
+with `source=` and the reader's `reading()`, `point()` and `note()`, and write the values it gives into the library's presets.
 
-A dry run prints each as "readings $Cut frame 75 at 0.625000 s" (measured 13 Nov 2026: a 151-frame cut
-dry-ran in 5 s). The table of every bone is long and is printed only when the build line asks for it:
+A dry run prints each as "readings $Cut frame 75 at 0.625000 s". The table of every bone is long and is printed only when the build line asks for it:
 take `[readings=...]` off once you have read it.
 
 **How long the editor may spend on a build** is `budget:` on the `gc_apply` call, in seconds; how long
@@ -211,19 +190,29 @@ minutes), submit with `wait:0`, and collect with `unreal_info include:["tasks"] 
 
 These motion instructions share optional nested controls. `profile`, `clip`, `bones`, `ground`, `point`,
 `frame` and `surface` supply timing, composition and targets. `clip(source=...)` samples an existing
-native animation. `release`, `carry` and automatic contact selection remain proposals.
+native animation.
 Release a current hold by bringing its weight to zero. Write every `point`/`frame` in the body's own words: a landmark
 (`bone=`, `socket=`, another place `target=$X`, or the feet) and distances `at=(up=25, back=5)`, facings `toward=(back,
 up=15)` or `toward=lowerarm_r` (an aim takes them too: `aim(bone, toward=(down, left=10))`), measured as `relative=spine_05` (the chest) or `relative=character` faces (a foothold that
-stays put); `gc_describe kind:"move" block:"places"`. An unrelated live actor is a different target contract.
+stays put); `gc_describe kind:"move" block:"places"`.
+
+**An arm in words, short.** `aim(upperarm_r, toward=(forward, right=20))`, `aim(lowerarm_r, toward=(left, forward=30))`,
+`aim(hand_r, from=$Body.FistR, toward=(left, forward=30), up=down, relative=level(spine_05))`: with no `from=`, a bone of an IK rig
+chain points its own line, to the next bone of that chain (upper arm to elbow, forearm to wrist), in the LEVEL directions of the bone
+the chain hangs from, `relative=level(spine_05)` on the MetaHuman: the chest's heading with the room's up, so a slanted trunk does not
+tip a level arm. `relative=spine_05` is the chest as posed, lean included (as before). The way a hand faces is a FRAME on it, measured
+once in the body map preset (`Library/BodyMap`: `FistR` toward the knuckles, up the palm), aimed `from=` with `up=` the way the palm
+faces (down, up, in, out, forward, back, or leaned). `palm=` is refused with
+this successor named. The elbow's bend is the result, in the build's description.
+`shift(pelvis, from=$Knuckle, to=$Target, frame=character)` brings the body so a point it carries meets a place: along the ground in
+full, in height only down (at most 10 cm); a target above is said, not taken by the legs; `rise=1` takes the height too. An unrelated live actor is a different target contract.
 
 For falling, lying on a side/back or changing the supporting body surface, see the
 [gravity and body-contact grammar](MOVE-PHYSICS.md). `clip(gravity=true,
 collision=$Floor)` bakes native physics against an explicit animation floor; `physics_profile=Name` is an optional override of the character's physical defaults;
 `constraints(gravity=true, collision=world)` emits live native Control Rig physics. Pose orientation
 and the character's authored Physics Asset drives preserve intent. No Animation Blueprint is
-generated. Explicit selected-body contact currently targets the animation floor; its live-world
-acquisition binding is still missing.
+generated. Explicit selected-body contact targets the animation floor.
 
 Angle limits do not define a piston's travel stop or prohibit intentional `shift` animation.
 Set mechanical travel in its profile. A root should be moved by one authority during playback:
@@ -250,8 +239,7 @@ path, the body it was solved on, the existing clip's root lock): *in place*, and
 also *on a walking capsule* that takes the ground travel and turn, not height. `played height $Clip
 ... within 0.05 cm` means height and contacts survive; `WARNING played height:` names bone, distance,
 frame, planted contacts and cause (the root lock, or a bone's translation retargeting); `WARNING root
-motion:` flags root Z off its lock pose. Neither moves a key or a setting. Clips built before
-2026-10-21 whose first line was not on the root gave the capsule no root motion: rebuild them.
+motion:` flags root Z off its lock pose. Neither moves a key or a setting.
 
 ## Compose movement in stages
 
@@ -318,7 +306,7 @@ Slow = clip(frames=120) {
   - `90%` is a share of each joint's reference from the rig (see RIG.md, "How fast a joint can
     move");
   - `3000deg/s2` and `600deg/s` are absolute turn rates. On `aim` they are the gaze's turn;
-  - `shift` takes only absolute `m/s2` and `m/s` for now.
+  - `shift` takes only absolute `m/s2` and `m/s`.
 
   A bare number, or a unit of the other kind, is refused with the fix.
 - **The rig must declare a `ramp:`,** the quickest a joint builds its acceleration. Without it the
@@ -334,7 +322,7 @@ Slow = clip(frames=120) {
   - angle points (`bone=, axis=, angle=`) on an effort `shift`, `drive` or `aim` (on a `swing` they
     are timed with the line: see "Pass through a pose without timing it" below);
   - two effort lines on one bone.
-- **A travel between poses** takes it as a modifier on the pose reference (2026-10-13): `$Swing [accel=80%]`, and the
+- **A travel between poses** takes it as a modifier on the pose reference: `$Swing [accel=80%]`, and the
   shape of its speed `[pace=(0.25, 1)]` ([POSES.md](POSES.md#travel-between-two-built-poses)).
 - **A list of poses timed by effort** (`$Keys [accel=(60%, 60%, 60%)]`: one effort across, rests and passes, momentum, what the
   notes print) is in [MOVE-PARAMETRIC-POSES.md](MOVE-PARAMETRIC-POSES.md#5-timing-a-list-of-poses-by-effort).
@@ -344,13 +332,11 @@ Slow = clip(frames=120) {
 - **What the build reports:** a note per line, for example `Fast: swing(upperarm_r) timed by
   effort: 0.807 s at accel 90% (binding upperarm_r: acceleration 90.0%, speed 41%, ramp 0.1 s, 2
   rounds)`. The clip's length follows the solved time.
-- **A clip with no `frames=` is timed by its travel** (MOVE-TRAVEL1, 2026-10-20): `Walk = clip() { $Steps [clock=root]
+- **A clip with no `frames=` is timed by its travel**: `Walk = clip() { $Steps [clock=root]
   travel(root, velocity=0.4m/s) }` lasts as long as the travel takes the poses of `Steps`, each reached at distance / speed;
   `travel(hand_r, velocity=8m/s)` does the same for a sword swing ([WALK-AND-RUN.md](WALK-AND-RUN.md) 6a). Every other clip
   still needs `frames=`.
-- ~~**A walk's length is its strides' own**~~ (SUPERSEDED 2026-10-20, MOVE-TRAVEL1 B2 and B3: the stride rule is removed; the bullet,
-  with its earlier 90%-leg form, is moved verbatim to [ANIMATION-DONE.md](../Historical/ANIMATION-DONE.md).)
-- **The clip's length and its other lines** (user-ruled 2026-10-14): a clip with a line timed by effort lasts as long as
+- **The clip's length and its other lines**: a clip with a line timed by effort lasts as long as
   its timed motion, and `frames=` is only the scale its other lines are written on. A line with no time of its own (no
   `accel=`, no `speed=`/`arrive=` points: a lean, a head turn, an arm raise, a pose's amount, the clip it starts from)
   is FITTED to that length: it spans the whole clip, however long the solve makes it, so
@@ -364,28 +350,21 @@ Slow = clip(frames=120) {
   searching between two lengths that ask past each other, at most 10 rounds (`gc.Move.LengthRounds`), until the length it
   asks for is the length it was solved on, and says so (`...: timed against the lines fitted to it: its length settled in
   N rounds (fitted->asked frames: ...)`). Settling is about the length; the effort is judged on the built clip.
-- **Some of these find no settled length.** A head that looks (timed) at a ball an arm carries, where the arm (untimed) is
-  still for 60% of the clip and then drifts: if the look ends before the drift starts it is short, and if the drift starts
-  inside the look the look chases it and is long. Fitted to either length, the drift lands on the other side
-  (measured 2026-10-14: solved on 184 frames it asks for 361, on 185 it asks for 115), so the search finds no length that settles. The build then says
-  its length did NOT settle, builds the round whose length changed least, never certifies it, and names the remedy: give
-  the line the timed one reads a time of its own, `at(frame=240, arrive=100%)`, so it keeps its written length and the
-  look is solved once against it.
+- **Some of these find no settled length.** A timed head that looks at a ball an arm carries, where the untimed arm is still for 60% of the clip and then drifts, can flip between two lengths that ask past each other. The build then says its length did NOT settle, builds the round whose length changed least, never certifies it, and names the remedy: give the line the timed one reads a time of its own, `at(frame=240, arrive=100%)`, so it keeps its written length and the look is solved once against it.
 - **To keep a line's written time** in an effort clip, give it its time: `at(frame=<last>, arrive=100%)` keeps the
   written length; `speed=` points keep their pace.
-- **A line over its caps is slowed, not refused** (2026-10-13). When the time law cannot settle a joint inside the
-  effort (a long ramp, several reversals: a MetaHuman shoulder through six sword poses read 110% speed after 5
-  rounds), and the line fixes no duration, the build stretches its whole clock evenly until every joint is
+- **A line over its caps is slowed, not refused**. When the time law cannot settle a joint inside the
+  effort (a long ramp, several reversals), and the line fixes no duration, the build stretches its whole clock evenly until every joint is
   inside: speed falls by the stretch, acceleration by its square. The note says so: `the effort clock came out over
   its caps after 5 rounds (speed 110.4%, ...); it is slowed by 1.19x to 1.487 s`. Read it as the honest tempo of
   that effort; ask a higher `accel=` if the move must be quicker. A line whose duration is fixed (`arrive=`) is
   still refused when it cannot fit.
-- **Under its acceleration is slower, not wrong** (2026-10-13). A move too short for the ramp to build the asked
+- **Under its acceleration is slower, not wrong**. A move too short for the ramp to build the asked
   acceleration (`too short to reach … at this ramp; peak …`), and a curved path whose correction loop lowered the
   acceleration to stay inside the caps (`the clock stays inside the effort but under the acceleration asked`), both
-  build at what they reached and say so. Both used to refuse; the clock they leave is inside every cap.
+  build at what they reached and say so.  The clock they leave is inside every cap.
 
-Effort timing is new in this build. Check a timed clip by playing it, and by the note's binding
+Check a timed clip by playing it, and by the note's binding
 joint and shares, before delivering it.
 
 ### Pass through a pose without timing it: transition poses
@@ -408,15 +387,12 @@ swing(upperarm_r, axis=side, by=0, accel=90%) {
   the stop is clamped, the build says so, and the clamped path is not the one the effort timed.
 - **`angle=` is the joint's own reading, not an amount added.** It counts from rest the way the rig's `range=` does,
   and it REPLACES that turn of the joint, keeping the other two; a swing's `by=` adds to the pose the joint already
-  has. So `angle=0` at frame 0 is not "no change": on a MetaHuman upper arm cocked back for a cut it undid the
-  arm's whole outward roll. Read the joint's reading in the pose you start from before you key it, and key every
-  axis you need of a joint the same way: once its fold was keyed, a shoulder's `side=` on the line's `by=` stopped
-  carrying the arm across the body (BlueEdge cut, 2026-10-13).
+  has. So `angle=0` at frame 0 is not "no change": it undoes the arm's whole outward roll on a MetaHuman upper arm cocked back for a cut. Read the joint's reading in the pose you start from before you key it, and key every axis you need of a joint the same way: once its fold is keyed, a shoulder's `side=` on the line's `by=` no longer carries the arm across the body.
 - **A pass-through pose is not a way to find a pose.** If you do not yet know where the motion ends, build that
   end pose first (step 1 of "Make an action look natural" below).
 - **The join:** continuous in acceleration, and it never passes a pose. A joint that reverses at a pose stops
   there for an instant, as a real one must. A joint that keeps its direction passes through at speed.
-- **Limits in this build:**
+- **Limits:**
   - `swing` only;
   - one bone and axis per pose;
   - every channel that carries poses needs an angle at frame 0 and the last frame;
@@ -428,10 +404,11 @@ swing(upperarm_r, axis=side, by=0, accel=90%) {
   - the same pose twice (write a hold);
   - poses too close in angle to join in double arithmetic.
 - **What is checked:** the joint's TARGET angle, on the installed clock. The bone's composed rotation (the motion
-  under it) and the root are not certified yet.
+  under it) and the root are not certified.
 
-This fragment assumes the rig has a `forearm` bone with a declared fold axis. Replace the paths
-and names with the actual asset's declarations:
+This is a **template**, not a file to build as is: `/Game/Character/...` stands for your own skeleton,
+IK rig and folder, and it assumes the rig has a `forearm` bone with a declared fold axis. Replace the
+paths and names with your asset's declarations before applying it:
 
 ```gcmove
 gcmove 1 skeleton:/Game/Character/SK_Character_Skeleton
@@ -461,7 +438,7 @@ range allows, move the hips back (a `shift` of the root) and lean the trunk forw
 a person does; do not push the ankle past its range. Take the body's height curve from physics (push,
 free flight at g, landing) rather than easing it by eye: a jump's timing is what the clothing and hair
 will answer. Worked example, a standing jump on a GC-rigged human retargeted to a MetaHuman wearing a
-simulated skirt (2026-10-06): [CHARACTERS.md §9.2](CHARACTERS.md#92-author-the-body-track) for the
+simulated skirt: [CHARACTERS.md §9.2](CHARACTERS.md#92-author-the-body-track) for the
 retarget, [GARMENT.md](GARMENT.md#check-simulated-cloth-in-the-fastest-motion-it-will-wear) for the cloth.
 
 ## Natural movement is part of the performance
@@ -508,7 +485,7 @@ explains that distinction.
 
 ### Make an action look natural, step by step
 
-**Worked example (provisional):** [NATURAL-MOVEMENT.md](NATURAL-MOVEMENT.md) builds a front kick layer by layer with these tools
+**Worked example:** [NATURAL-MOVEMENT.md](NATURAL-MOVEMENT.md) builds a front kick layer by layer with these tools
 (timing, weight transfer, the body joining), with the build's refusals and notes read along the way.
 
 What makes a strike, a kick, a throw or a reach read as a person, from most to least important:
@@ -524,17 +501,16 @@ What makes a strike, a kick, a throw or a reach read as a person, from most to l
 
 Build it in this order, looking at the result after each step:
 
-1. **Key poses first, then constraints and speed in the middle** (user-ruled 2026-10-13; [GCMOVE.md](GCMOVE.md)).
+1. **Key poses first, then constraints and speed in the middle** ([GCMOVE.md](GCMOVE.md)).
    Build the start, the contact or impact, and the end as poses of their own, one-frame clips in a keys
    `.gcmove`, and render each from the front, the side and above until it is right. A pose that places a hand
    or a held thing is solved once by IK: `reach(chain, from=<its grip>, to=<place>)` for where it is and
    `aim(chain, from=<its axis>, at=<point>)` for which way it points, with the elbow written by swings
    ([HUMAN-GRASP-AND-REACH.md](HUMAN-GRASP-AND-REACH.md#key-poses-carry-the-arm-ik-lands-the-last-few-centimetres)).
-   Measure every place you type; a guessed landing sat on the belly and collision pushed the arm out.
+   Measure every place you type.
    Then the motion reads those poses with `pose(source=)` and travels between them
    ([POSES.md](POSES.md#travel-between-two-built-poses)). Do not look for an end pose by tuning angles inside a
-   motion: a sword cut took six builds that way and still ended on the wrong side; its end pose, solved once
-   by IK, was right first time ([HUMAN-THROW-AND-STRIKE.md](HUMAN-THROW-AND-STRIKE.md#a-cut-with-a-held-blade)).
+   motion; solve it once by IK ([HUMAN-THROW-AND-STRIKE.md](HUMAN-THROW-AND-STRIKE.md#a-cut-with-a-held-blade)).
    A pose the motion only passes through may go on a transition line (above), so the build times it.
 2. **Time the main action by effort.** Write `accel=`/`velocity=` on its lines, with fast actions near the
    top of the rig's range and relaxed ones well below it (RIG.md, "How fast a joint can move"). Keep the
@@ -548,7 +524,8 @@ Build it in this order, looking at the result after each step:
    beside it (see `[clock=]` below).
    Read the build's kinematics notes: the peak-speed frames should rise from the centre outward.
 4. **Let the body join.** (For a key placed by a `reach`, put `[share=]` on the reach line and let the solver turn the
-   trunk, rise the hips and counter with the free arm: [The body joins a reach](HUMAN-GRASP-AND-REACH.md#the-body-joins-a-reach).
+   trunk and rise the hips; the free arm is not placed by the build: give it a line of its own or call the
+   library's `FreeArm` preset: [The body joins a reach](HUMAN-GRASP-AND-REACH.md#the-body-joins-a-reach).
    The group lines below are the hand route, and the override.) Use `[share=]` on group lines that read the action's own
    curve: a little trunk on every joint, a negative share for the counter-arm. The body then moves on the action's own curve in
    CLIP time: changing the curve or the clip's length carries the body with it. When the action is timed by
@@ -562,14 +539,8 @@ Build it in this order, looking at the result after each step:
    one frame the release leaves, and the build is refused at the release. For your own timing, write
    `weight=$Shift, at=$OverStance` instead (then `lead=` is refused: your shift owns the timing), complete by
    the frame the foot leaves — that is the aim to author. As a starting reference
-   for when it begins: measurements put the first shift of pressure under the feet about 0.5 s before
-   the heel lifts in an unhurried first step and about 0.3 s at top speed
-   ([Farinelli et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8543010/), citing the gait-initiation
-   literature), and the support leg's pressure moving about 0.3 s before a kicking foot starts, in a
-   representative participant ([Moriyama et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10876941/)).
-   These time the start of the pressure shift, not the moment the whole body arrives over the foot. Tune
-   them against your character's body and support. Let the foot's `plant` weight leave only after that.
-6. **Anticipate, follow through, settle.** Add a small counter-move before the action (a wind-up, a dip),
+   for when it begins: the first shift of pressure under the feet starts about 0.5 s before the heel lifts in an unhurried first step, about 0.3 s at top speed, and about 0.3 s before a kicking foot starts ([Farinelli et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8543010/), [Moriyama et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10876941/)). These time the start of the shift, not the moment the body arrives over the foot. Tune them against your character. Let the foot's `plant` weight leave only after that.
+6. **Anticipate, follow through, settle.** Make them big unless the person asks for a quiet one ([GCMOVE.md](GCMOVE.md#make-it-read-dramatic-by-default)). Add a counter-move before the action (a wind-up, a dip),
    let the end overshoot a little where the material or the effort calls for it, and settle into a
    readable hold. Do not leave the body drifting after the action ends.
 7. **Check it like a viewer.** Watch at full speed and at a quarter speed, from the shot's camera and from
@@ -620,7 +591,7 @@ Kick = clip(frames=120) {
   - a lag needs a curve that starts at rest, and a lead one that ends at rest, so the joint never starts or stops at
     speed mid-clip;
   - the curve's own stops move with it;
-  - on a looping curve `[phase=]` shifts it, as before;
+  - on a looping curve `[phase=]` shifts it;
   - on a `[clock=]` line it is in time on the ridden clock instead (below).
 - **Fractions add down a chain:** each bone turns in its own space, so three spine joints at 0.05 give about 0.15
   together.
@@ -649,7 +620,7 @@ Kick = clip(frames=120) {
     - no earlier effort line in the clip moving that bone;
     - a bone timed by a `drive()` or by another `[clock=]` line;
     - a bone that an effort line or a follower of ANOTHER clock already times, in either order. Two followers
-      of the same clock may share a bone (2026-10-13): a pelvis that turns and drops, a forearm that bends and
+      of the same clock may share a bone: a pelvis that turns and drops, a forearm that bends and
       turns, a wrist that folds and deviates, all on the shoulder's clock.
 - **On a `[clock=]` line, `[phase=]` is in time on that clock.** A lag `p` (positive, at most 0.5) holds the joint
   until `p` of the action's duration has passed and plays its whole move in the rest; a lead (negative `p`)
@@ -663,8 +634,7 @@ Kick = clip(frames=120) {
     holds it (the curve's slope there times the clock's rate) and refuses it above the rest floor (1 deg/s, or
     0.01 m/s on a shift). An effort clock starts from rest, so a lag normally passes; a speed under the floor is
     allowed and noted at the seam.
-  - A lead holds the joint's last value, and an action's clock can land a hair short of its end (2e-14 in the
-    build's test). So a led joint's curve must be stored at rest at its end: equal stops from the last one
+  - A lead holds the joint's last value, and an action's clock can land a hair short of its end. So a led joint's curve must be stored at rest at its end: equal stops from the last one
     before the end on, such as `profile(0=0, .45=60, .9=0, 1=0)`. Any other tail is refused, and the refusal
     reports the difference between the curve's end and where the clock stops. That difference can be tiny, or
     even zero (a tail that moves and comes back is refused too), so the refusal does not prove a visible jump.
@@ -672,10 +642,7 @@ Kick = clip(frames=120) {
   - A lag squeezes the joint's move into less time: its speed rises 1/(1 − p) and its acceleration 1/(1 − p)².
     The build notes both, the seam where the lag ends, and when each angle point is reached with and without
     the phase.
-  - How much: in a maximal soccer instep kick the lower leg peaks about 70–77 ms after the thigh
-    ([Maastricht study record](https://cris.maastrichtuniversity.nl/en/publications/timing-characteristics-of-body-segments-during-the-maximal-instep/));
-    on a 0.3–0.4 s swing with the knee's peak near the middle that is a lag near 0.35–0.45, a rough conversion.
-    0.1 is a gentle lag. Not every kick runs from the centre out: a jumping axe kick does not.
+  - How much: in a maximal instep kick the lower leg peaks about 70–77 ms after the thigh ([Maastricht study record](https://cris.maastrichtuniversity.nl/en/publications/timing-characteristics-of-body-segments-during-the-maximal-instep/)); on a 0.3–0.4 s swing that is a lag near 0.35–0.45. 0.1 is a gentle lag. Not every kick runs from the centre out: a jumping axe kick does not.
   - Refused by name: outside −0.5..0.5, not a number, two phases, a bone the line neither moves nor writes a
     point on, `follow=` on the same line, a looping curve.
 - **Limits clamp each follower**, and the build reports it. Plants, grips and reaches are solved after the
@@ -686,8 +653,6 @@ Kick = clip(frames=120) {
   - a share that is not a plain number, or whose product with the curve is not finite;
   - `[share=]` with `follow=`, which divides its turn itself;
   - `[share=]` on `plant`, `aim` and the other goals;
-  - ~~`[share=]` on `reach`~~ (SUPERSEDED 2026-10-15, MOVE-ACTION1: on a `reach` the share is the body joining it, not a
-    refusal; see [HUMAN-GRASP-AND-REACH.md](HUMAN-GRASP-AND-REACH.md#the-body-joins-a-reach));
   - `[share=]` or a one-shot `[phase=]` on a line whose block writes angle points (give those bones a line of their
     own);
   - a one-shot `[phase=]` outside −0.5..0.5, or on a curve moving at the end it holds.
@@ -743,7 +708,7 @@ Punch = clip(frames=60) {
    and montage slots; inspect the existing AnimGraph and additive reference pose/space, weights,
    curve blending and root ownership. Follow [walk, breathe and act together](ANIMATION-LAYERS.md)
    for the player connections, reference settings and final contact checks.
-   `clip(source=...)` currently accepts a non-additive sequence
+   `clip(source=...)` accepts a non-additive sequence
    on the selected skeleton; it is not a general additive/masked layer import. Do not invent a Move
    `layer()` or `breathe()` instruction, or assume a generated AnimBP. See Epic's
    [blend-node reference](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-blueprint-blend-nodes-in-unreal-engine?application_version=5.7)
@@ -774,12 +739,7 @@ Successful contact residuals or clean collision checks do not certify a living p
 
 ## Make a hand grip a sword
 
-**First choice where the hand has skin-hull bodies:** close it with collision forms, seat the prop
-by touch and place the thumb by a touch. That route, and the joint-order rules that decide whether
-a grip or fist looks right, are in [POSES.md](POSES.md#close-a-hand-grips-and-fists-that-look-right).
-The `grab()` route suits named pads on a rig without such bodies.
-
-The step-by-step `grab()` route is in [HANDS.md](HANDS.md#the-grab-route-named-pads-on-a-rig-without-skin-hull-bodies) (moved there 2026-10-20); `fixate` and the body-word places follow.
+**First choice where the hand has skin-hull bodies:** close it with collision forms, seat the prop by touch and place the thumb by a touch; that route and the joint-order rules for a grip or fist are in [POSES.md](POSES.md#close-a-hand-grips-and-fists-that-look-right). For named pads on a rig without such bodies, use the `grab()` route in [HANDS.md](HANDS.md#the-grab-route-named-pads-on-a-rig-without-skin-hull-bodies). `fixate` and the body-word places follow.
 
 Fixation is general, not specific to hands: `fixate(wrist_R, lock=rotation)` captures the wrist
 chain endpoint's current orientation relative to its native parent. `lock=pose` (default) holds
@@ -804,13 +764,17 @@ Move checks final sampled poses and bounded subdivisions between frames against 
 spheres, capsules, boxes and convexes, including pure FK clips. An assembled character uses the
 selected component's effective PhysicsAsset, including `PhysicsAssetOverride`; a bare skeleton
 uses its preview mesh (or the supplied IK rig's preview mesh). A new penetration over 0.05 cm,
-or that much worsening of a reference-pose overlap, refuses the bake before writing any output.
+or that much worsening of a reference-pose overlap, is said first and the clip is kept; see [A clip that goes into itself is said first](#a-clip-that-goes-into-itself-is-said-first).
+After the first pose is clear, the fit checks the sweep from the previous sample at half the final audit's
+interpolation tolerance. When that sweep passes, the fit keeps the solved pose. The final check still measures the
+samples and bounded subdivisions between them.
+
 The final diagnostic names the clip, frame fraction, seconds, solved fps, both bones and depth. Fix the approach, timing or
 collider fit and dry-run again. This rejects an invalid path; it does not automatically plan a
 different collision-free reach. Missing PhysicsAssets, absent enabled pairs and unsupported shapes
 are reported as unchecked or incomplete coverage. They are not a collision pass.
 
-The refusal's first line is still the first failing pair/sample. Under it, `collision inventory
+Where the clip is built, its first line is the NOT CLEAR verdict below. The refusal's first line is still the first failing pair/sample. Under it, `collision inventory
 $Clip (refused candidate, nothing built)` lists every pair past its allowance over the whole clip,
 by the same measure and sampling: each pair's deepest depth and where, its first and last failing
 frame, and how many samples failed, so the collisions of one clip can be fixed together before the
@@ -822,8 +786,77 @@ the authored clip; reported seconds are frame / solved fps, and where the build 
 frames alone. The 0.05 cm allowance is already built into this final audit beyond the
 rest/compliance allowance, not a user-adjustable graze slider. Contact fitting can use a tighter
 numerical tolerance, so its stop depths are not the final audit's threshold. Requested `[readings]`
-are given for the refused pose, marked as refused. Collision forms/sliding are available, but do not invent a new
+are given for the refused pose, marked as refused. Do not invent a new
 approach path or smooth every graze; [holder changes have additional restrictions](POSES.md#props-that-change-holder).
+
+### A clip that goes into itself is said first
+
+A clip whose final check finds the body going into itself is built and kept, with a warning. The warning comes FIRST, so it is not one note among hundreds: the clip's change line ends with it, and it is the build's first note:
+
+```text
+built /Game/.../A_Uppercut from $Strike(...): 107 frames at 120 fps, ... -- NOT CLEAR OF THE BODY from frame 61 to 75 (0.512 to 0.622 s):
+'lowerarm_twist_02_l' 4.4 cm into 'clavicle_pec_l' (deepest at frame 64), ...; the collision fit ran out of its work at frame 63 ...:
+set gc.Move.FitClipPoses higher (0: no limit) to let it finish, or give the arm room so it passes the body in fewer frames.
+```
+
+Which frames, which parts, how deep, and why the fit did not clear it, with what would let it finish:
+
+- **The fit ran out of its work.** `collision(self)` counts the poses swept during fitting. The clip-wide default budget
+  is 300,000 swept poses. The optional per-frame pair limit defaults to zero, which leaves that counter unlimited.
+  Give the limb room or raise the limit named in the build.
+- **It could not clear some samples.** No pose clear of the body was found there: give the arm room (a guard further out, a wider path).
+- **The clip has no `collision(self)`.** Nothing pushes the body out of itself; the check only reports. Write `collision(self)`.
+
+If the search stops before clearing a sample, it keeps the solved planted legs and the joints above them.
+On other joints the previous fitted correction can fade out over eight samples. The final audit still reports
+the clearance of the retained pose.
+
+### Every clip is described first
+
+Under each change line the build describes the clip AS BUILT, in the words an author writes, in a few lines, and repeats them as the
+first notes (after a lost travel and any NOT CLEAR line):
+
+```text
+$KHookHit as built: clear of the body: yes (every sample fitted); collision moved nothing (no joint a degree).
+$KHookHit as built, at frame 0, right arm: upper arm (forward, up=27, right=18) as the chest faces, (forward, up=10, left=5) in the room:
+  the elbow 4.9 cm above the shoulder; forearm (left, forward=29, up=5), elbow 100, forearm turned out 10; knuckles (left, forward=29,
+  up=5), palm down; its hand 1.7 cm from the left forearm, in front of it.
+$KHookHit as built, at frame 0, left arm: ...
+```
+
+- The first line always gives a verdict: `clear of the body: yes (every sample fitted)`, `... (checked; no collision() in the clip, so
+  nothing was fitted)`, `NOT CHECKED` with no collision coverage, or `NOT CLEAR OF THE BODY`. Then what collision() turned, what a
+  `shift(from=, to=)` did (with how far the body rose), and anything short of its place.
+- Then, per key, one line per posed arm: a still at frame 0, a clip at the moments its poses are passed (at most six). Each segment's
+  direction as the chest faces, in toward='s own spelling; the room's figure as well where the height differs by more than 10 degrees;
+  the elbow's inside angle; the forearm's roll (in its middle: a handshake; turned in: toward a punch's corkscrew, a person reaches
+  about 80; turned out: toward an uppercut's palm toward you, about 90); the knuckles and the palm of every hand, read from the hand's
+  own joints whether or not the file declared them; and the hand's nearest part of the body within 10 cm (touching where they meet).
+- The verdict line says `the head has no collision shape in this build` where nothing stands for the head (a MetaHuman's face is read
+  only with `gc.Move.FaceCollision 1`): never a silent clear. The nearest-part clause reads each arm's hand, forearm and upper arm.
+- It describes what was BUILT. Where it differs from what you meant, change the line it names and build again.
+
+### Comfort and sight, under each key
+
+```text
+$KHW60 as built, at frame 0, comfort: left elbow bent 133.1 of 150.1 (0.89, PAST EVERYDAY USE 130, from line 60); neck turned left 63.4 of
+  74.1 (0.86, PAST EVERYDAY USE 57, from line 53 against the chest on line 52); right forearm turned in 73 of 90.6 (0.81, PAST EVERYDAY USE
+  50, from lines 57, 58).
+$KW9 as built, at frame 0, sight to $PunchLook: hidden from the left eye by the left hand, 12 cm in front of it; the right eye clear.
+```
+
+- **comfort:** the three motions nearest their stops, plus any other past everyday use, every key: each a share of its stop the way it is turned. The neck is its three
+  joints summed and the trunk its five; the elbow and knee are bent from straight; the forearm's roll is the limb line's; fingers are left
+  out. `PAST EVERYDAY USE` where the rig carries a measured everyday range (`everyday=`, [RIG.md](RIG.md)) for every joint of the motion
+  and the pose passes it: a strike may, a guard or a wind-up held long should not. `from` names the lines of this file that turn those
+  joints; a preset's lines name the line that called the preset.
+- **sight:** two straight lines from the eyes (the face part's eye joints) to the head's look target (`$Head(look_at=)`), or straight
+  ahead of the face, against both arms' bodies; the line names its target and where it stands, and says when a reach's own target is
+  elsewhere (`not $JawGoal, the reach on line 82`). A guard that hides the target from one eye is said, not refused. Without a face part:
+  `sight not read: no eyes on this character`.
+- **the face:** where it is not collision-checked (`gc.Move.FaceCollision 0`, the default), each hand, forearm and upper arm says how far it
+  is from the face's convex hull: `its hand 2.2 cm from the face (the face is not collision-checked)`. The hull fills the hollows (about 2 cm
+  at the cheek, 4 to 6 under the chin on a MetaHuman), so `INTO the face's hull` near the chin may still be clear of the skin.
 
 These are body proxies, not exact deformed skin, clothing, hair, the held prop or environment.
 Keep visual checks and native runtime collision/physics where those are needed. Check very fast

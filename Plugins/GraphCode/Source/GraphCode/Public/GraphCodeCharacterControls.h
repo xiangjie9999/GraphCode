@@ -102,6 +102,21 @@ struct GRAPHCODE_API FGcCharacterFollowed
 	FString Joint;
 };
 
+/** A name a `.gcmove` writes for a declared limb (`.gcrig` `limbs { stand_l = leg_l_limb [contact=Ball_L] }`, move-limbs 29 Nov 2026,
+ * Docs/Research/move-declared-limb-migration.md "Design (b')"): Move reads Chain wherever a clip names Name, and a plant through it with no
+ * contact=, roll= or sole ring of its own holds Contact. The IK Rig never sees it; a name may be one of its chains', which Move then reads as this. */
+struct GRAPHCODE_API FGcCharacterLimb
+{
+	FString Name;
+	FString Chain;
+	/** The contact a plant through Name holds by default; empty: none. */
+	FString Contact;
+	/** `[for=plants]` (the lead, 29 Nov): only plants and balance read Name as Chain; every other line naming it (a reach, an aim, a grip) keeps the
+	 * rig's own chain of that name, which the rig still declares (the sword rig's stand_l, whose reaches pair with heel_l on the same foot). */
+	bool bPlantsOnly = false;
+	int32 Line = 0;
+};
+
 /** Shared authoring contract. Rig owns calibration; Move consumes it without depending on Rig.
  * Records live in editor metadata and never introduce a runtime GraphCode dependency. */
 struct GRAPHCODE_API FGcCharacterControls
@@ -128,6 +143,9 @@ struct GRAPHCODE_API FGcCharacterControls
 	 * read from, a skeleton — `FGcRigAxisRecord` is that record's own carrier. */
 	FGcRigAxisRecord Axes;
 	FString Mesh;
+	/** `limbs { }`: the names a clip may write for a declared limb (FGcCharacterLimb). Appended last (29 Nov 2026): core, Rig and Move ship together. */
+	TArray<FGcCharacterLimb> Limbs;
+	const FGcCharacterLimb* FindLimb(const FString& Name) const;
 	const FGcCharacterContact* FindContact(const FString& Name) const;
 	const FGcCharacterRegion* FindRegion(const FString& Name) const;
 	static bool ParseContact(const FString& Name, const FString& Value, FGcCharacterContact& Out,

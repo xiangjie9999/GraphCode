@@ -1,6 +1,6 @@
 # Human movement: holding and handling a rifle or a pistol
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: how a person holds and handles a rifle or a pistol.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: how a person holds and handles a rifle or a pistol.
 
 This guide says what a person's body does with a gun, in angles, distances and order of events. It does not say how
 to build the grip in GraphCode. That is [HANDS.md](HANDS.md), and this guide points into it.
@@ -158,6 +158,8 @@ These are what looks wrong. All six are *derived* from the rows above, not separ
 
 ### Low ready: two numbers, both shown
 
+RifleMan declares the `arm_R` and `arm_L` shoulder-to-hand chains used below. Use the arm limb names of your own rig and retain the stock frame or palm contact when transferring the example.
+
 HANDS.md Step 9 places the rifle with `reach(arm_R, from=$ButtFrame, to=$LowReady)` and
 `reach(arm_L, contact=Palm_L, to=$GuardFrame)`, then `collision(self, $Gun)`. Its `LowReady` frame points the barrel
 "27 degrees down and 38 across, a patrol carry". The across angle was chosen so the support hand could reach the
@@ -189,8 +191,7 @@ from three sides.
 
 ## What is not known yet
 
-- **The manuals were read as search snippets.** The archive's OCR search returns sentences, not pages. So figure 8-2
-  and the exact hold of the collapsed low ready were not read.
+- **The manuals were read as search snippets,** so figure 8-2 and the exact hold of the collapsed low ready were not read.
 - **Doctrine is not measurement.** The angles are what soldiers are taught: kneeling knee about 90°, pistol forearms
   about 45°, rifle muzzle 30-45° down at low ready. No measured joint angles of a person holding a weapon are in the
   source.
@@ -209,8 +210,7 @@ from three sides.
 
 ## Sources
 
-All read 2026-10-07. The manuals were read through the Internet Archive's search, which returns snippets. Quotations in
-the tables are those snippets.
+The manuals were read through search snippets. Quotations in the tables are those snippets.
 
 - TC 3-22.9, *Rifle and Carbine*. US Army, 2016, with Change 3. https://archive.org/details/arn-19927-tc-3-22x-9-c-3-final-web
 - TC 3-23.35, *Pistol*. US Army, with later changes. https://archive.org/details/u.-s.-army-pistol-handbook-tc-3-23.35_202604
@@ -222,5 +222,4 @@ the tables are those snippets.
 - Rackley. 2019. Pistol reloads. *Athlon Outdoors*. https://athlonoutdoors.com/article/pistol-reloads/
 - Christian. 2021. Top five shooting stances. *Shooting Illustrated*. https://www.shootingillustrated.com/content/top-five-shooting-stances/
 - Weaver stance. *Wikipedia* (used for the weight split only). https://en.wikipedia.org/wiki/Weaver_stance
-- MCRP 3-01B (US Marine Corps), the source of the "varies by person" trigger-finger wording. It is known here only by
-  name through a research note, so no URL is given.
+- MCRP 3-01B (US Marine Corps), the source of the "varies by person" trigger-finger wording. No URL is given.

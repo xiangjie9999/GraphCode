@@ -12,8 +12,8 @@ separate kind `niagara_parameter_collection`.
 
 ## The order of work, for every effect
 
-**Always build an effect this way** (user-ruled 2026-11-11, after the fireball spell fixture was built
-by it and accepted: "always use this approach"). It holds for a spell, an impact, a muzzle flash, a
+**Always build an effect this way** (the fireball spell was built by it and accepted).
+It holds for a spell, an impact, a muzzle flash, a
 pickup, weather: anything a player watches. A step is not skipped because the effect is small; a small
 effect has a short table.
 
@@ -40,7 +40,7 @@ effect has a short table.
 9. **Judge by eye; measure only to settle a dispute.** Hours of measurement on a test effect bought
    nothing the eye and a second reviewer did not find faster.
 
-The worked example is the fireball spell: repository `Content/__MCPTests/FireballSpell/`.
+The worked example is the fireball spell.
 
 ## You want → write
 
@@ -90,7 +90,7 @@ is right.
 
 ## An effect is a stack of timed layers
 
-A good effect is many small effects, each well timed, stacked together (user-ruled 2026-11-11). One
+A good effect is many small effects, each well timed, stacked together. One
 flipbook on one sprite is one layer. **Before the first sheet, write the stack as a table:** every
 layer, what draws it, whether it loops or plays once, when it starts, how long it lasts, and its blend.
 
@@ -126,8 +126,6 @@ layer, what draws it, whether it loops or plays once, when it starts, how long i
   body radius in front of the surface so the burst reaches the wall without half of it buried.
   Diagnose a visual fault before fixing it: here the first guess (sprites cut by the wall) was wrong,
   and acting on it made the picture worse.
-- The fixture is repository `Content/__MCPTests/FireballSpell/` (three systems, one per phase, and
-  `BP_FireballSpellDemo`, which times them over a floor and a wall).
 
 ## Niagara Fluids (3D gas: fire, smoke, explosions)
 

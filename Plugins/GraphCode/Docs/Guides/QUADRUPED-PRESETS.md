@@ -221,9 +221,8 @@ The file's head has the whole list; this is the order.
    (your rig's own leg chains and contacts). The paw joint's height with its pads planted is `HindAt`'s `rig_paw_z_r/_l` and
    `Stance`'s `rig_pad_*`. Then solve `Stance`'s rest stand (`rig_rest_lean`, `rig_rest_drop`) so `$Stance` alone stands all four
    pads on the floor; on the test cat it read within 0.05 cm.
-5. **Head and Tail's axes.** Their joint axes, tail segments and rest face are `rig_` values now, written by
-   `Saved/Research/MOVE-PARAM1/work-quad-headtail/gen3.py` from the built rest's readings. On another body, rerun it on your
-   readings before trusting `Head` and `Tail`.
+5. **Head and Tail's axes.** Their joint axes, tail segments and rest face are `rig_` values now, written
+   from the built rest's readings. On another body, write them from your own rest readings before trusting `Head` and `Tail`.
 6. **Check it.** Dry-run the three clips above on your animal and read the paw joints, heels and reach shares in the notes.
 7. **Teach the reader.** The picture route reads stills of your animal into joints, and its reader is taught per character
    (`picture_route.py teach`: renders of your animal, about an hour on one CUDA graphics card;
@@ -253,7 +252,8 @@ The build names every stop it meets; nothing floats silently. The file's head li
   directions until a pose needs a contact.
 - **Aims on twist-locked joints** (above): waits on an engine fix.
 - **A shipped animal**: none. A second body has not been tested, and the defaults fit the test cat only.
-- **`[as_presets]` and the Pose tab's "Convert to presets"** read the human library only. The Pose tab itself shows this
+- **`[as_presets]` and the Pose tab's "Convert to presets"** are refused for every body:
+  measure a clip with `source=` and write the values into the library's presets. The Pose tab itself shows this
   library's ranged values; `Stance`'s `fl`/`fr`/`bl`/`br` carry no range, so they are written in the text, not ticked.
 - **The Train window** (above). The cat's gaits are not presets: a walk, trot or gallop is a gait file of footholds, and this
   library is for poses (a sit, a crouch, the keys of an action).

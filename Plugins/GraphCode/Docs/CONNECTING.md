@@ -132,7 +132,7 @@ written down goes stale. Every verb explains itself:
 on any `gc_` tool gives you what it does and one line per parameter, and it answers **with the
 editor closed**, which is when you most need it.
 
-For normal work, give the AI [`Guides/AI-COLD-START.md`](Guides/AI-COLD-START.md). If the project
+For normal work, give the AI [`GRAPHCODE.md`](../GRAPHCODE.md). If the project
 itself has not been configured, ask the AI to *"set GraphCode up for this project"* — the plugin
 ships a [`SETUP.md`](../SETUP.md) written for it to read, and it will ask what kind of project this
 is and write the project's own documentation from the answers.

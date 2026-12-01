@@ -1,6 +1,6 @@
 # Human movement: sit to stand, stand to sit, crouch, kneel and the floor
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: how a person sits, stands, crouches, kneels and gets up from the floor.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: how a person sits, stands, crouches, kneels and gets up from the floor.
 
 This guide says how a person gets up from a chair and sits down again, how deep a squat or a kneel goes, and how a
 person gets up off the floor. It gives phases, durations and joint angles. The GraphCode guides have no sit, squat or
@@ -71,7 +71,7 @@ not average them.
 
 *D:* in both studies that measured both directions, sitting down took longer than rising (1.97 s against 1.91 s;
 1.43 s against 1.21 s). The note's summary says the rising means span 1.21-2.27 s. One row above (Tebbache, backrest at
-130°) gives 2.553 s, which is outside that span. This guide's author noticed the mismatch; the note does not explain it.
+130°) gives 2.553 s, which is outside that span. The mismatch is not explained.
 Li cites a source saying that for people with dyskinesia rising is comfortable within 2 s and very difficult at 5 s,
 and recommends that sit-to-stand assist devices not go below 1.6 s or above 5 s ([LI21] Cs).
 
@@ -179,12 +179,12 @@ activity. These are the parts that exist.
 
 | You want | Use | Notes |
 |---|---|---|
-| Legs bending as the hips drop, feet staying put | `plant(leg_R, on=$Floor, contact=Sole_R, weight=...)` plus `swing` on `thigh`, `calf`, `foot` | [ANIMATION.md](ANIMATION.md#compose-movement-in-stages): prefer `plant()` on the floor with sole contacts, so the IK bends the knees as the hips drop |
+| Legs bending as the hips drop, feet staying put | `plant(leg_r_limb, on=$Floor, contact=Sole_R, weight=...)` plus `swing` on `thigh`, `calf`, `foot` | [ANIMATION.md](ANIMATION.md#compose-movement-in-stages): prefer `plant()` on the floor with sole contacts, so the IK bends the knees as the hips drop |
 | A squat deeper than the ankle allows | `shift(Root, ...)` to move the hips back and lean the trunk forward over them | ANIMATION.md: do not push the ankle past its range. A squat needs about 38.5° of ankle dorsiflexion ([KM15]); check the rig's `foot` range ([WALK-AND-RUN.md](WALK-AND-RUN.md#1-give-the-rig-foot-contacts-that-ride-their-own-bones)) |
 | The trunk leaning first | `swing(spine_0N, axis=fold, by=...)` with a `profile` that rises before the legs extend | On a rig built like RifleMan a positive fold leans forward. Mapping: [WALK-AND-RUN.md](WALK-AND-RUN.md#2-draw-the-legs-in-place). Check the sign in a one-pose render |
 | Phase timing | A `profile` with keys at 0, 0.18, 0.40, 0.91 and 1 | Pick one study's fractions and keep them together. Li's 18% / 40% / 91% belong to a 1.60 s rise |
 | The pelvis moving forward and up | `shift()` on the bone that owns this displacement | The centre-of-gravity travel is for the whole body, not a value to copy onto the root. Root extraction/force-lock removes root Z; for relative body height in an in-place game clip, use the pelvis with Animation translation retargeting. Check the [runtime ownership guidance](ANIMATION.md#root-travel-and-visible-body-height-in-a-game) and played contacts |
-| Hands pushing on a seat or thigh | `reach(arm_R, to=$Point)` to a body-attached point, `point(bone=..., at=(...))` ([POSES.md](POSES.md#hold-an-object-while-moving)), or `contact(arm_R, contact=Palm, on=self, ...)` ([MOVE-PHYSICS.md](MOVE-PHYSICS.md#place-a-palm-against-the-body)) | A palm on a thigh that lifts follows it. Not built for a seat |
+| Hands pushing on a seat or thigh | `reach(arm_r_limb, to=$Point)` to a body-attached point, `point(bone=..., at=(...))` ([POSES.md](POSES.md#hold-an-object-while-moving)), or `contact(arm_r_limb, contact=Palm, on=self, ...)` ([MOVE-PHYSICS.md](MOVE-PHYSICS.md#place-a-palm-against-the-body)) | Declare the `Palm` contact on the limb. A palm on a rising thigh follows it |
 | Lying down, a floor transfer | `clip(gravity=true, collision=$Floor)`, `contact(pelvis, on=$Floor, weight=$Acquire)`, `physics($Legs, weight=...)` ([MOVE-PHYSICS.md](MOVE-PHYSICS.md#choosing-a-supporting-body)) | That guide covers falling and changing the supporting body surface. It says a passive fall is not proof of a controlled roll, and that there are no built-in human strength values |
 | A chair | No recipe | A seat height could be declared like a tread, `ground(z=...)` ([STAIRS.md](STAIRS.md)). Nobody has used that for the pelvis. Do not assume it works; render a side view over a box, as STAIRS.md does |
 
@@ -194,8 +194,6 @@ and the forward weight shift is yours to time (`balance(..., weight=, at=)`). A 
 who is old or frail needs its own authored arm push-off. The grammar does not infer it.
 
 ## What is not known yet
-
-From the research note's own gaps:
 
 - **Sit to stand:** no hip, knee and trunk angle time series across the whole movement for a plain healthy rise. No
   seat-off angle in absolute degrees for a deliberate natural rise from a full-text source other than [KN15]. No
@@ -207,9 +205,6 @@ From the research note's own gaps:
   standing feet ([MOVE-BALANCE.md](MOVE-BALANCE.md)); it does not carry the weight onto a seat or the hands.
 
 ## Sources
-
-All fetched or searched 2026-10-07 by an earlier research agent. Where a logged URL was cut off, the query part is
-complete and only the trailing parameters are missing.
 
 **Sit to stand and stand to sit**
 

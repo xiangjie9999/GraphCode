@@ -1,27 +1,22 @@
 # Build and verify cinematics with GraphCode
 
-Start with [CINEMATICS.md](CINEMATICS.md) for the workflow. The focused
-[direction](CINEMATICS-DIRECTION.md), [shots](CINEMATICS-SHOTS.md),
-[movement](CINEMATICS-CAMERA-MOVEMENT.md) and [editing/transition](CINEMATICS-EDITING-AND-TRANSITIONS.md)
-chapters develop the artistic choices. This companion connects them to Unreal assets,
-GraphCode authoring and the final output.
+Start with [CINEMATICS.md](CINEMATICS.md) for the checklist of artistic choices. This guide connects
+them to Unreal assets, GraphCode authoring and the final output.
 A camera asset and some keys are one dependency of a cinematic, not its completion criterion.
 
-The capability details below were checked against the UE5.7 GraphCode source/help on 7 October
-2026. They describe that inspection, not a playback certification. The installed tools and the
-actual asset's canonical read decide current syntax and coverage; recheck after updates.
+The capability details below are not a playback certification. The installed tools and the
+actual asset's canonical read decide current syntax and coverage.
 
 ## Start from documented directing decisions
 
 Before production authoring, save and review the
-[director's packet](CINEMATICS-PREPRODUCTION.md#check-readiness-before-production). Carry the
-selected [intent](CINEMATICS-INTENT.md), [boards/animatic](CINEMATICS-STORYBOARDS.md) and
-[attention plan](CINEMATICS-ATTENTION.md) into the asset plan. Each shot needs a purpose,
+director's packet ([CINEMATICS.md](CINEMATICS.md#checklist-save-the-answers-as-a-short-directors-packet-before-production)). Carry the
+selected intent, boards/animatic and attention plan into the asset plan. Each shot needs a purpose,
 viewpoint, entry/turn/exit, move/focus cues, cut relationship and sound dependencies before keys
 become production work. Keep stable beat/shot IDs in the production records and asset mapping.
 
-Record [technique-selection rationale](CINEMATICS-TECHNIQUE-SELECTION.md) and its alternative
-beside the asset plan. Use the [frame-first review](CINEMATICS-STORYBOARDS.md#review-key-frames-before-final-recording)
+Record the technique-selection rationale and its alternative
+beside the asset plan. Review key frames first
 for composition and timing decisions before final sequence recording.
 
 Technical discovery and small representative tests can resolve the packet's unknowns. Record
@@ -238,8 +233,8 @@ cue, start, passage and landing in [the shot record](CINEMATICS.md#keep-a-useful
    back and play through the active cut. Recheck the full scene and exported movement after
    timing, lens, focus or performance changes. Save/reopen for the durable claim.
 
-The [pan rehearsal](CINEMATICS-CAMERA-MOVEMENT.md#rehearse-and-finish-a-pan) determines the artistic
-timing. The source supports native numeric curves; this task has not executed a new pan recipe.
+Rehearse the pan's artistic
+timing first. The source supports native numeric curves; this task has not executed a new pan recipe.
 
 ### State an intentional cut
 
@@ -283,12 +278,12 @@ Exercise completion, early/late skip and return to gameplay with both picture an
 
 For a hidden/whip cut, author each camera passage, then use the actual rendered/native output
 to align and inspect the seam. A viewport still, blur key or pair of good endpoints does not
-prove a continuous-looking transition. Follow
-[the editorial construction guide](CINEMATICS-EDITING-AND-TRANSITIONS.md#design-a-hidden-cut-or-whip-transition).
+prove a continuous-looking transition. Build each passage so its
+last and first frames match across the seam.
 
 ## Keep time and editing semantics explicit
 
-Carry the [frame ledger](CINEMATICS-STORYBOARDS.md#keep-an-explicit-frame-ledger) into authoring:
+Carry the frame ledger (see [CINEMATICS.md](CINEMATICS.md)) into authoring:
 display rate, numbering/end convention, master/source mapping and independent action/picture/sound
 cues. Its frame examples are planning records; apply supported time syntax from current help.
 
@@ -338,9 +333,8 @@ targets, camera cuts into another sequence, non-scalar section time warps and di
 Use native Sequencer for a required omitted feature and verify that it survives nearby GraphCode
 edits. Never remove an omission token simply to make a document look complete.
 
-The current inspected sequence writer does not carry the sound asset/trim/loop payload of a
-native audio section; `sound=` work was staged, not installed at this guide's audit. Recheck
-current help/build before using it. Until supported and verified, place audio through native
+The sequence writer may not carry the sound asset/trim/loop payload of a
+native audio section; check current help before using `sound=`. Until supported and verified, place audio through native
 Sequencer or the project's proven composition, then listen to the whole result. Audio channel
 support or Sound Wave import does not establish audio-section authoring.
 
@@ -361,8 +355,7 @@ Use the real sequence/player for timing and cut approval, and native output for 
 For a preproduction view study, label the question, variant, camera/scene state and evidence
 route. A still can resolve sightlines; a short real sequence pass can resolve a pan's timing or
 an adjacent cut. Save the selection and update boards/shot records before promoting a candidate
-into final production. The [study procedure](CINEMATICS-STORYBOARDS.md#run-simple-view-studies-before-selecting-final-shots)
-defines the comparison and its stopping condition.
+into final production. Write the comparison criteria and the stopping condition before the study.
 
 For a rendered film, use Unreal's
 [Movie Render Pipeline](https://dev.epicgames.com/documentation/en-us/unreal-engine/movie-render-pipeline-in-unreal-engine?application_version=5.7).

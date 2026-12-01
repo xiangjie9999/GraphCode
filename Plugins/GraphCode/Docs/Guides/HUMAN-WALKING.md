@@ -1,12 +1,12 @@
 # Human movement: walking, what a normal walk looks like
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: what a normal walk looks like, in numbers.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: what a normal walk looks like, in numbers.
 
 This guide states what a healthy adult's walk at a self-selected speed does: how fast, how long a stride, how long each
 foot is down, what each joint does through the cycle, and how the pelvis, trunk, arms and head move. Use it to decide
 what your walk should look like and to check a clip against a person. **How to build the clip** (feet that roll and do
 not slide, a body the feet carry) is in [WALK-AND-RUN.md](WALK-AND-RUN.md); this guide does not repeat it.
-[HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) explains the angle conventions and evidence words used below.
+[Human movement](GCMOVE.md#human-movement) explains the angle conventions and evidence words used below.
 
 ## What a correct-looking walk is
 
@@ -49,7 +49,7 @@ All numbers are in the tables further down, each with its source.
 ## Reading the tables
 
 Two angle conventions run through the gait literature, and the tables say which each row uses. Read
-"Reading an angle" in [HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) first; the same page defines the evidence words in the
+[Reading an angle](GCMOVE.md#reading-an-angle) first; the same page defines the evidence words in the
 Evidence column (cited, abstract, secondary, measured, derived). Hip flexion, knee flexion and ankle dorsiflexion
 are positive.
 
@@ -217,14 +217,13 @@ GraphCode does not invent a gait: you draw the legs, and the solver keeps the fe
 |---|---|
 | Heel strike at 0 %, toe-off at about 62 % | the plant's `weight=` profile. WALK-AND-RUN uses `OnGroundR = profile(0=1, 0.6=1, 0.62=0, 0.98=0, loop=true)`; the left foot is the same half a stride later |
 | The other foot strikes at 50 % | the left leg is the right one half a stride later, `[phase=0.5]` |
-| Hip, knee, ankle and toe curves | `swing(..., axis=fold, by=$Profile)` with a looping profile, drawn in place; the table in [HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) gives the control for each anatomical angle |
+| Hip, knee, ankle and toe curves | `swing(..., axis=fold, by=$Profile)` with a looping profile, drawn in place; [the rig control table](GCMOVE.md#using-the-numbers-in-graphcode) maps anatomical angles to controls |
 | Pelvis rise (4.9 cm) | `shift(Root, axis=<up>, by=$Bob)`, in centimetres, along the Root's own up axis |
 | Hip turn, trunk counter-turn, step width | rig ranges first (`twists=` on the thighs and spine joints), then `swing(..., axis=side, by=...)` for a step width; see "Ranges a walk needs" |
 | A different body size | scale the clip's timing and stride by the rules in [HUMAN-BODY-SIZE-AND-BALANCE.md](HUMAN-BODY-SIZE-AND-BALANCE.md) |
 
 **Ranges a walk needs.** On the example character a walk needs −17° of ankle plantarflexion, −13° to +6° of hip turn
-and ±13° of trunk counter-turn, against ankle −10° and a locked hip and trunk as built ([WALK-AND-RUN.md](WALK-AND-RUN.md),
-measured 2026-10-07). A range that is too short does not fail the build: it prints `WARNING joint limit` and the foot
+and ±13° of trunk counter-turn, against ankle −10° and a locked hip and trunk as built ([WALK-AND-RUN.md](WALK-AND-RUN.md)). A range that is too short does not fail the build: it prints `WARNING joint limit` and the foot
 stops short.
 
 **What GraphCode does not do here.** Pelvis tilt, list and turn are not mapped in the walk and run example rig (its
@@ -252,7 +251,7 @@ Do not plan with a number for these until someone reads the source:
 
 ## Sources
 
-Read 2026-10-07; "read" says what was actually read. PMC links open the full text.
+"Read" says what was actually read. PMC links open the full text.
 
 - **AAPM&R** — Kim, Gallagher, Speckman. Biomechanics of Normal Gait. AAPM&R PM&R KnowledgeNow, updated 2025-03-20. https://now.aapmr.org/biomechanics-normal-gait/. Read: secondary.
 - **Bohannon 2011** — Bohannon RW, Williams Andrews A. 2011. Normal walking speed: a descriptive meta-analysis. *Physiotherapy* 97(3):182–189. Read: abstract; the table is from the University of Toronto iWalk sheet, https://www.physicaltherapy.utoronto.ca/sites/default/files/assets/files/11walking-speed-age-and-sex-specific-normative-values-final.pdf (secondary).
@@ -268,11 +267,11 @@ Read 2026-10-07; "read" says what was actually read. PMC links open the full tex
 - **Murray 1967 (textbook page)** — "Normal gait", an unnamed textbook reproduction of Murray 1967. https://musculoskeletalkey.com/normal-gait/. Read: secondary.
 - **Öberg 1993** — Öberg T, Karsznia A, Öberg K. 1993. Basic gait parameters: reference data for normal subjects, 10–79 years of age. *J Rehabil Res Dev* 30(2):210–223. Read: abstract; the numbers are as quoted in Pietraszewski 2012.
 - **Öberg 1994** — Öberg 1994 (surname and year only recorded): joint angles as quoted in Pietraszewski 2012. Read: secondary.
-- **OpenSim take** — OpenSim 3D walking example, Moco, `example3DWalking`: https://github.com/opensim-org/opensim-core/tree/9432f35ebde0ad0c619af02d308b151d010eadb2/OpenSim/Examples/Moco/example3DWalking (Apache-2.0; coordinate data from Rajagopal A et al. 2016, Full-body musculoskeletal model for muscle-driven simulation of human gait, *IEEE Trans Biomed Eng*, https://doi.org/10.1109/TBME.2016.2586891, MIT, Stanford University). One subject, matched coordinate and force files, 1.256801 m/s from the pelvis's forward displacement over successive right-force strikes. Peaks and timing measured from its curves 2026-10-07; phase re-based to right strike.
+- **OpenSim take** — OpenSim 3D walking example, Moco, `example3DWalking`: https://github.com/opensim-org/opensim-core/tree/9432f35ebde0ad0c619af02d308b151d010eadb2/OpenSim/Examples/Moco/example3DWalking (Apache-2.0; coordinate data from Rajagopal A et al. 2016, Full-body musculoskeletal model for muscle-driven simulation of human gait, *IEEE Trans Biomed Eng*, https://doi.org/10.1109/TBME.2016.2586891, MIT, Stanford University). One subject, matched coordinate and force files, 1.256801 m/s from the pelvis's forward displacement over successive right-force strikes. Peaks and timing measured from its curves; phase re-based to right strike.
 - **Orendurff 2004** — Orendurff MS et al. 2004. The effect of walking speed on center of mass displacement. *J Rehabil Res Dev* 41(6A):829–834. Read: abstract.
 - **OUHSC** — OUHSC gait terminology page, https://ouhsc.edu/bserdac/dthompso/web/gait/terms.htm. Read: secondary.
 - **Pietraszewski 2012** — Pietraszewski B, Winiarski S, Jaroszczuk S. 2012. Three-dimensional human gait pattern — reference data for normal men. *Acta Bioeng Biomech* 14(3). https://actabio.pwr.edu.pl/fcp/aGBUKOQtTKlQhbx08SlkTUARAUWRuHQwFDBoIVURNWHtQFVZpCFghUHcKVj0GQUw/302/public/publikacje/v14-3-2012/42.pdf. Read: full text.
 - **Pozzo 1990** — Pozzo T, Berthoz A, Lefort L. 1990. Head stabilization during various locomotor tasks in humans. I. Normal subjects. *Exp Brain Res* 82(1):97–106. Read: abstract.
-- **Sanchis-Sales 2024** — Sanchis-Sales et al. 2024, walking foot data (30 participants with right foot posture index 0–5): https://www.nature.com/articles/s41597-024-04166-3; data CC BY 4.0, https://zenodo.org/records/10838067. Dorsiflexion positive, relative to standing; first-MTP mean 1.8927–29.8235°; stance only. Measured from the dataset's curves 2026-10-07.
+- **Sanchis-Sales 2024** — Sanchis-Sales et al. 2024, walking foot data (30 participants with right foot posture index 0–5): https://www.nature.com/articles/s41597-024-04166-3; data CC BY 4.0, https://zenodo.org/records/10838067. Dorsiflexion positive, relative to standing; first-MTP mean 1.8927–29.8235°; stance only. Measured from the dataset's curves.
 - **Yamaguchi 2025** — Yamaguchi T, Suzuki E, Katoh H. 2025. Relationship between arm swing angles and intervertebral spinal rotation angles during treadmill walking. *Cureus* 17(3):e81210. PMC12023011, https://pmc.ncbi.nlm.nih.gov/articles/PMC12023011/. Read: full text.
 - **Yegian 2019** — Yegian AK et al. 2019. Straight arm walking, bent arm running: gait-specific elbow angles. *J Exp Biol* 222:jeb197228. Read: abstract.

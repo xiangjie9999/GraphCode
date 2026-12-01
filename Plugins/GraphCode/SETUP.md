@@ -47,7 +47,7 @@ HTML/CSS interaction prototypes, then complete the Unreal handoff.
 Preserve an existing suitable workflow. Carry these task routes into its agent guide.
 
 If this is your first GraphCode task rather than a request to configure the project, start with
-[the AI cold-start route](Docs/Guides/AI-COLD-START.md). It teaches the smallest safe loop and sends
+[GRAPHCODE.md](GRAPHCODE.md). It routes you to the entry guide for your kind of work and sends
 you here only when project setup is actually needed.
 
 ---
@@ -444,7 +444,7 @@ to test a mechanic, build a labelled grey box and put its replacement on the boa
 mechanics question and never counts as finished art. Fast and approximate is not a quality level.
 
 **About configuration** — the answers are theirs, but every one of these defaults to **yes**, and
-[`Docs/Guides/SETTINGS.md`](Docs/Guides/SETTINGS.md) is the guide behind them:
+[the settings section at the end of this file](#configuring-graphcode-sidecars-exclusions-settings) is the guide behind them:
 
 10. **Keep `.gc` sidecars on?** They are on out of the box, and everything gets one unless you exclude
     a folder. *[default: yes]*
@@ -456,8 +456,7 @@ mechanics question and never counts as finished art. Fast and approximate is not
 **About working together:**
 
 13. **Is anyone else working in this project?** Another person, or another AI in the same checkout.
-    It changes the editor rule and how commits are staged —
-    [`Docs/Guides/TEAM.md`](Docs/Guides/TEAM.md) is the guide. *[default: solo]*
+    It changes the editor rule and how commits are staged: never close an editor you did not open, build one at a time, stage your own paths. *[default: solo]*
 14. **How do you want to check my work?** After every build / at milestones / only when I am unsure.
     Renders and play captures are how I show you; you are the one who can tell me the door is in the
     wrong place. *[default: at milestones]*
@@ -468,7 +467,7 @@ write into the project's docs and then actually follow.
 
 ## Step 4 — Configure GraphCode
 
-Act on the answers to questions 10–12, using [`Docs/Guides/SETTINGS.md`](Docs/Guides/SETTINGS.md). Say what you changed and where it was
+Act on the answers to questions 10–12, using [the settings section](#configuring-graphcode-sidecars-exclusions-settings). Say what you changed and where it was
 written, in one line each — a setting nobody knew was set is a setting that will surprise them later.
 
 **If they named a generation service** (question 9 / 9b), prepare **one** `.env` at the project root
@@ -645,23 +644,19 @@ content in the file read when the subject comes up.
 | make clothing or armour | [`Docs/Guides/GARMENT.md`](Docs/Guides/GARMENT.md) — armour is Garment and Shape together |
 | make hair | [`Docs/Guides/GROOM.md`](Docs/Guides/GROOM.md) — start from its proven coat |
 | start or expand a production game or polished slice | [`Docs/Guides/PRODUCTION.md`](Docs/Guides/PRODUCTION.md) |
-| make a cinematic from story and staging through performance, edit, light, sound and delivery | [`Docs/Guides/CINEMATICS.md`](Docs/Guides/CINEMATICS.md); save the [director's packet](Docs/Guides/CINEMATICS-PREPRODUCTION.md) before production, then use [`Docs/Guides/CINEMATICS-GRAPHCODE.md`](Docs/Guides/CINEMATICS-GRAPHCODE.md) for authoring and integration |
-| define a cinematic's presentation intent, storyboard it, compare rough views and plan audience focus | [Intent](Docs/Guides/CINEMATICS-INTENT.md), [storyboards/view studies](Docs/Guides/CINEMATICS-STORYBOARDS.md) and [attention](Docs/Guides/CINEMATICS-ATTENTION.md); record selections and necessary dependencies before final authoring |
-| choose techniques for an expressive cinematic presentation and review frames before final recording | [Technique selection](Docs/Guides/CINEMATICS-TECHNIQUE-SELECTION.md), then [key frames, frame ledger and timed review](Docs/Guides/CINEMATICS-STORYBOARDS.md#review-key-frames-before-final-recording) |
-| study cinematic artistic direction, shot choices, pan/tracking moves or editorial transitions in depth | Focused [direction](Docs/Guides/CINEMATICS-DIRECTION.md), [shots](Docs/Guides/CINEMATICS-SHOTS.md), [movement](Docs/Guides/CINEMATICS-CAMERA-MOVEMENT.md) and [editing/transitions](Docs/Guides/CINEMATICS-EDITING-AND-TRANSITIONS.md) chapters |
+| make a cinematic from story and staging through performance, edit, light, sound and delivery | [`Docs/Guides/CINEMATICS.md`](Docs/Guides/CINEMATICS.md) (checklist and review gates), then [`Docs/Guides/CINEMATICS-GRAPHCODE.md`](Docs/Guides/CINEMATICS-GRAPHCODE.md) for authoring and integration |
 | connect gameplay, UI, AI, persistence or networked interactions | [`Docs/Guides/GAMEPLAY.md`](Docs/Guides/GAMEPLAY.md) |
 | design a polished HUD, menu, inventory, settings or onboarding flow | [`Docs/Guides/UI-UX.md`](Docs/Guides/UI-UX.md) **before authoring widgets** |
 | use outside design, art or browser tools for UI and bring the result into Unreal | [`Docs/Guides/UI-TOOLS.md`](Docs/Guides/UI-TOOLS.md) |
 | learn one connected design, mechanics, UI and playtest workflow | [`Docs/Guides/GAME-SLICE-EXAMPLE.md`](Docs/Guides/GAME-SLICE-EXAMPLE.md) |
 | give a robot or creature goal selection, detours and recovery | [`Docs/Guides/AI-NAVIGATION.md`](Docs/Guides/AI-NAVIGATION.md) |
 | verify a milestone, profile performance or hand over a package | [`Docs/Guides/VALIDATION.md`](Docs/Guides/VALIDATION.md) |
-| turn sidecars on or off, exclude a folder, change any setting | [`Docs/Guides/SETTINGS.md`](Docs/Guides/SETTINGS.md) |
-| stop git from merging content into nonsense | [`Docs/Guides/GIT.md`](Docs/Guides/GIT.md) |
+| turn sidecars on or off, exclude a folder, change any setting | [Configuring GraphCode](#configuring-graphcode-sidecars-exclusions-settings) |
+| stop git from merging content into nonsense | [Git](#git-the-one-attribute-that-matters) |
 | decide where an asset comes from — libraries, imports, generation | [`Docs/Guides/CONTENT.md`](Docs/Guides/CONTENT.md) |
 | know how a game actually gets designed with these tools | [`Docs/Guides/DESIGNING.md`](Docs/Guides/DESIGNING.md) |
-| work where somebody else is working in the same project | [`Docs/Guides/TEAM.md`](Docs/Guides/TEAM.md) |
 | choose the right tool and finish its verification loop | [`Docs/Guides/TOOLS.md`](Docs/Guides/TOOLS.md) — then `{help:true}` on the chosen verb |
-| arrive cold and find the smallest route through the product | [`Docs/Guides/AI-COLD-START.md`](Docs/Guides/AI-COLD-START.md) |
+| arrive cold and find the smallest route through the product | [`GRAPHCODE.md`](GRAPHCODE.md) |
 | know what GraphCode can and cannot do, the workaround for each gap, and which product owns which document | [`Docs/Guides/CAPABILITY-MAP.md`](Docs/Guides/CAPABILITY-MAP.md) — read it at step 2b |
 | build with Shape, World, Move, Play, Rig, Groom, Garment or Human | [`Docs/Guides/AUTHORING.md`](Docs/Guides/AUTHORING.md); then read the matching focused guide |
 | clean a generated 3D model (organic objects: creatures, characters) | Market guide `GraphCode/CleanGeneratedMesh` (`unreal_gc_market`), then [`Docs/Guides/CAPABILITY-MAP.md`](Docs/Guides/CAPABILITY-MAP.md#organic-objects-and-characters-the-generated-model-route) |
@@ -784,3 +779,125 @@ written against an older revision. That is the same stamp, read once per session
 
 **Do not silence it instead of acting on it.** It fires on exactly one condition — this project's docs
 and this plugin disagree about what setup means — and that condition is worth a few minutes.
+
+## Git: the one attribute that matters
+
+If this is a repository, write these lines into `.gitattributes`:
+
+```gitattributes
+# Unreal packages are binary and stay conflicted on purpose.
+*.uasset binary
+*.umap   binary
+
+# GraphCode projections are canonical LF text and must never be auto-merged.
+*.gc  text eol=lf merge=binary
+*.gcw text eol=lf merge=binary
+```
+
+**A merge driver** is the command git runs to combine two edits of the same file during a merge or
+rebase. Left to itself git uses a line-by-line text merge; `.gitattributes` can point a path at a
+different one by name (`merge=<name>`), and `merge=binary` is the built-in that says *do not merge at
+all — mark a conflict and let a person decide.* That built-in is what the lines above use, and it is
+the safe choice here.
+
+**Do not point `.gc` at a *custom* merge driver by name.** It is tempting — a `.gc` is text, so a
+grammar-aware driver could merge two edits cleanly — and it is the one setup mistake with teeth: git executes a driver command, so it refuses to take one from a committed file — the command
+has to be registered per clone, in local config, which cannot be shared. An attribute that names a
+driver **nobody registered falls back to git's default line merge**, and that merge interleaves both
+sides of a document into a file that parses, describes neither, and reports success with exit 0 and no
+warning. `merge=binary` is the safe floor: a collision stays a conflict, and a person decides.
+
+Resolving one is not a choice between two binaries. Take the asset from one side, apply the merged
+`.gc` over it, save once — the binary is regenerated rather than merged, and the conflict is what said
+that step existed. `gc_versions` resolves the text half.
+
+Treat the proposal as unfinished until `gc_apply` succeeds, a fresh `gc_read` agrees with the
+result, and the affected visual or gameplay check passes. `omits:` tells you which binary facets
+the text cannot settle. An authored `.gcshape`, `.gcw`, `.gcrig` or `.gcgroom` recipe also has its
+own file history; restoring a built Unreal asset does not undo the recipe that can build it again.
+
+**When a project is ready for more than the floor, the driver ships in the box.** GraphCode's own
+three-way `.gc` merge — *one dev moved a wall, another rotated it* resolves instead of colliding — is
+wired by the two scripts in [`../../Tools/`](Tools/), with the full safe order in their
+[`README`](Tools/README.md). It stays **off by default on purpose**, and the order is the whole
+point: every clone runs `setup-merge-driver.ps1` *first* (dormant while the attribute is `binary`),
+and only once the whole team has, does the `merge=binary` line above flip to `merge=graphcode`.
+Flipping it before a clone has registered is the fail-open trap all over again — so if you are solo,
+not sure, or cannot confirm every collaborator is set up, **leave it at `binary`**; it costs a
+conflict marker at worst, never a wrong merge.
+
+If a hosted Git service performs a merge without that local driver, its result also needs review.
+Follow the repository policy in the [tool README](Tools/README.md) before enabling the driver
+for a team.
+
+**If this project gitignores `Content/`** — many do, for size — then say so out loud during setup,
+because it changes what a sidecar is. The `.gc` files become the *only* versioned record of the assets
+they describe. They must not be ignored too, and a binary-only change that never reaches a `.gc` is a
+change that is nowhere.
+
+**The one file that must be ignored, always: `.env`.** If setup put generation-service API keys in a
+`.env`, that file is a secret and a committed secret is a leaked secret — git history keeps it long
+after you delete the line. `.env` goes into `.gitignore` before the first key is written. A keyless
+template (`.env.example`, every value blank) may be committed so a teammate knows what to obtain; the
+real file never is.
+
+## Configuring GraphCode: sidecars, exclusions, settings
+
+**Where the settings live.** `Config/DefaultGraphCode.ini`, and nothing else is in that file — it is
+named after the plugin so it can be diffed, reviewed, ignored or deleted as one thing. The door a
+person uses is **Project Settings → Plugins → GraphCode**.
+
+#### Sidecars, on or off
+
+Ships **on**, and the rule is *everything gets a `.gc` unless told otherwise, by folder*.
+
+Turning it off does not stop reads. It **does move existing `.gc` files out of `Content/` after a
+confirmation**; they are recoverable under `Saved/GraphCode/RemovedSidecars/<timestamp>/`. Reads still work: the projection
+happens in memory, you get the same text back, and the status says `Suppressed` instead of claiming a
+file. What stops is files appearing beside assets. The two whole-project sweeps — `Sync all` in the
+panel, and the check commandlet — refuse while it is off and say which toggle to flip, rather than
+quietly treating every existing sidecar as an orphan.
+
+Leave it on unless they ask otherwise. Text beside the asset is the entire point of the product; a
+project with it off is a project where review, history and merge stop at the content boundary.
+
+#### Which folders to exclude
+
+Ships **empty**. This is an opt-out list, and it takes **folders, not prefixes** — `/Game/Textures`
+does not catch `/Game/TexturesOld`.
+
+**Exclude:** vendored and marketplace packs nobody will ever author or review, and bulk imported
+libraries whose contents are not part of the game's design. The test is *would anyone ever read a diff
+of this?*
+
+**Do not exclude:** the project's own content. That is the thing you are here to make reviewable.
+
+Two facts worth telling them plainly, because both are easy to assume wrong:
+
+- **An excluded folder is still fully readable.** The list says *do not keep text beside these*; it
+  does not say *pretend these do not exist*. You can still read, search and write assets in an
+  excluded folder — you just do not get a file on disk.
+- **Adding a folder removes the `.gc` already under it**, and that is recoverable: the files are moved
+  to `Saved/GraphCode/RemovedSidecars/<timestamp>/`, never unlinked. A `.gcw` region file is never
+  touched. Removing a folder from the list offers to bring the sidecars back.
+
+Folders the tooling itself owns — scratch and trash roots — are not on this list and cannot be added.
+
+#### The rest of the settings, briefly
+
+- **Local history** — on, with a budget for the whole project rather than a count per asset. Setting
+  the budget to `0` stops new entries and deletes nothing. It covers the last few saves; git covers
+  what you committed.
+- **Recording terrain sculpts and water splines on save** — on, and both only ever act on a level
+  whose region file already declares that program. Every other level saves exactly as it did before.
+
+**Before changing either capture setting**, inspect the affected `.gcw`. If terrain sculpt
+recording is off, a hand sculpt remains in the binary level but is not expressed by its program.
+If water spline capture is off, a later water rebuild can put the authored course back over a
+hand-edited spline. Keep the level binary and its authored program under the project's chosen
+version-control policy.
+
+Review `git status` after changing exclusions or the master switch. A project that ignores
+`Content/` may have relied on `.gc` as its only tracked record of an asset. Do not mistake
+recoverable local removal for a committed backup. Turning sidecars back on, or lifting an exclusion,
+offers to sync the files again.

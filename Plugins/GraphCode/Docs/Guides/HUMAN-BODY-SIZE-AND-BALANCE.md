@@ -1,18 +1,17 @@
 # Human movement: body size and balance
 
-[Human movement guides](HUMAN-MOVEMENT.md) · this page: scaling a gait to body size, where the mass is, and how a person stands.
+[Human movement guides](GCMOVE.md#what-your-clip-does-and-what-to-read-for-it) · this page: scaling a gait to body size, where the mass is, and how a person stands.
 
 This guide answers three questions for a human character. How do speed, stride and timing change for a body of another
 size? Where are a person's segment lengths, segment masses and centre of mass? Where does the weight sit when a person
 stands, and what happens just before the first step? Use it to scale a measured human clip to your character, to
 proportion a body, and to make a standing idle or a start of a walk look like a person's.
-[HUMAN-MOVEMENT.md](HUMAN-MOVEMENT.md) explains the angle conventions and evidence words used below.
+[Human movement](GCMOVE.md#human-movement) explains the angle conventions and evidence words used below.
 
-**GraphCode has no balance or centre-of-mass verb today.** Nothing in `.gcmove` reads a body mass or computes a centre
-of mass. `balance` is listed with `release`, `carry` and automatic contact selection as a proposal
-([ANIMATION.md](ANIMATION.md)), and added motion does not establish automatic balance. `plant(..., drive=Root)` moves
-the body from the planted feet, not from its mass. So the balance numbers here are a target you draw to and check by
-hand, not something the tool enforces. "Using it in GraphCode" at the end says what you can do.
+**`balance(pelvis, over=(leg_l, leg_r), ...)` keeps the centre of mass over the planted feet**, from the masses in the
+character's Physics Asset ([MOVE-BALANCE.md](MOVE-BALANCE.md)). It is static: it does not model momentum.
+`plant(..., drive=Root)` moves the body from the planted feet, not from its mass. The numbers here are a target you
+draw to and check by hand, not something the tool enforces. "Using it in GraphCode" at the end says what you can do.
 
 ## What a correct-looking result is
 
@@ -182,8 +181,9 @@ that. Standing on one foot, the COP moves to mid-foot (50 %).
 
 ## Using it in GraphCode
 
-- **No verb checks balance.** There is no `balance()` and no centre-of-mass verb. A pose that looks off-balance is not
-  refused. Judge it in a render, and compute the centre of mass by hand with the formula above when it matters.
+- **`balance()` is static.** It keeps the centre of mass over the planted soles ([MOVE-BALANCE.md](MOVE-BALANCE.md)) but
+  does not model momentum. A pose with no `balance()` line that looks off-balance is not refused. Judge it in a render,
+  and compute the centre of mass by hand with the formula above when it matters.
 - **Scaling a clip.** The stride of a built clip comes from the character's own legs and the planted feet
   ([WALK-AND-RUN.md](WALK-AND-RUN.md)); you do not type a speed. Compare the clip's cycle time and the distance its
   root travels per cycle with the rules in section 1. Read your character's hip height from its rig
@@ -205,15 +205,12 @@ Do not plan with a number for these until someone reads the source:
 - Standing: sway amplitude in millimetres (only sway speed is cited); the line of gravity or COP in centimetres in
   front of the ankle; preferred quiet-stance foot spacing and toe-out (McIlroy and Maki 1997 not reachable); the duration
   and size of the weight shift before a first step.
-- Leads for later: a library copy of AAOS 1965, Perry and Burnfield 2nd ed., Winter's appendix gait data and Novacheck
-  1998; Prieto et al. 1996 (IEEE TBME) for sway amplitude; the BMClab public balance dataset (Santos and Duarte 2016) for
-  standing COP position and sway.
 - The Manoonpong 2007 statement that preferred human walking is Fr 0.24 ("corresponds to 1.5 m/s"): how much of the
   source was read was not recorded, so it is left out of the tables.
 
 ## Sources
 
-Read 2026-10-07; "read" says what was actually read. PMC links open the full text.
+"Read" says what was actually read. PMC links open the full text.
 
 - **Alexander and Jayes 1983** — Alexander RMcN, Jayes AS. 1983. *J Zool* 201:135 (title not recorded). Read: search snippet only, so unconfirmed.
 - **Błaszczyk 2023** — Błaszczyk JW, Beck M. 2023. Posturographic standards for optimal control of human standing posture. *J Hum Kinet* 86:7–15. doi:10.5114/jhk/159452. https://jhk.termedia.pl/pdf-159452-87600. Read: full text.
