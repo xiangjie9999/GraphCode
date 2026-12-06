@@ -12,7 +12,7 @@ and built a first thing in it.
 | | |
 |---|---|
 | Windows | 64-bit (Windows 10 or 11). |
-| Unreal Engine | **5.7 or 5.8** (check **Help > About Unreal Editor**). Each engine has its own download; take the one that matches. Any project: Blueprint-only works. |
+| Unreal Engine | **5.7, 5.8 or 5.9** (check **Help > About Unreal Editor**). Each engine has its own download; take the one that matches. Any project: Blueprint-only works. |
 | Not needed | A C++ compiler, Visual Studio, Node.js or Python. Everything ships precompiled. |
 | An AI client | One that supports MCP: Claude Code, Cursor, Claude Desktop, Codex, or any other MCP client, with your own subscription. |
 | An email | For the trial. No card. |
@@ -22,7 +22,7 @@ and built a first thing in it.
 ## 1. Download
 
 From the [latest release](https://github.com/xiangjie9999/GraphCode/releases/latest) download the
-`graphcode-0.1.17` package for your engine (5.7 or 5.8). Optionally, [check it is ours](STUDIOS.md#release-signing-and-keys)
+`graphcode-0.1.17` package for your engine (5.7, 5.8 or 5.9). Optionally, [check it is ours](STUDIOS.md#release-signing-and-keys)
 with `release.json` and `release.sig.json` from the same page.
 
 Unpack it (Windows has `tar` built in; use the file name you downloaded):
@@ -71,7 +71,7 @@ Copy-Item GraphCode\Plugins\* "C:\Path\To\YourProject\Plugins\" -Recurse
    Move, Geometry Scripting for Shape). Accept, then click **Restart Now**.
 
 **It worked if** the project reopens without errors and **Tools > GraphCode Market** is in the menu.
-If Unreal says modules are missing or were built for another version, you took the download for the other engine: use the one for your 5.7 or 5.8.
+If Unreal says modules are missing or were built for another version, you took the download for the other engine: use the one for your 5.7, 5.8 or 5.9.
 
 Opening the project with GraphCode enabled also writes the file your AI client needs (step 5):
 `YourProject\Saved\UnrealAIBridge\mcp-config.json`. The **Output Log** shows its path in the line
@@ -209,7 +209,7 @@ this game, and what do we do instead?"* The common ones:
 
 | What you see | What to do |
 |---|---|
-| Unreal: modules missing or built for another engine version | Use the download that matches your engine, 5.7 or 5.8. |
+| Unreal: modules missing or built for another engine version | Use the download that matches your engine, 5.7, 5.8 or 5.9. |
 | No `Saved\UnrealAIBridge\mcp-config.json` | Open the project once with the GraphCode plugin enabled; the Output Log shows the path. |
 | The AI client cannot start the server | Check the `command` path points at `graphcode-bridge.exe` in your project's `Plugins\GraphCode`. If you moved the project, open it again and copy the new file. |
 | *NOT CONNECTED* | Open the project in Unreal and keep it open; then ask again. |

@@ -18,7 +18,7 @@ write to admin@graphcode.dev.
 
 | | |
 |---|---|
-| Platform | Windows 64-bit, Unreal Engine 5.7.4 (build 47537391) or 5.8.4 (build 55116800): one download for each engine. A new engine version gets its own download. |
+| Platform | Windows 64-bit, Unreal Engine 5.7.4 (build 47537391), 5.8.4 (build 55116800) or 5.9 Preview 2 (build 60738873): one download for each engine. A new engine version gets its own download. |
 | What you install | Precompiled editor plugins with public C++ headers and build rules. No implementation source. |
 | Code signing | Releases are signed with our own ES256 keys (see below). The DLLs and the bridge `.exe` are **not Authenticode-signed**, so SmartScreen or endpoint tools may ask about them. |
 | Licence | Per user, per product or all products, one PC at a time; a 21-day trial of everything first. [Pricing](https://graphcode.dev/pricing). |

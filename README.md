@@ -5,6 +5,7 @@
 <p align="center">
 <a href="https://github.com/xiangjie9999/GraphCode/releases/download/v0.1.17/graphcode-0.1.17-ue5.7-win64.tar.xz"><b>Download 0.1.17 for UE 5.7</b></a> ·
 <a href="https://github.com/xiangjie9999/GraphCode/releases/download/v0.1.17/graphcode-0.1.17-ue5.8-win64.tar.xz"><b>for UE 5.8</b></a> ·
+<a href="https://github.com/xiangjie9999/GraphCode/releases/download/v0.1.18/graphcode-0.1.18-ue5.9-win64.tar.xz"><b>for UE 5.9</b></a> ·
 <a href="docs/SETUP.md#4-start-the-trial"><b>Start the 21-day trial</b></a> ·
 <a href="#what-your-ai-can-build">Capabilities</a> ·
 <a href="docs/SETUP.md"><b>Setup guide</b></a> ·
@@ -26,7 +27,7 @@ relationship, eyes to check its work, and a history it can restore. [Why that ma
 
 | | |
 |---|---|
-| **Runs on** | Unreal Engine 5.7 and 5.8 (one download for each), Windows 64-bit. Blueprint-only projects work; no compiler needed. |
+| **Runs on** | Unreal Engine 5.7, 5.8 and 5.9 (one download for each), Windows 64-bit. Blueprint-only projects work; no compiler needed. |
 | **Works with** | The AI you already use, through MCP: Claude Code, Codex, Cursor, Claude Desktop or any MCP client. |
 | **Includes** | Ten products in one package, a free Market of ready-made packs, and about 100 guides the AI reads as it works. |
 | **Setup** | About 15 minutes: copy the plugins in, connect your AI, ask it to set up your project. [The setup guide](docs/SETUP.md). |
@@ -258,11 +259,12 @@ top of that foundation:
 
 ## Get started
 
-**You need:** Windows 64-bit, Unreal Engine **5.7 or 5.8**, and an AI client that supports MCP
+**You need:** Windows 64-bit, Unreal Engine **5.7, 5.8 or 5.9**, and an AI client that supports MCP
 (Claude Code, Cursor, Claude Desktop, Codex or any other). No compiler, Visual Studio or Node.js.
 
-1. **Download** the package for your engine: [`graphcode-0.1.17-ue5.7-win64.tar.xz`](https://github.com/xiangjie9999/GraphCode/releases/download/v0.1.17/graphcode-0.1.17-ue5.7-win64.tar.xz) for Unreal 5.7 or
-   [`graphcode-0.1.17-ue5.8-win64.tar.xz`](https://github.com/xiangjie9999/GraphCode/releases/download/v0.1.17/graphcode-0.1.17-ue5.8-win64.tar.xz) for Unreal 5.8 (one click; every release is on the
+1. **Download** the package for your engine: [`graphcode-0.1.17-ue5.7-win64.tar.xz`](https://github.com/xiangjie9999/GraphCode/releases/download/v0.1.17/graphcode-0.1.17-ue5.7-win64.tar.xz) for Unreal 5.7,
+   [`graphcode-0.1.17-ue5.8-win64.tar.xz`](https://github.com/xiangjie9999/GraphCode/releases/download/v0.1.17/graphcode-0.1.17-ue5.8-win64.tar.xz) for Unreal 5.8 or
+   [`graphcode-0.1.18-ue5.9-win64.tar.xz`](https://github.com/xiangjie9999/GraphCode/releases/download/v0.1.18/graphcode-0.1.18-ue5.9-win64.tar.xz) for Unreal 5.9 (one click; every release is on the
    [Releases](https://github.com/xiangjie9999/GraphCode/releases) page) and unpack it.
 2. **Copy** the folders in its `Plugins` folder into your project's `Plugins` folder, open the project,
    tick the GraphCode plugins in **Edit > Plugins** and restart.
@@ -838,12 +840,12 @@ server, so it needs a connection.
 
 <details><summary><b>Which Unreal versions and platforms?</b></summary>
 
-Unreal Engine 5.7 and 5.8 on Windows 64-bit, one download for each engine. Each new engine version comes with a matching GraphCode download.
+Unreal Engine 5.7, 5.8 and 5.9 on Windows 64-bit, one download for each engine. Each new engine version comes with a matching GraphCode download.
 </details>
 
 <details><summary><b>What happens when a new Unreal version comes out?</b></summary>
 
-Each GraphCode download targets one engine build, and every release ships one download per supported engine (5.7 and 5.8 today); a new engine version gets its own download. Until you move, nothing changes: updates never install without a person clicking, you can turn the automatic check off, and every release stays downloadable with its signature and checksums, so you can stay on the version that matches your engine.
+Each GraphCode download targets one engine build, and every release ships one download per supported engine (5.7, 5.8 and 5.9 today); a new engine version gets its own download. Until you move, nothing changes: updates never install without a person clicking, you can turn the automatic check off, and every release stays downloadable with its signature and checksums, so you can stay on the version that matches your engine.
 </details>
 
 <details><summary><b>Does it work for a team?</b></summary>
