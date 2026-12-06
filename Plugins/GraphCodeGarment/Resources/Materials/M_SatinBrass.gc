@@ -1,0 +1,14 @@
+gc 1 kind:material asset:/Game/GraphCode/Garment/M_SatinBrass
+parent: /Script/Engine.Material
+
+# F0: Filament's Brass row gives sRGB #F9E596 (249, 229, 150).
+# https://github.com/google/filament/blob/main/docs/Filament.md.html#L3010
+# Decode each byte s as ((s / 255 + 0.055) / 1.055)^2.4 for these three channels.
+# https://www.w3.org/TR/css-color-4/#color-conversion-code
+# Metallic 1.0 and perceptual roughness 0.42 are authored for the solid satin brass finish.
+graph {
+  n0 = Constant3Vector() [Constant=(R=0.947307,G=0.783538,B=0.304987,A=1.0)]
+  n1 = Constant() [R=1.0]
+  n2 = Constant() [R=0.42]
+  result = MaterialResult(BaseColor=n0.out0, Metallic=n1.out0, Roughness=n2.out0)
+}

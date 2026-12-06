@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "suite": "GraphCode",
+  "version": "0.1.18",
+  "platform": "Win64",
+  "format": "tar.xz",
+  "engine": "5.8.4",
+  "engineBuildId": "55116800",
+  "products": [
+    "GraphCode",
+    "GraphCodePlay",
+    "GraphCodeMove",
+    "GraphCodeWorld",
+    "GraphCodeShape",
+    "GraphCodeRig",
+    "GraphCodeGroom",
+    "GraphCodeCoreExtension",
+    "GraphCodeGarment",
+    "GraphCodeIntegrate"
+  ],
+  "size": 148919128,
+  "sha256": "9c703748752ebdd006cb5db377820944f2cd901764d14fb107ea4799f8744c63",
+  "files": 1071,
+  "parts": [
+    {
+      "index": 1,
+      "name": "part-001.bin",
+      "size": 50331648,
+      "sha256": "ebbb3974811a9f23af632842015e62d7b15027c52ddcb9fc1d5a7719c5016b82"
+    },
+    {
+      "index": 2,
+      "name": "part-002.bin",
+      "size": 50331648,
+      "sha256": "5f9fcd99070e596aefb36912f481c19873b85bd35a2fa941f4665c0765819f61"
+    },
+    {
+      "index": 3,
+      "name": "part-003.bin",
+      "size": 48255832,
+      "sha256": "3fd2295079a501eeaf2e2636db58463f8bed3350db6b837864d88fabb7d0bac7"
+    }
+  ],
+  "notes": "- **Wear a ready-made clothing mesh:** `mesh=(<asset>, $Collar, $HemLoop)` fits a clothing mesh made elsewhere onto a body, ring to ring, keeping its triangles, UVs and materials; sleeves, legs and middle rings each match their own section. `loose=` runs from 0% (resting on the body) to 100% (the mesh's own shape). Guide: `GARMENT-IMPORTED-MESH.md`.\n- **Motion from words:** in a `gcmove 2` file, `clip(prompt='...', frames=, seed=)` asks a motion generator you install (Kimodo first) for the body's motion; `keys=` holds your poses, the take is kept and reused, and a held thing is made exact on top. GraphCode ships no generator or model. Guides: `GENERATED-MOTION.md`, `GENERATED-MOTION-SETUP.md`.\n- **Move:** a key whose own aim or reach is not met says NOT AS DECLARED with the line and how far, and a key that starts inside the body says NOT CLEAR, instead of \"clear\". An unchanged move file returns its last result without rebuilding.\n- **Shape reads a posed body:** `mesh(<skeletal mesh>, pose=<anim clip>)`.\n- **Flipbooks from Niagara:** `gc_render` with `sheet:true` and a transparent background bakes a flipbook atlas and warns about cut, empty or clipped frames; films release memory between calls.\n- **Market:** your profile, numbers on each card, and Like and Dislike on installed packs (`me`, `profile`, `vote`).\n- **Unreal Engine 5.9:** built for UE 5.9 (Preview 2) beside 5.7 and 5.8.\n- **Cloth:** a hang that cannot rest is refused by name instead of freezing the editor; spacing follows the fabric in `gcgarment 2`; box pockets (`gusset=`) and flaps; layers rest a clearance apart; knife pleats keep their fold; topstitch follows a guided hem; drawn creases survive settling; the weave runs straight across continuation rings.\n- **Part slots:** a slot naming a shipped material (`M_SatinBrass`) builds it on first use.\n- **Cloth assets as text:** a built Chaos cloth asset reads back as `kind:cloth_asset`.",
+  "publishedAt": "2026-12-06T16:06:46Z",
+  "source": {
+    "commit": "fe5c250837b83534a391cebf65b2f71de1222855",
+    "dirty": true,
+    "builtAtUtc": "12/06/2026 16:04:34"
+  }
+}

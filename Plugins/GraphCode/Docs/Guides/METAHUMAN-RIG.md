@@ -99,8 +99,7 @@ For named `smile`, `blink` and `jaw_open` controls, use the separate
   a sword or a ball over the shoulder needs its anatomical frame and arm-position-dependent allowance checked.
   BlueEdge withdrew the old universal110deg override after it also allowed a bad low-arm pose; do not copy it.
   The template's±73.8deg is a symmetric modelling choice from active arm-at-side external-rotation data, not measured
-  MetaHuman capability. See `Docs/Research/fighter-shoulder-external-rotation.md` for current provenance, sign and
-  elevation limits. Read requested versus kept joint values and resolve solver/roll ownership before widening a range.
+  MetaHuman capability. See [HUMAN-JOINT-RANGES.md](HUMAN-JOINT-RANGES.md) for the shoulder external-rotation data and sources. Read requested versus kept joint values and resolve solver/roll ownership before widening a range.
   A range that widens only with the arm raised is `twists_raised=` on the child's `upperarm_r`, never a wider `twists=`
   ([RIG.md](RIG.md#a-twist-range-that-follows-the-bones-elevation-twists_raised)); a `.gcmove` reads it and holds the joint's twist at the arm's own elevation (a rig without the key is unchanged).
 - **Sole outlines for `balance`.** Balance stands a body on planted feet with measured sole outlines; this template has

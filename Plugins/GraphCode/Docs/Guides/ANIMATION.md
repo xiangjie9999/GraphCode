@@ -9,6 +9,8 @@ A fist, a held handle, pistol or rifle, keeping the hold in later clips, and wal
 Walking with independently timed breathing, additive references, native masks and action layers:
 [animation layers](ANIMATION-LAYERS.md).
 
+**A human action:** start with [generated motion](GENERATED-MOTION.md) when a generator is set up (a prompt clip, `keys=` for the moments that matter, then the instructions below on top). A sword slash, or anything else a held blade does, is always hand-posed ([HOLDING-A-SWORD.md](HOLDING-A-SWORD.md)). The instructions in this guide are what you put on top, and the whole of the hand-posed route.
+
 **What this guide covers:** how each `.gcmove` instruction works (`swing`, `shift`, `plant`, `reach`, `aim`, effort timing, collision), how to prepare the rig, and how a built clip reaches a game. Use it after you have built your first clip. **The complete minimal example is [Start with a complete file](GCMOVE.md#start-with-a-complete-file)**; copy it, then follow the steps and the "it looks wrong, change this" list at the top of [GCMOVE.md](GCMOVE.md). For reusable poses with values: [POSES.md](POSES.md).
 
 **Build and look, every time:** `unreal_gc_apply` with `dry_run:true` (read the notes), then `dry_run:false`; then `unreal_gc_render` or play the clip; change one thing; repeat.

@@ -139,6 +139,39 @@ brick. The pack's own examples are not built, and you did not need them. To also
 - The lock file `Content/GraphCodeMarket/market.lock.json` records each pack's version and every
   file's hash. Do not edit it; a lock that cannot be read refuses with `bad_lock` and is never rewritten.
 
+## Your profile, numbers and likes
+
+The Market tab (Window > GraphCode Market) shows who you are on the hosted market and how packs are received.
+
+- **A strip, "You on the market",** under the search box: your display name and handle, or "no profile yet", with a
+  button that opens the profile window (handle, display name, bio). The handle is set once and names the packs you share
+  (`JaneDoe/StoneBridge`); display name and bio can change. Likes work without a profile.
+- **Each card** names its publisher and carries the pack's numbers: installs, likes and dislikes. The detail of a pack
+  says "Published by", marks a community pack as shared by a GraphCode user, and, once the pack is installed, has
+  **Like** and **Dislike** buttons. A button you pressed reads "Liked (undo)" or "Disliked (undo)"; pressing it takes
+  the vote back. One vote per licence per pack, and you can change it.
+
+The verb has three words for the same things. Each is sent to the market in the background, so the answer says so; read
+the outcome with `mode:"me"`:
+
+```text
+unreal_gc_market  mode:"me"                                                          -> your profile, installed packs, likes and dislikes
+unreal_gc_market  mode:"profile", handle:"JaneDoe", display_name:"Jane Doe", bio:"Stone and timber kits."
+unreal_gc_market  mode:"vote", pack:"GraphCode/Damage", vote:"like"                  -> like | dislike | clear
+```
+
+- `profile`: a new profile needs `handle` (3 to 32 letters and digits, starting with a capital) and `display_name` (1 to
+  60 characters, one line, no link); `bio` is optional (up to 280 characters and 4 line breaks, no link). To edit, pass
+  `display_name`, `bio` or both; what you leave out stays. A different `handle` is refused. The market refuses names
+  that read as GraphCode or another publisher, and a handle already taken.
+- `vote`: only for a pack installed in this project. `clear` takes your like or dislike back.
+- The pack card in `search` and `describe` carries, once the market's numbers are read: `publisher_name`, `publisher_tier` (`first_party` or
+  `community`), `installs`, `likes`, `dislikes`.
+
+**What needs sign-in.** Your GraphCode licence on this PC is the sign-in: no password, and your email is never shown.
+Profiles, numbers and likes are on the hosted market only; with a local catalog the verb says so. The first `me` in a
+session may answer that your profile is being read: ask again in a few seconds.
+
 ## Refusals, and what to do
 
 Each refusal names its code, the pack, the file and the reason, and nothing was written.

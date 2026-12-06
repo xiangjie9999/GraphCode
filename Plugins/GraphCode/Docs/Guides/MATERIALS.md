@@ -39,8 +39,7 @@ topics; it links to them rather than repeating them:
 **Default to a tiling material plus a unique layer.** In the common production pipeline, reusable
 surfaces are Unreal master materials and instances shared across many assets. Bake only the layer
 unique to one asset: its wear, contact blends and placed marks. Bake too much and every asset ends
-up with its own atlas and nothing is reused. (Source audit: repository
-`Docs/Research/blender-mcp-vs-graphcode-ai-authoring.md` §6.)
+up with its own atlas and nothing is reused.
 A hero prop may be a unique bake. A forty-metre wall should be a tiling material with a few decals.
 
 ### Record physical scale and texel density

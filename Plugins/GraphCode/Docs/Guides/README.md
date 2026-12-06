@@ -83,6 +83,8 @@ Start at [GCMOVE.md](GCMOVE.md), the animation index; it lists every guide and s
 | Guide | Answers |
 |---|---|
 | [GCMOVE.md](GCMOVE.md) | Which guide and example do I read before the first line of a `.gcmove`? |
+| [GENERATED-MOTION.md](GENERATED-MOTION.md) | How do I make a human animation from a text prompt, pin the key moments, and put Move's words on top? Start here for a new human action without a held blade; a sword slash is hand-posed ([HOLDING-A-SWORD.md](HOLDING-A-SWORD.md)). |
+| [GENERATED-MOTION-SETUP.md](GENERATED-MOTION-SETUP.md) | How do I set a generator up on my own machine? |
 | [MOVE-AUTHORING-LOOP.md](MOVE-AUTHORING-LOOP.md) | In what order do I reason out, describe, plan, write, time and review a motion so I know what to author? |
 | [ANIMATION.md](ANIMATION.md) | What does every `.gcmove` instruction do, and how do profiles, timing and runtime composition work? |
 | [ANIMATION-LAYERS.md](ANIMATION-LAYERS.md) | How do I combine clips in a game: Blend Spaces, sync groups, additive layers, breathing while walking? |
@@ -142,6 +144,7 @@ Human movement measurements and [angle and evidence conventions](GCMOVE.md#human
 | [GARMENT.md](GARMENT.md) | How do I author and fit clothing or armour, and decide skinning versus simulation? |
 | [GARMENT-PIECES-AND-EDGES.md](GARMENT-PIECES-AND-EDGES.md) | How do I add pockets and belt loops, declare edge finishes and set which way a pressed seam stands? |
 | [GARMENT-HANG-AND-CURTAINS.md](GARMENT-HANG-AND-CURTAINS.md) | How do I use the game cloth's solver words, lift a hem, and make curtains? |
+| [GARMENT-IMPORTED-MESH.md](GARMENT-IMPORTED-MESH.md) | How do I put a ready-made clothing mesh (a bought tee, a glove, a boot) on a body with `mesh=`, keeping its own triangles, UVs and materials? |
 
 ## Effects and materials
 

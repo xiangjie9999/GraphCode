@@ -6,6 +6,7 @@
 #include "GraphCodeShapeProgram.h"
 
 namespace UE::Geometry { class FDynamicMesh3; }
+namespace GraphCodeShapeSurface { struct FGcShapeSlot; }
 
 /**
  * A `socket()` a part declared, as `BuildPart` hands it over: in the part's own frame, where it is, the way it faces
@@ -176,6 +177,14 @@ public:
 		FString& OutFoldedText, TArray<FString>& OutNotes, FString& OutError,
 		TArray<FGcShapePartSocket>* OutSockets = nullptr, const UE::Geometry::FDynamicMesh3* Host = nullptr,
 		bool* bOutTakesHost = nullptr);
+
+	/** The same placed part with the resolved slot table its mesh's triangle material IDs index. */
+	static bool BuildPart(const FString& Alias, const FString& ShapePath,
+		const TArray<TPair<FString, FString>>& ImportArguments, const FString& Entry,
+		const TArray<TPair<FString, FString>>& EntryArguments, UE::Geometry::FDynamicMesh3& OutMesh,
+		FString& OutFoldedText, TArray<FString>& OutNotes, FString& OutError,
+		TArray<FGcShapePartSocket>* OutSockets, const UE::Geometry::FDynamicMesh3* Host,
+		bool* bOutTakesHost, TArray<GraphCodeShapeSurface::FGcShapeSlot>* OutSlots);
 
 	/**
 	 * `BuildPart`'s other half: another module's `add` of a part, with Shape's array words on it — Garment's

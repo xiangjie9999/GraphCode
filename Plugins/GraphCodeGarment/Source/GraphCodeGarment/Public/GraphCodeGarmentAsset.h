@@ -15,6 +15,7 @@ struct FGcHumanBodyLevel;
 struct FGcGarmentBuiltRing;
 struct FGcGarmentChaosFabric;
 struct FGcGarmentClothSolverWords;
+struct FGcGarmentClothSpacing;
 struct FGcGarmentSkinWords;
 
 /**
@@ -45,6 +46,8 @@ struct FGcGarmentFabricLook
 	TOptional<FLinearColor> WeftColour;
 	/** A woven's mask (`WeaveMask`, same tile as `WeaveNormal`): R the warp's share of a texel, G one less the slope variance its mip lost. */
 	UTexture2D* WeaveMask = nullptr;
+	/** `WeaveColourFilter`: warp/weft colour cycles per tile across and down in R/G, average warp coverage in B. */
+	TOptional<FLinearColor> WeaveColourFilter;
 };
 
 /**
@@ -98,6 +101,9 @@ public:
 	static bool Write(UDynamicMesh* Mesh, const FString& PackagePath, const FGcGarmentAssetProvenance& Stamp,
 		UMaterialInterface* Material, FString& OutError, bool bSave = true, UMaterialInterface* InsideMaterial = nullptr,
 		const TArray<UMaterialInterface*>& Palette = {});
+	static bool Write(UDynamicMesh* Mesh, const FString& PackagePath, const FGcGarmentAssetProvenance& Stamp,
+		UMaterialInterface* Material, FString& OutError, bool bSave, UMaterialInterface* InsideMaterial,
+		const TArray<UMaterialInterface*>& Palette, const TMap<int32, FName>& PartSlotNames);
 
 	/**
 	 * `[as=skeletal]`: the mesh skinned to `Body` — each vertex weighted as the nearest skin is, on the
@@ -112,6 +118,11 @@ public:
 		const TArray<FGcGarmentStiffPart>& Parts = {}, UMaterialInterface* Material = nullptr, bool bSave = true, UMaterialInterface* InsideMaterial = nullptr,
 		const TArray<UMaterialInterface*>& Palette = {}, const FGcGarmentSkinWords* Skin = nullptr, const FGcGarmentBonePlan* Bones = nullptr,
 		TArray<FString>* OutNotes = nullptr);
+	static bool WriteSkinned(UDynamicMesh* Mesh, USkeletalMesh* Body, const TArray<FGcHumanBodyLevel>& BodyLevels,
+		const FString& PackagePath, const FGcGarmentAssetProvenance& Stamp, FString& OutError,
+		const TArray<FGcGarmentStiffPart>& Parts, UMaterialInterface* Material, bool bSave, UMaterialInterface* InsideMaterial,
+		const TArray<UMaterialInterface*>& Palette, const FGcGarmentSkinWords* Skin, const FGcGarmentBonePlan* Bones,
+		TArray<FString>* OutNotes, const TMap<int32, FName>& PartSlotNames);
 
 	/**
 	 * A weighted garment's detail levels, one for each of the body's (`GC-GARMENT-METAHUMAN.md` §7, garment levels):
@@ -176,7 +187,8 @@ public:
 		const TArray<FGcHumanBodyLevel>& BodyLevels, const FString& PackagePath, const FGcGarmentAssetProvenance& Stamp,
 		float DensityKgPerM2, float Friction, float ContactCm, float BodyContactCm, const TArray<UMaterialInterface*>& Palette, TArray<FString>& OutNotes,
 		FString& OutError, bool bSave = true, const TArray<FGcGarmentStiffPart>& Parts = {},
-		const FGcGarmentChaosFabric* Fabric = nullptr, const float* StretchStiffness = nullptr, const FGcGarmentClothSolverWords* Solver = nullptr);
+		const FGcGarmentChaosFabric* Fabric = nullptr, const float* StretchStiffness = nullptr, const FGcGarmentClothSolverWords* Solver = nullptr,
+		const FGcGarmentClothSpacing* Spacing = nullptr);
 
 	/** What a texture of the stitch sheet holds, which decides how the engine compresses and reads it. */
 	enum class ETexture : uint8

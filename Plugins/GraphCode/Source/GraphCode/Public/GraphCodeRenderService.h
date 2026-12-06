@@ -659,6 +659,32 @@ namespace GraphCodeRender
 	GRAPHCODE_API bool Render(const FGraphCodeRenderRequest& Request, FResult& OutResult,
 		TArray<FString>& OutErrors, const TArray<FTrailPoint>& TrailPoints, const TArray<FGhosts>& Ghosts, const TArray<FViewPlaces>& Places);
 
+	/**
+	 * BAKE1, `background:"transparent"` (3 Dec 2026): TRANSPARENT VIEWS BESIDE THE REQUEST, as the trail points, ghosts and places are, so
+	 * FGraphCodeRenderView and FGraphCodeRenderViewResult keep the layout every published GraphCode module was built with (static_asserts in
+	 * GraphCodeRenderService.cpp). In: View, a request view to draw as the subject's own components alone - a scene capture of linear scene
+	 * colour (the Niagara Baker's own method) written as 8-bit straight-alpha sRGB at the view's fixed exposure. Out: what it measured.
+	 */
+	struct FTransparentView
+	{
+		int32 View = 0;
+		double ExposureStops = 0.0;
+		/** Fraction of the picture whose alpha is above 1/255, one a kept frame. */
+		TArray<float> Coverage;
+		/** Fraction of the covered pixels with a channel past 1 after exposure (clamped in the PNG), one a kept frame. */
+		TArray<float> Clipped;
+		/** Fraction of the picture lit with no coverage under it (additive or emissive-only light the PNG cannot keep), one a kept frame. */
+		TArray<float> Unbacked;
+		/** The sheet as an atlas: frame 0 top-left, row-major; tiles past the last frame are transparent. 0 without a sheet. */
+		int32 Columns = 0;
+		int32 Rows = 0;
+		int32 EmptyTiles = 0;
+	};
+	/** Render, with transparent views beside the request. Empty Transparent is exactly the Places overload. */
+	GRAPHCODE_API bool Render(const FGraphCodeRenderRequest& Request, FResult& OutResult,
+		TArray<FString>& OutErrors, const TArray<FTrailPoint>& TrailPoints, const TArray<FGhosts>& Ghosts, const TArray<FViewPlaces>& Places,
+		TArray<FTransparentView>& Transparent);
+
 	// ---- `kind:"thumbnail"` — the engine's own renderer, `GC-VISION-DESIGN.md` §6.5 -------------
 	//
 	// **A TEXTURE CASE WOULD HAVE BEEN THE WRONG FIX, which is the whole of §6.5's ruling.** The
@@ -770,6 +796,16 @@ namespace GraphCodeRender
 	 * mesh-only effects answer false and keep the thumbnail route byte for byte. Exported for its GPU-free spec.
 	 */
 	GRAPHCODE_API bool IsNiagaraFluidsSystem(const UObject* System);
+
+	/**
+	 * BAKE1 (`background:"transparent"`): one pixel of a scene capture of linear scene colour - its colour premultiplied
+	 * over black, its alpha the background's transmittance (SceneCapturePixelShader.usf keeps it inverted) - as the
+	 * STRAIGHT-alpha sRGB pixel the PNG holds: coverage = 1 - A, colour = RGB * Gain / coverage, clamped to white.
+	 * Under 1/255 coverage the pixel is (0,0,0,0); light there is additive and is counted, not kept. Exported for its
+	 * GPU-free spec: a half-covered white pixel must come back (255,255,255,128), never a dark fringe.
+	 */
+	GRAPHCODE_API FColor TransparentPixel(const FLinearColor& Captured, float Gain, bool& bOutCovered, bool& bOutClipped,
+		bool& bOutUnbacked);
 
 	/**
 	 * A `simulate:true` world run with `physics` off holds any body that asks to simulate in its last

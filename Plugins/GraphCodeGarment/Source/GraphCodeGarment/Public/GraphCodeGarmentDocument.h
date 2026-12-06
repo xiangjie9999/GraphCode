@@ -149,6 +149,7 @@ struct GRAPHCODEGARMENT_API FGcGarmentLine
 	TOptional<double> DropCm;
 
 	int32 Line = 0;
+	bool bCurved = false;
 };
 
 /** `Name = profile(0=40%, 0.5=100%, 1=80%)`. All percent (an amount) or all bare (centimetres). */
@@ -587,7 +588,8 @@ enum class EGcGarmentOp : uint8
 	 * `Pocket = patch($Top, $Side, $Foot, $Side2, open=$Top, turn=1cm, hem=2cm, fabric=$Leather)` (pockets-13nov, the owner: "A new piece of
 	 * garment/cloth sewn on it"): a piece cut to a closed run of drawn lines, laid ON the cloth and sewn to it along every side but `open=`.
 	 * Written last so no earlier value moves. Its step reuses existing fields (no new member, so this header grows by one value only):
-	 * `Around` its sides in order, `Pulled` its open sides, `Amount.Value` its turn (cm), `Stand.Value` its hem (cm), `PieceFabric` its fabric,
+	 * `Around` its sides in order (for `sew(on=)`, the two owner names in order), `Pulled` its open sides,
+	 * `Amount.Value` its turn (cm), `Stand.Value` its hem (cm), `PieceFabric` its fabric,
 	 * `GapCm` its gap. Built by `GcGarmentPatch` (GraphCodeGarmentPatch.h).
 	 */
 	Patch,
@@ -807,9 +809,10 @@ struct GRAPHCODEGARMENT_API FGcGarmentStep
 
 	/** `line($A, $B, 30cm, drop=3cm)`: a free edge's length and drop, which `insert` reads. */
 	TOptional<FGcGarmentEdgeLength> EdgeLength;
+	bool bCurvedLine = false;
 	TOptional<double> DropCm;
 
-	/** `insert($Edge, $Edge, ..., fabric=$Fabric)` (GC-GARMENT-CUT-SEW.md §B): every edge of the piece, in order round it. */
+	/** The ordered outline for `insert` or `patch`, or the two edge owners in written order for `sew(..., ply, on=($A, $B))`. */
 	TArray<FString> Around;
 
 	/** `insert(..., fabric=$Ivory)`: the piece's fabric, without its `$`. Empty: the garment's. */
@@ -832,6 +835,9 @@ struct GRAPHCODEGARMENT_API FGcGarmentStep
 	int32 PatchLayers = 1;
 	/** A button's place along a band's lap, cm (14 Nov, for the waistband slice). Below 0: none. Not built yet: nothing reads it. */
 	double ButtonCm = -1.0;
+	/** `patch(..., ply, gusset=2.5cm)` (P6, 2 Dec, card cj-08): a box pocket's walls, cm - its face laid this far off the cloth, coming down to
+	 *  its sewn outline over a wall on every sewn side (`GcGarmentPatch::Lay`). Unset: laid as before. */
+	TOptional<double> GussetCm;
 	/** `patch(..., turn=0, ply, ease=0.3cm)` (15 Nov, patch-ease-15nov.md): the piece cut this much longer than the span between its sewn ends,
 	 *  along its long way, cm; laid as the arc of that length (`GcGarmentPatchEase::Arch`). Unset: laid flat, as before. */
 	TOptional<double> EaseCm;
@@ -927,6 +933,8 @@ struct GRAPHCODEGARMENT_API FGcGarmentStep
 	 */
 	bool bStitchAtTurn = false;
 	int32 StitchNeedles = 1;
+	/** `stitch(..., layers=2)` counts plies from the exposed face. Zero here means the author left the count unset. */
+	int32 StitchLayers = 0;
 	double StitchGaugeCm = 0.0;
 	/** `inset=` with `at=turn`: the first needle this far inside the turn's inner edge (an edge-stitched hem's 2 mm); 0, at it (a coverstitch). */
 	double StitchInsetCm = 0.0;
@@ -1062,6 +1070,16 @@ struct GRAPHCODEGARMENT_API FGcGarment
 	 * `pull()`.
 	 */
 	bool bAccessory = false;
+
+	/**
+	 * `mesh=(asset, $Cuff, $Palm)` (GC-GARMENT-MESH-FIT.md, user-ruled 5 Dec 2026): a clothing mesh made elsewhere, matched ring to ring onto
+	 * the body. `MeshFrom` is its asset path; `MeshRings` its two loops without their `$`, pointed at on its outer surface as a body ring is on
+	 * the skin, the first matched onto `RingA` and the second onto `RingB`. Empty `MeshFrom`: a garment made from cloth.
+	 */
+	FString MeshFrom;
+	TArray<FString> MeshRings;
+
+	bool IsFitted() const { return !MeshFrom.IsEmpty(); }
 
 	TArray<FGcGarmentStep> Steps;
 	int32 Line = 0;

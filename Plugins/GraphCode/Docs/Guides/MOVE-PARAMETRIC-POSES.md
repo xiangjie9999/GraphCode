@@ -95,6 +95,7 @@ Refused by name, with the way out in the sentence:
   axis=fold, by=5) }` gives: `pose() has no 'grip'. It takes steps, from=previous or from=reference, collision= and source=
   ... Nor is 'grip' a parameter of Fist: a name=value beside the settings is a parameter only where the pose's lines read it as
   $grip, and none of them does`.
+- `from` and `at` are reserved pose words, refused as value names; name the value `stage`, `share`.
 - A call that names a value the entry does not declare: `$Back(leen=3)` gives `Back declares no parameter 'leen'. Its parameters
   are lean=10 (line 5)`.
 - A value with no name: `$Back(4)` gives `'4' is not name=value; a use passes its values by name, $Back(lean=...)`.
@@ -278,6 +279,7 @@ actions. Each layer only calls the one below it:
 | A stance | a clip of one frame that calls parts with values | `ZombieStance` |
 | An action | stances in order, timed by one effort across (part 5) | the zombie's claw slash |
 
+Layer every part of a motion this way, with formulas, and declare the places they reach to: [the rules](MOVE-AUTHORING-LOOP.md#four-rules-for-every-motion).
 A small second-layer preset, built and dry-run (it reads two parts and one value with a range):
 
 ```gcmove

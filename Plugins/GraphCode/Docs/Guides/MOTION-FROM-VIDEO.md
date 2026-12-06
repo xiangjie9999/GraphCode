@@ -4,6 +4,8 @@ Reading a clip off a video or off still pictures is **not in this release**: the
 them in 3D and fit the rig are not shipped. Do not offer the user a video or a picture route. Author the motion from poses
 ([GCMOVE.md](GCMOVE.md)), or import a motion-capture clip and use it as below.
 
+To start from a prompt, or to generate motion between your own Move poses, use [Generated motion](GENERATED-MOTION.md).
+
 What ships: drawing every bone on a render (`gc_render` with `highlights` of `type:"bones"`), exporting a clip as glTF, importing a glTF
 clip onto a skeleton (`gc_import`), and using the imported clip like any built clip.
 

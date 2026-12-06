@@ -86,17 +86,19 @@ keeps the value the build or the engine chose; the build prints one line saying 
 | `iterations=` | a whole number, 1 to 100: solver passes a 60 Hz step; the cap on a frame is twice it, at most 100 | the build's 8, cap 16 | outside 1 to 100, or not whole |
 | `substeps=` | a whole number, 1 to 100: steps a frame, each finding contacts again | the build's 2 | as `iterations=` |
 | `ccd` | a word alone: each point is swept against the body, so fast motion cannot pass through it | off | `ccd=...` |
-| `self=` | a length above 0, up to 1000 cm: how far the cloth keeps from itself round each point; or `self=off`, the cloth never meets itself | the larger of half the cloth's thickness and a fifth of the spacing (0.5 cm for thin cloth) | 0 or less, over 1000 cm, or no value |
+| `self=` | a length above 0, up to 1000 cm: how far the cloth keeps from itself round each point; or `self=off`, the cloth never meets itself | the larger of half the cloth's thickness and a fifth of the spacing | 0 or less, over 1000 cm, or no value |
 | `repair` | a word alone: cloth that has passed through itself is put back | off | `repair=...`; `repair` with `self=off` |
-| `spacing=` | a length, 1 cm to 2.5 cm: about how far apart the simulated points are | 2.5 cm | outside 1 to 2.5 cm |
+| `spacing=` | a length, 1 cm to 2.5 cm: about how far apart the simulated points are | 2.5 cm with a `gcgarment 1` header. A `gcgarment 2` header chooses from the authored fabric. | outside 1 to 2.5 cm |
 
 A word said twice is refused ("the cloth runs with one"). A misspelt word is named with the list `hang()`
 reads. `hang()` without `from=` is refused.
 
 **`spacing=` and the edge you draw.** Each drawn point is carried by one simulated triangle, so a drawn
-edge bends only where one triangle hands over to the next: every 2.5 cm at the default, every 1.25 cm with
-`spacing=1.25cm`, for a wrap skirt's free edge. It costs points (about four times as many at half the
-spacing), and the build's self-collision, a fifth of the spacing, follows it.
+edge bends where one triangle hands over to the next, roughly every 1.25 cm with `spacing=1.25cm`.
+Halving spacing costs roughly four times as many points. In version 2 the build starts from the shorter
+authored bending length and coarsens toward 2.5 cm when the simulation exceeds 6,600 points. An explicit
+spacing always takes precedence. Read the build's spacing line for what chose it, whether the cap acted,
+the points at each detail level, and the estimated cloth time.
 
 ```gcgarment
   hang(from=$Hips, spacing=1.25cm)

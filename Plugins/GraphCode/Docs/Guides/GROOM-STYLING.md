@@ -19,7 +19,7 @@ to have watched footage when only its written tutorial was available.
 Write a short construction brief: reference silhouette from front/side/back/top; parting and
 growth direction; sections and lengths; which sections join where; over/under crossings; ties,
 pins or other support; texture and deliberate loose hair. Separate sourced observations,
-measurements on the target, and artistic choices. In GraphCode's development project we keep findings in `Docs/Research/`.
+measurements on the target, and artistic choices.
 If a hidden side has no reference, label the design assumption rather than presenting it as fact.
 
 Build in that physical order. Establish the cut and growth first, brush the loose hair, gather

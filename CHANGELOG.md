@@ -4,6 +4,22 @@ Each release is published on the [Releases](https://github.com/xiangjie9999/Grap
 signed manifest, signature and archive. The editor offers new releases itself. Longer notes with pictures:
 [graphcode.dev/whats-new](https://graphcode.dev/whats-new). All releases are for Unreal Engine 5.7.4, Win64.
 
+## 0.1.18 (6 December 2026)
+
+- **Wear a ready-made clothing mesh:** `mesh=(<asset>, $Collar, $HemLoop)` fits a clothing mesh made elsewhere onto a body, ring to ring, keeping its triangles, UVs and materials; sleeves, legs and middle rings each match their own section. `loose=` runs from 0% (resting on the body) to 100% (the mesh's own shape). Guide: `GARMENT-IMPORTED-MESH.md`.
+- **Motion from words:** in a `gcmove 2` file, `clip(prompt='...', frames=, seed=)` asks a motion generator you install (Kimodo first) for the body's motion; `keys=` holds your poses, the take is kept and reused, and a held thing is made exact on top. GraphCode ships no generator or model. Guides: `GENERATED-MOTION.md`, `GENERATED-MOTION-SETUP.md`.
+- **Move:** a key whose own aim or reach is not met says NOT AS DECLARED with the line and how far, and a key that starts inside the body says NOT CLEAR, instead of "clear". An unchanged move file returns its last result without rebuilding.
+- **Shape reads a posed body:** `mesh(<skeletal mesh>, pose=<anim clip>)`.
+- **Flipbooks from Niagara:** `gc_render` with `sheet:true` and a transparent background bakes a flipbook atlas and warns about cut, empty or clipped frames; films release memory between calls.
+- **Market:** your profile, numbers on each card, and Like and Dislike on installed packs (`me`, `profile`, `vote`).
+- **Unreal Engine 5.9:** built for UE 5.9 (Preview 2) beside 5.7 and 5.8.
+- **Cloth:** a hang that cannot rest is refused by name instead of freezing the editor; spacing follows the fabric in `gcgarment 2`; box pockets (`gusset=`) and flaps; layers rest a clearance apart; knife pleats keep their fold; topstitch follows a guided hem; drawn creases survive settling; the weave runs straight across continuation rings.
+- **Part slots:** a slot naming a shipped material (`M_SatinBrass`) builds it on first use.
+- **Cloth assets as text:** a built Chaos cloth asset reads back as `kind:cloth_asset`.
+
+Archive SHA-256: `ec5b123ab95e0532f24ec06565d477dc35ff615c46772f1cb4f95c96fd8ee767` (144,167,904 bytes),
+signed by `release-backup-1`.
+
 ## 0.1.17 (1 December 2026)
 
 - **Garment straps:** `extend($Edge@u, to=$Edge@v, width=0.4cm)` grows a strap between two edge places over the shoulder, each end tucked behind its edge; `rim($Strap, ...)` finishes it.

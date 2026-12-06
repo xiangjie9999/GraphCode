@@ -634,7 +634,7 @@ the tool. A gait is then only when each leg's cycle starts and how much of it th
    on its way to a far reach.
 8. **The tail, in the rig's words:** on a rig whose tail folds as its nod (each tail band wrapping the tail, `closes=back`; RIG.md), write its
    carriage from the rig's rest (`pose(from=reference)`: + fold lays it back toward level), a sideways swing once a stride (the dog's, Wada et al.
-   1993; `Docs/Research/cat-tail-in-locomotion.md`) and an up-down follow of the body's bob, each joint phased a little after the one before
+   1993) and an up-down follow of the body's bob, each joint phased a little after the one before
    (`$TailBob [phase=(0.95, tail_02=0.99, tail_03=0.03, tail_04=0.07)]`). In a gallop, phase its lift to the gather and make it larger than the
    pelvis's own pitch, or the pelvis carries it the other way (it drooped in the gather until its base lifted 34). Size every tail amount against a
    photograph: under about ten degrees of change through the stride both critics read "frozen".

@@ -177,6 +177,22 @@ namespace GraphCodeRenderToken
 	 */
 	inline constexpr const TCHAR* ViewModeUnknown = TEXT("view_mode_unknown");
 	/**
+	 * BAKE1: `background:"transparent"` asked of a picture that cannot have one - a level, a live or viewport source, a
+	 * subject with no component of its own to isolate, or beside a parameter that would draw into it (marks, a legend,
+	 * mp4). The message names the parameter. Refused, never dropped: a bake with the sky in it is a texture that looks done.
+	 */
+	inline constexpr const TCHAR* BackgroundUnsupported = TEXT("background_unsupported");
+	/** BAKE1: `background` given a word it does not take, or not a string (the view_mode_unknown rule: a typo never falls back). */
+	inline constexpr const TCHAR* BackgroundUnknown = TEXT("background_unknown");
+	/** BAKE1: a transparent frame that drew nothing of the subject (said once a view, with the frames). */
+	inline constexpr const TCHAR* EmptyFrame = TEXT("empty_frame");
+	/** BAKE1: more than 1% of a transparent frame's covered pixels went past white after exposure. */
+	inline constexpr const TCHAR* ClippedColour = TEXT("clipped_colour");
+	/** BAKE1: the subject's coverage runs along the picture's border, so its atlas tile cuts the effect. */
+	inline constexpr const TCHAR* SubjectCutByFrame = TEXT("subject_cut_by_frame");
+	/** BAKE1: light with no coverage under it (additive or emissive-only) - a straight-alpha texture cannot hold it. */
+	inline constexpr const TCHAR* AdditiveLightDropped = TEXT("additive_light_dropped");
+	/**
 	 * `inside` on an ORTHOGRAPHIC camera.
 	 *
 	 * An orthographic picture does not depend on where along its own axis the eye stands, so *stand

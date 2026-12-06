@@ -24,10 +24,38 @@ no usable alpha. Steps 3 and 4 below are not optional cleanup; they are what mak
 | a one-shot whose shape changes: explosion, impact puff, splash, muzzle flash | **one generation for the whole sheet**, 4×4 to 8×8 | the generator sees every frame at once, so colour and style hold; frames generated one at a time drift |
 | a long or detailed sequence | a short clip from a video model, frames extracted and packed | the most coherent motion; you still make the alpha and the loop |
 | sparks, embers, debris | no flipbook: particles with a small still sprite | the motion comes from the simulation |
+| a volume that has to look simulated: dust, thick smoke, a gas puff | **bake it from a Niagara system** ([below](#bake-it-from-a-niagara-system)): `gc_render background:"transparent"` on a time span writes the exact atlas, with no repack | the shape comes from a real simulation, the alpha is exact, and the sheet is already on its grid |
 
 **An effect with both light and smoke is two sheets on two emitters,** for example an explosion's fire
 and the soot it leaves. The bright part is additive; the smoke is translucent. One sheet cannot be both,
 because additive blending cannot darken anything.
+
+## Bake it from a Niagara system
+
+When the effect has to look simulated (dust, thick smoke, a gas puff), generate nothing: make it look
+right as a Niagara system (a Fluids template is a good start), then render the system itself:
+`gc_render` with `background:"transparent"`, one view on a time span (`at`, `to`, `count:64`,
+`sheet:true`), and a fixed camera (`projection:"orthographic"`, `ortho_width`, `exposure` in stops). The
+span's sheet is the atlas: tiles in reading order, already on its grid, and `transparent.atlas` in the
+reply gives its columns and rows. Import it to a new texture path (a reimport over a texture that a
+material uses can hang the editor), then play it like any other sheet.
+
+Rules the bake keeps:
+- The picture holds the subject alone, with no floor, sky, fog or other actor. Light comes from the
+  preview's lights, so bake bright: `exposure:` lifts it, and `transparent.clipped` says when you went
+  too far. Pale dust wants albedo near 0.9 and the template's debug bounds off.
+- Alpha is coverage and colour is straight (not premultiplied): the material reads `tex.rgb` as colour
+  and `tex.a` as opacity.
+- Additive light (a glow with no body) cannot live in a straight-alpha texture. The bake drops it and
+  warns `additive_light_dropped`: bake the glow separately, on black, or draw it live.
+- `subject_cut_by_frame` means the cloud left the tile: widen `ortho_width` or move the camera back.
+  A cut edge shows as a hard line in play.
+- `empty_frame` means a tile drew nothing: start the span later or end it sooner.
+- A level, an Actor Blueprint or a material sphere is refused (`background_unsupported`): bake the
+  Niagara system or the mesh itself.
+- Shape the sim before you bake. A Fluids gas template baked as it is reads as cauliflower; wisps came
+  from source splats of 3-10 cm, density range 0-1.5, density dissipation 0.5, vorticity 5 and
+  small-scale force gain 120. A flat source disc seen from above bakes as a ring: burst a ball.
 
 ## 1. Fix the sheet before you generate
 

@@ -161,6 +161,35 @@ Strap = patch($SOut, $SFoot, $SIn, $STop, turn=0, layers=3, ply, gap=0.1cm)
 Refused by name: `gap=` of 0 or less (drop `gap=` for none). The needle reach grows by the largest `gap=`
 in the garment, so a `ply` patch written without one also gets it; it is exact where all gaps are equal.
 
+### A box pocket: `gusset=`
+
+`gusset=2.5cm` gives a cargo pocket box sides. Its face stands that far off the cloth, and a wall on each
+sewn side brings the face down to its sewn outline. The sewn edge lies where it would without walls; the
+mouth stays open, standing off with the face. The build note gives how far the pocket stands off the
+cloth, at most and at its middle.
+
+```gcgarment
+Pocket = patch($PkTop, $PkL, $PkFoot, $PkR, open=$PkTop, turn=1cm, ply, gusset=2.5cm)
+```
+
+Refused by name: `gusset=` without `ply`; with no side open, or with two or more mouths; on a flap; with
+`gap=` (the walls are its stand-off), `layers=` above 1, `ease=` or `under`; walls deeper than half the
+mouth's width.
+
+### A flap: a piece sewn along one side
+
+A `ply` patch with every side `open=` but one is a flap. It hangs from its sewn side and its free edges
+lie on whatever is under them, as a cargo pocket's flap does. Cut it raw and fold it double. The build
+note gives how far its free edge hangs below its sewn side.
+
+```gcgarment
+Flap = patch($FlTop, $FlL, $FlFoot, $FlR, open=$FlL, open=$FlFoot, open=$FlR, turn=0, layers=2, ply)
+stitch($FlTop, needles=2, gauge=6.4mm)
+```
+
+Refused by name: a flap without `ply`; with `hem=`; with `turn=` above 0. A flap lies on the garment's
+own cloth: drawn over a box pocket, it does not yet lie on the pocket.
+
 ## Drawn cuts and seams
 
 On a bodice laid as one piece, cut armhole openings before `construct()`. Below `construct()`, a drawn

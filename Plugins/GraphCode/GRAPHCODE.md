@@ -73,9 +73,10 @@ skipped because the rig or tool lacks something: fix the rig or tool, or report 
 |---|---|
 | `.gcshape` — props, vehicles, buildings, weapons, creature parts | [GCSHAPE.md](Docs/Guides/GCSHAPE.md) |
 | `.gcmove` — any animation | [GCMOVE.md](Docs/Guides/GCMOVE.md) |
+| `.gcmove` — a human animation from a text prompt, with key poses (start here for a new human action) | [GENERATED-MOTION.md](Docs/Guides/GENERATED-MOTION.md) |
 | `.gcrig` — joints, limits, contacts, skinning | [GCRIG.md](Docs/Guides/GCRIG.md) |
 | `.gcgroom` — hair, fur, brows, stubble | [GROOM.md](Docs/Guides/GROOM.md) |
-| `.gcgarment` — clothing and armour | [GARMENT.md](Docs/Guides/GARMENT.md) |
+| `.gcgarment` — clothing and armour, or a ready-made clothing mesh worn on a body | [GARMENT.md](Docs/Guides/GARMENT.md); an imported mesh, [GARMENT-IMPORTED-MESH.md](Docs/Guides/GARMENT-IMPORTED-MESH.md) |
 | `.gchuman` — a MetaHuman identity, likeness, skin, face | [GCHUMAN.md](Docs/Guides/GCHUMAN.md) |
 | a Niagara system — fire, smoke, sparks, magic, impacts | [EFFECTS.md](Docs/Guides/EFFECTS.md) |
 | a Blueprint, level, widget, material or other `.gc` asset | [TOOLS.md](Docs/Guides/TOOLS.md), then [AUTHORING.md](Docs/Guides/AUTHORING.md) |

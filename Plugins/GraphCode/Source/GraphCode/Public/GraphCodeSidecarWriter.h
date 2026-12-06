@@ -908,6 +908,13 @@ enum class EGraphCodeAssetKind : uint8
 	 * emitters and attributes. The class is the Niagara plugin's own, so Core spells it as a path.
 	 */
 	NiagaraSimCache,
+	/**
+	 * A `UChaosClothAsset`, exact class - GraphCode Garment's (SC1, `sc1-cloth-sidecar.md`): the Chaos Cloth Asset a `.gcgarment`
+	 * `[as=cloth]` line builds, projected read-only (what the build wrote, by Unreal's names; the recipe is how to change it). Core owns
+	 * the token and the class path so an install without Garment still classifies one and writes its `omits: all@garment` stub. The
+	 * MetaHuman outfit is another `UChaosClothAssetBase` and not this kind.
+	 */
+	ClothAsset,
 	Count,
 };
 
@@ -995,6 +1002,12 @@ inline FTopLevelAssetPath GcGroomClassPath()
 inline FTopLevelAssetPath GcGroomBindingClassPath()
 {
 	return FTopLevelAssetPath(TEXT("/Script/HairStrandsCore"), TEXT("GroomBindingAsset"));
+}
+
+/** ChaosClothAsset is an optional engine plugin; Core classifies GraphCode Garment's cloth by path without linking it. */
+inline FTopLevelAssetPath GcClothAssetClassPath()
+{
+	return FTopLevelAssetPath(TEXT("/Script/ChaosClothAssetEngine"), TEXT("ChaosClothAsset"));
 }
 
 // GraphCode Rig's `kind:control_rig`. Spelled as a path for the reason the kinds above are, and
@@ -1349,6 +1362,10 @@ struct GRAPHCODE_API FGraphCodeDocument
 	/** The `.gcgroom` recipe provenance on a native Groom or Binding. Read-only in `.gc`. */
 	FString GroomSource;
 	FString GroomProgram;
+
+	/** The `.gcgarment` recipe provenance on a Chaos Cloth Asset it built (`FGcGarmentAssetProvenance`), as `groom:`. Read-only in `.gc`. */
+	FString GarmentSource;
+	FString GarmentProgram;
 
 	/**
 	 * What this projection does NOT carry.

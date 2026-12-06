@@ -137,6 +137,8 @@ animation montages and composites, blend spaces, retargeters and IK rigs, physic
 and camera moves, Niagara effects (fire, smoke, magic, explosions, portals), Behavior Trees and State
 Trees, and offline MetaHuman speech from a recorded voice.
 
+For a human action, start with generated motion when a generator is set up: a prompt clip, `keys=`, then Move's words on top ([GENERATED-MOTION.md](GENERATED-MOTION.md)). It needs a generator set up on your own machine ([GENERATED-MOTION-SETUP.md](GENERATED-MOTION-SETUP.md)); the hand-posed route is the other way: use it when no generator is set up, for exact stylised poses, and always for a sword slash or anything else a held blade does (a generated cut does not read as a slash).
+
 | Does not | Workaround |
 |---|---|
 | Make a gait for you: you draw the legs, the solver keeps the feet planted | Start from the shipped walk and run examples; judge contact in a side render at 60 fps ([WALK-AND-RUN.md](WALK-AND-RUN.md)) |
@@ -201,15 +203,20 @@ owns construction.
 **You can make.** Shirts, trousers, jackets, coats, dresses, cloaks and scarves cut against a named body;
 construction detail (pockets, collars, hems, seams, stitches, patches); armour as padded layers, leather
 and plates; static, skinned or render-only outfits; cloth that hangs, with build-time settling and runtime
-Chaos cloth (an optional plugin).
+Chaos cloth (an optional plugin); and a ready-made clothing mesh (a bought tee, a glove) worn on a body, its own triangles, UVs and
+materials kept (`mesh=`, [GARMENT-IMPORTED-MESH.md](GARMENT-IMPORTED-MESH.md)).
 
 | Does not | Workaround |
 |---|---|
 | Be a complete tailoring suite: arbitrary knots, frictional locking, collision-free cloth through every animation, every crop, slant, ruffle or pleat | Keep to what installed help names; a refusal is a boundary, so report the gap instead of approximating ([GARMENT.md](GARMENT.md)) |
 | Move cloth through skinning alone | `[as=cloth]` with `hang()` for simulated cloth; test each cloth and armour pairing in motion |
 | Fit a plate to a body region, or place one part on a ring or cut edge | Plates fit the cloth under them; copies go over the cloth |
-| Turn imported clothing into a parametric design | Keep the source and licence; fit it, or author the garment |
+| Turn imported clothing into a parametric design | Keep the source and licence; wear it with `mesh=` ([GARMENT-IMPORTED-MESH.md](GARMENT-IMPORTED-MESH.md)), or author the garment |
 | Change the body | The body is an input; change it in `.gchuman` or the mesh |
+
+`cloth_asset` (create no, read-only `.gc`) is the reflective kind: the Chaos Cloth Asset an `[as=cloth]`
+line builds, its settings, materials, levels of detail, solver properties and weight maps reported as
+built. The recipe owns construction; change the `.gcgarment` and rebuild.
 
 ## Core Extension: people and frameworks
 
@@ -330,7 +337,8 @@ recipe, or key an animation output to fix a Move program, unless the workflow tr
 
 ## Planned, unsupported and unverified are different words
 
-- A product with no reflective kinds is program-first (Shape, Play, Integrate, Garment).
+- A product with no reflective kinds is program-first (Shape, Play, Integrate). Garment is program-first
+  too: its one reflective kind, `cloth_asset`, is read-only and reports what the recipe built.
 - An existing-only kind has an import or upstream-program creation route.
 - A read-only block is a measured boundary; do not invent another writer.
 - A missing optional product is unavailable in this installation, not unfinished globally.

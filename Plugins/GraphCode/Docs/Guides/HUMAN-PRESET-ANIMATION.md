@@ -7,13 +7,21 @@ human: an action that is a few valid poses and the time between them. It uses th
 different form: [HUMAN-THROW-AND-STRIKE.md](HUMAN-THROW-AND-STRIKE.md). Every example below is a line from a file that was
 built. The worked example is the zombie's claw strike.
 
+> **Second route.** For a new human action, try [generated motion](GENERATED-MOTION.md) first when a generator is set up: a prompt clip gives the whole body motion, `keys=` pins the moments that matter, and Move's words go on top. Use this preset recipe when no generator is set up and for exact stylised poses. A strike with a held blade (a sword slash) always uses this route: a generated cut does not read as a slash.
+
+> **Where a hand, foot or blade has a place the motion cares about,** do not choose `$ArmReach`
+> numbers and imagine where the hand ends up, and do not tune them until it looks right. Write the whole motion in sentences
+> first, layer the parts with formulas, and declare the place (`reach` to a `point(...)`; a held blade's direction and edge as an `aim` from the blade's own
+> frame, [the held-blade form](HUMAN-THROW-AND-STRIKE.md#a-held-blade-in-a-key-pose-declare-the-grip-the-blade-and-its-edge)); the rules: [MOVE-AUTHORING-LOOP.md](MOVE-AUTHORING-LOOP.md#four-rules-for-every-motion). The preset values below
+> remain the way to shape the arm where no place matters (a free arm's carriage).
+
 ## The recipe in ten lines
 
-1. Copy the starter (`Starter_Keys.gcmove`, `Starter.gcmove`) and change its character lines, `into:` and `source=` folder (step 0). Its `presets:` line brings every preset; you paste nothing.
+1. Write the motion in sentences first ([the loop](MOVE-AUTHORING-LOOP.md)), then copy the starter (`Starter_Keys.gcmove`, `Starter.gcmove`) and change its character lines, `into:` and `source=` folder (step 0). Its `presets:` line brings every preset; you paste nothing.
 2. Decide TWO poses: the loaded pose and the end of the move. Add a third only where the path between must bend (a contact).
 3. Write each pose as one `clip(frames=1)` of preset calls: `$Stance`, `$Back`, `$Head`, `$ArmReach` (one call per side),
    `$Hand`. Every value inside its range.
-4. Build the keys for real. Read what the build says it could not reach ("N short"). Lower that value.
+4. Build the keys for real. Read what the build says it could not reach ("N short"). If the miss is a place you care about, fix the declaration of that place, not a number.
 5. Render each key from the front, the side, three-quarter and the top, and LOOK. Numbers support the picture; the picture wins.
 6. For a bare hand or foot, build the contact key ON the target: halfway blend of the two outer keys plus `reach(...)` of the
    striking point onto the target. Change the outer keys (not the contact) until the striking limb goes one way through it.
@@ -141,6 +149,7 @@ KWindup = clip(frames=1) {
 
 - **Call order:** `Stance` first (feet and weight), then `Back`, `Head`, the arms, the hands. Write the SAME `Stance(...)` feet
   values in every key, or the feet slide between keys.
+- **In a wide stance**, `knees=` alone leaves both legs at 100% of their straight length: the hips' `drop=` has to account for how far apart the feet stand.
 - **Write only what you mean.** A value not written is not asked (`none`), so the part keeps its rest. Do not write a number to
   "fill in".
 - **The arm is by where the hand is:** `raise`, `azimuth` say the line from the shoulder to the wrist; `reach` (0.26 to 1) how far
@@ -382,7 +391,7 @@ with the panel (sidebar) on the left and its own viewport with a copy of the fil
 
 | Symptom (the owner's words) | Cause | What to change |
 |---|---|---|
-| "hits his own head" | the hand passes through or near the head: a wind-up hand behind the head, a contact `raise` too high (75 put it over the face), a follow-through arm carried past the temple | change the poses (`ArmReach` raise, azimuth, swivel), not the timing; hand 15 cm or more from the head bone at every frame; look at the frames between keys too |
+| "hits his own head" | the hand passes through or near the head: a wind-up hand behind the head, a contact `raise` too high (75 put it over the face), a follow-through arm carried past the temple | change the poses, not the timing: declare where the hand is ([the loop](MOVE-AUTHORING-LOOP.md)) instead of tuning `ArmReach` raise, azimuth and swivel; hand 15 cm or more from the head bone at every frame; look at the frames between keys too |
 | "too slow and doesn't have momentum" | every stage is a rise and a stop at rest, and the efforts were low (25 to 100) | two or three poses; ONE higher effort (the claw strike 270); the contact is passed, not rested at |
 | "looked like multiple speed" | different efforts on neighbouring stretches (40, then 250, then 35) | write the same effort on every stretch; efforts differ only across a rest |
 | "a loose part (the other hand, the head) moves before the rest" | `parts=own` is written (each part then runs its own clock), or the keys ask that part to travel much further than the others | take `parts=own` out (the published engine puts the whole body on one clock); make that part's values closer between the two keys |

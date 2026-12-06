@@ -642,6 +642,7 @@ content in the file read when the subject comes up.
 | **make game content or presentation — models, animation, VFX, UI, audio and other media** | [`Docs/Guides/ASSET-QUALITY.md`](Docs/Guides/ASSET-QUALITY.md) **first, every time**; then the product guide below |
 | research any unfamiliar or complex work and write its detailed plan before implementation | [`Docs/Guides/RESEARCH-AND-PLAN.md`](Docs/Guides/RESEARCH-AND-PLAN.md) — universal workflow and reusable plan template |
 | make clothing or armour | [`Docs/Guides/GARMENT.md`](Docs/Guides/GARMENT.md) — armour is Garment and Shape together |
+| put a ready-made (imported or bought) clothing mesh on a body | [`Docs/Guides/GARMENT-IMPORTED-MESH.md`](Docs/Guides/GARMENT-IMPORTED-MESH.md) — `mesh=` on a `garment()`, its triangles, UVs and materials kept |
 | make hair | [`Docs/Guides/GROOM.md`](Docs/Guides/GROOM.md) — start from its proven coat |
 | start or expand a production game or polished slice | [`Docs/Guides/PRODUCTION.md`](Docs/Guides/PRODUCTION.md) |
 | make a cinematic from story and staging through performance, edit, light, sound and delivery | [`Docs/Guides/CINEMATICS.md`](Docs/Guides/CINEMATICS.md) (checklist and review gates), then [`Docs/Guides/CINEMATICS-GRAPHCODE.md`](Docs/Guides/CINEMATICS-GRAPHCODE.md) for authoring and integration |

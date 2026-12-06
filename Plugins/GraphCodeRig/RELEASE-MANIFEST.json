@@ -3,13 +3,13 @@
   "phase": "binary-only-product",
   "readyToSend": false,
   "plugin": "GraphCodeRig",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "engine": "5.7.4",
   "engineBuildId": "47537391",
   "platform": "Win64",
-  "sourceRevision": "54fec9476bdc308c84dd185ad6bb7b61c23ad44d",
+  "sourceRevision": "a07a13a04bda3344d0908c404b781a17a1df6abd",
   "sourceWasDirty": false,
-  "packagedAtUtc": "2026-12-01T17:11:27.1027044Z",
+  "packagedAtUtc": "2026-12-06T14:19:15.3245203Z",
   "fileCount": 45,
   "privateImplementationIncluded": false
 }

@@ -53,7 +53,7 @@ A wing grows on a mesh; a recipe with no mesh is refused. The slab is a `.gcshap
 2. Three layers, **flight row first and coverts last**: Flight 9 feathers, 30 to 45 cm long, 7 to 9 cm wide; Middle 8, 18 to 22 cm, 5.5 to 6.5 cm; Covert 7, 9 to 12 cm, 4 to 4.5 cm. Each row is a band (a path from the shoulder end to the tip end, `widen(6)`) and one `lock(at=, width=, length=, turn=)` per feather.
 3. Dry run (`dry_run:true`), build with `create:true`, then the viewing Blueprint (it cannot exist before the feather mesh). Render above (azimuth 0, elevation 89), below (0, -89), three-quarter (-50, 35), along the arm (0, 8).
 
-Which neighbour is on top, seen from above (`Docs/Research/feather-card-construction-practice.md`): primaries, secondaries and greater and lesser coverts have the inner feather on top, `stack=against`. Median coverts are outer on top in many species (`stack=along`, untried). Lesser over median over greater, all over the flight bases: write the flight row first. A tail half has the centre pair on top (`stack=centre`, no tail built).
+Which neighbour is on top, seen from above: primaries, secondaries and greater and lesser coverts have the inner feather on top, `stack=against`. Median coverts are outer on top in many species (`stack=along`, untried). Lesser over median over greater, all over the flight bases: write the flight row first. A tail half has the centre pair on top (`stack=centre`, no tail built).
 
 ## The stylised recipe (AngelWing2, as written)
 

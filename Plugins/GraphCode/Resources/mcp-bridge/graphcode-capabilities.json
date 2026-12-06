@@ -5915,7 +5915,7 @@
 					"modes": [
 						"snapshot"
 					],
-					"note": "What the composite plays, in order: `segment(Animation=obj'…', StartPos=…, AnimStartTime=…, AnimEndTime=…, AnimPlayRate=…, LoopingCount=…)`, the montage slot's segment spelling. Segments have no names, so the list IS the value: snapshot only, rebuilt whole. `Animation=` is required per segment. Refused: an animation on another skeleton, one the engine's `IsValidToAdd` rejects, a segment that plays no frames, and the composite itself (directly or through a composite it plays). The length is the engine's, recomputed from the track.",
+					"note": "What the composite plays, in order: `segment(Animation=obj'…', StartPos=…, AnimStartTime=…, AnimEndTime=…, AnimPlayRate=…, LoopingCount=…)`, the montage slot's segment spelling. Segments have no names, so the list IS the value: snapshot only, rebuilt whole. StartPos=previous_end places a segment immediately after the previous one when the track is applied. `Animation=` is required per segment. Refused: an animation on another skeleton, one the engine's `IsValidToAdd` rejects, a segment that plays no frames, and the composite itself (directly or through a composite it plays). The length is the engine's, recomputed from the track.",
 					"product": "move",
 					"available": true
 				},
@@ -6023,6 +6023,285 @@
 					"modes": [],
 					"note": "One `Name = emitter(props) { }` per recorded emitter, props spelled as niagara_system's (SimTarget, LocalSpace, written only when not the default), holding each recorded particle attribute as `Particles.<Name>: Type`. A disabled or stateless emitter records nothing and is absent.",
 					"product": "move",
+					"available": true
+				}
+			]
+		},
+		{
+			"kind": "cloth_asset",
+			"persistent_sidecar": true,
+			"regenerated_on_save": true,
+			"product": "garment",
+			"available": true,
+			"omits": [
+				"cloth_bulk",
+				"weight_map_values",
+				"dataflow_graph"
+			],
+			"ir": [
+				"clothir/1"
+			],
+			"create":
+			{
+				"supported": false,
+				"refusal": "a `cloth_asset` is built by a .gcgarment recipe's `[as=cloth]` line, not from a document: its sidecar is read-only, what the build wrote. Write the recipe and gc_apply it."
+			},
+			"recoverable_remove":
+			{
+				"supported": true,
+				"note": "The package moves to the excluded content trash and the sidecar under Saved/GraphCode/RecoveryTrash/. Referencers refuse unless the caller has explicitly accepted the exact impact."
+			},
+			"blocks": [
+				{
+					"name": "settings",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "The asset's own editable properties (PhysicsAsset, Skeleton, LOD and rendering settings) as deviations from Unreal's default Chaos Cloth Asset, by Unreal's names; objects as obj'...'. Materials are in materials{}. Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "materials",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "The asset's named material slots, one `SlotName = obj'/Path/Material.Material'` line each; an unnamed or shared slot name is a `# UNSUPPORTED:` line. Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "lods",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "One row a LOD: `lod <n> sim_vertices= sim_faces= render_vertices= render_faces= sim_patterns= render_patterns= seams= fabrics=`. Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "solver",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's solver simulation properties (the keys Epic's SimulationSolverConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "mass",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's mass simulation properties (the keys Epic's SimulationMassConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "gravity",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's gravity simulation properties (the keys Epic's SimulationGravityConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "velocity_scale",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's velocity_scale simulation properties (the keys Epic's SimulationVelocityScaleConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "aerodynamics",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's aerodynamics simulation properties (the keys Epic's SimulationAerodynamicsConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "pressure",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's pressure simulation properties (the keys Epic's SimulationPressureConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "damping",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's damping simulation properties (the keys Epic's SimulationDampingConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "collision",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's collision simulation properties (the keys Epic's SimulationCollisionConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "self_collision",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's self_collision simulation properties (the keys Epic's SimulationSelfCollisionConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "self_collision_spheres",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's self_collision_spheres simulation properties (the keys Epic's SimulationSelfCollisionSpheresConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "long_range_attachment",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's long_range_attachment simulation properties (the keys Epic's SimulationLongRangeAttachmentConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "anim_drive",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's anim_drive simulation properties (the keys Epic's SimulationAnimDriveConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "max_distance",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's max_distance simulation properties (the keys Epic's SimulationMaxDistanceConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "backstop",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's backstop simulation properties (the keys Epic's SimulationBackstopConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "stretch",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's stretch simulation properties (the keys Epic's SimulationStretchConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "bending",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's bending simulation properties (the keys Epic's SimulationBendingConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "apply_resizing",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's apply_resizing simulation properties (the keys Epic's ApplyResizingNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "multi_res",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's multi_res simulation properties (the keys Epic's SimulationMultiResConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "cloth_vertex_spring",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's cloth_vertex_spring simulation properties (the keys Epic's SimulationClothVertexSpringConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "cloth_vertex_face_spring",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's cloth_vertex_face_spring simulation properties (the keys Epic's SimulationClothVertexFaceSpringConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "resolve_extreme_deformation",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's resolve_extreme_deformation simulation properties (the keys Epic's SimulationResolveExtremeDeformationConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "morph_target",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's morph_target simulation properties (the keys Epic's SimulationMorphTargetConfigNode writes), `Key = value` by Unreal's key name, sorted, `[disabled]` after a key the collection has switched off: the names hang(chaos=(...)) takes. Empty when the asset sets none (the solver's default). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "other_properties",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "LOD 0's simulation properties GraphCode's chaos key table does not know, `Key = value`, a pair where low and high differ. Empty on a cloth GraphCode built. Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "lod_simulation",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "Per LOD after 0, one row of what differs from LOD 0: `lod <n> Key=value ... absent=<Keys> disabled=<Keys> enabled=<Keys>`. Empty when every LOD simulates alike. Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
+					"available": true
+				},
+				{
+					"name": "weight_maps",
+					"access": "read_only",
+					"omission": "not_writable",
+					"modes": [],
+					"note": "Every weight map, one row per LOD and map: `lod <n> map=<Name> used_by=<Keys> points= min= max= mean=`, plus kinematic= (points under 0.1 max distance, the engine's cut) on the MaxDistance property's map. The values are omitted (weight_map_values). Read-only: change the .gcgarment recipe and rebuild.",
+					"product": "garment",
 					"available": true
 				}
 			]

@@ -40,7 +40,147 @@ effect has a short table.
 9. **Judge by eye; measure only to settle a dispute.** Hours of measurement on a test effect bought
    nothing the eye and a second reviewer did not find faster.
 
+**Complex, not straightforward.** One clean layer looks cheap. Keep the shape the player reads as ONE thing
+(one beam, one ball, one flash) and pile chaotic layers inside it, each with its own noise scale and speed, width,
+colour, flicker phase and a small wander that stays inside the outline. Do not split it into separate visible parts:
+offset strands read as several beams, not one complex beam. On a held beam, every layer follows the same path
+(the same beam tangents); the per-layer chaos lives in the material, fed by a second dynamic parameter
+(speed, scale, seed, wander).
+
+**But follow the reference, and keep each layer subtle.** Complexity means many small variations, not big ones:
+an owner's "don't overdo it" outranks a critic asking for more. Before building, describe the reference in
+writing (shape, thickness, colours from core to edge, what moves) and judge every result against that text.
+
+**Pick the carrier by the look, not only by the camera test.** A camera-facing ribbon is right for a thin line.
+A thick, SOLID beam that twists or pinches needs a MESH: a twisted tube from a `.gcshape`, with Nanite off
+(additive materials cannot draw on Nanite), an unlit additive two-sided material that is hottest where the
+surface faces the camera, and a Blueprint that places it at the muzzle, aims it at the hit, stretches it to the
+distance and spins it so the twist travels. Faking a twist or pinch inside a flat ribbon's material shows cut-outs
+and layers. Worked case: `/Game/__MCPTests/Laser` (`LaserJet.gcshape`, `M_LaserJet`, `BP_LaserDemo`).
+
 The worked example is the fireball spell.
+
+## What the courses teach
+
+What real-time effects courses agree on, to apply before writing an effect's stack table:
+- **Every course splits an effect into named phases** (wind-up or anticipation, body or climax, impact or
+  dissipation), and each phase is its own system, chained so gameplay can retime it without opening Niagara.
+- **A laser course is taught as mesh, core, shell, decoration**, the same order as our beam kit.
+- **A hit impact course** builds flash, noise, ring, flame ring, spark burst, lingering sparks and glow, then
+  optimises and adds lights.
+- **Impact frames:** a 1-2 frame white or desaturated overlay, then an inverted frame, plus a brief freeze of the
+  target.
+- **One noise drives both the distortion and the dissolve**, so they stay in step.
+
+**Epic's own numbers worth starting from:**
+- **Lightning or electric beam:** burst 35, life 0.2. Loop 0.1-0.2 s, re-rolled each loop. Curve tension 0.5. Jitter
+  amount 15 with delay -0.01; a positive delay lets the smooth arc show through.
+- **Smoke deltas:**
+  - dark smoke: rate 25, colour 0.2-0.5, life 3-5;
+  - steam: rate 30, white, size 100-200, life 3-7, drag 0.8.
+- **Footstep dust:**
+  - 10 mesh blobs, life 0.4-0.6, drag 8, rising 200;
+  - eroded by a curve;
+  - fired by a foot-plant notify.
+- **Flipbook Baker:** 8x8 in 1024 (128 px tiles) at 30 fps. Emissive = RGB / A, because the bake is premultiplied.
+- **Niagara Fluids explosion:**
+  - 300x300x600 world at resolution 300, dissipation 3.0/1.5/0.8;
+  - turn on Heterogeneous Volumes;
+  - 2D gas for games, 3D for hero shots and bakes.
+- **Performance:**
+  - Many instances of one system is the usual cost. Fix it with user parameters, array data interfaces, then Data
+    Channels.
+  - Overdraw coverage of 7 or more is the warning level.
+  - Off-screen systems tick until culled.
+
+**Patterns from the sci-fi, magic and environment notes:**
+- **Shield hit:** a ripple from the hit point written into the material (speed 1000, width 6 as defaults).
+- **Hologram:** fresnel plus a flicker of 0.6-1.0 at about 10 Hz.
+- **Dissolve:** one dissolve-amount function, with edge motes spawned from the same mask.
+- **Bullet tracers:** draw the whole beam at once and fade it with a fast panning texture, never one beam per shot.
+- **Fog:** four levels: height fog, cards, volume material, VDB.
+- **Character hit flash and death fade** live in the character's master material, always available.
+
+**Fundamentals (the order the courses teach: gameplay, shape, value, colour, timing):**
+- **What it reads as.** The effect first says what happened and where; spectacle comes second.
+- **Shape before detail.** One dominant silhouette that still reads blurred.
+- **Hierarchy.**
+  - One primary element: brightest, sharpest, most opaque. Everything else is dimmer, softer and smaller.
+  - Spend the brightest value once, on the flash. Paint the body in mid-values, never pure white or pure black.
+- **Value before colour.** Judge it in grey first.
+- **One dominant hue.** Its complement only as a small, desaturated accent.
+- **Timing before texture.** Block the timing in plain grey shapes first; do not polish before the timing works.
+  - Peak in the first quarter of the life, then fade in stages.
+  - Cut anything that outlives its job.
+- **Layer by scale.** A big, slow form; medium detail; tiny, few sparks. Secondaries inherit the parent's velocity
+  and wait a beat after the hit.
+- **Noise does not fix a weak form.** More layers, more curl or more contrast won't save it.
+- **Bloom turns emissive white.** Keep emissive moderate, paint the glow's falloff, and choose the tone mapper on
+  purpose.
+- **Light the world** with a short-lived point light, and judge from the gameplay camera in the lit level.
+- **Study the reference frame by frame.** Write down its shape, colour and timing before building.
+- **Critique per layer:** the layer, the symptom, one fix. Readability and overdraw come last.
+
+**Toolbox (when to use what):**
+- **Dissolve:**
+  - `smoothstep` on a grey progression map, the driver remapped to [-feather, 1+feather].
+  - The map is imported linear.
+  - A dynamic parameter drives it.
+- **Rich motion on few particles:** 3-4 multiplied scrolling noises at power-of-two scales (0.25-2), each particle
+  with its own offset and speed. Diablo 3 did it with 7 particles.
+- **Wobble:** noise added into the panner UVs.
+- **Swirl:** polar coordinates on a disc. Fix the seam with tex2Dgrad.
+- **Edges:** an inverse fresnel for the glow; DepthFade and camera fade for the soft edges.
+- **Colour:** a grey mask through a gradient map (painted by pros) times particle colour.
+- **Heat haze:** refraction with panned normals, kept to small screen areas.
+- **Flipbooks:**
+  - SubUV blending, better with motion vectors (64 interpolated frames replaced 120).
+  - Motion vectors import linear.
+  - Lit smoke packs TLRB into two RGBA sheets.
+- **Shells and tornadoes:** mesh-renderer cones or tori with a panning erosion material. World position offset
+  does not follow the Niagara mesh scale, so multiply it by ObjectScale.
+- **Spawning from another emitter:** use the attribute reader. Events are CPU-only.
+- **Trails and beams:** ribbons with tiling-distance UVs.
+- **Budget:**
+  - Fixed bounds, no warm-up, bursts spread over frames, merged emitters.
+  - Flag a system above 0.5 ms GPU. A 512x512 Grid2D sim runs under 1 ms.
+
+**Across all effect types:**
+- A named effect is 3-18 emitters (a campfire breakdown: 14), never one.
+- A fast first layer and a slow tail. A flash lasts 1-3 frames, a ring grows fast then lingers, sparks live 0.2-0.7 s,
+  smoke 2-3 s.
+- One shared timing source (one delay value, or one core sequence the other layers follow).
+- Colour and glow in the material, so one grey sheet can be re-tinted: particle colour, or a ramp on emissive.
+- Variation by data (per-surface impact tables), not by new systems.
+- Contrast in motion: expanding against shrinking, fast against slow, a bright core against dark smoke.
+- Meshes for shells and rings, sprites for bursts, flipbooks only where volume matters.
+- Aftermath (decals, lingering smoke, dust) is a real layer.
+- **Dust is not a live gas grid.** A live Grid3D dust at game resolution reads as a dark slab or as pellet dots. Pros bake a
+  high-resolution sim into a lit flipbook and play it on sprites, and add a separate layer of coarse grit that visibly falls.
+  Fine dust hangs. Epic's own `Grid3D_Gas_DustExplosion` needs 256 cells and 40,000 tiny sources with gentle forces to
+  read.
+- The usual mistakes: one repeated texture, no breakup, alpha-fade instead of dissipation, flat cards seen edge-on,
+  clutter, over-bright additive.
+
+**Realism (the owner wants realistic, never cartoon):**
+- A hero effect starts from a simulation or real footage, not hand-made noise. Use several scales of it, never one
+  flipbook repeated everywhere.
+- Real fire is faster and flickers more than simulation defaults.
+- Fire colour comes from temperature through a blackbody ramp in HDR, with translucent blending: additive washes out
+  the dark reds.
+- Smoke needs light data (six-way or four-direction lightmaps, or normal-lit sprites) and should receive world light
+  and shadow.
+- A few particle lights let the effect light the world.
+- Sparks are HDR and stretched by velocity, with gravity, drag and bounce. Epic's values: gravity -4500, drag 1.7,
+  restitution 0.4, life 0.2-0.7 s.
+- Heat distortion is one large, subtle, panning-noise card.
+- The camera sells the rest: shake, motion blur, bloom, exposure, then sound.
+- Live 3D fluids are for hero shots. Gameplay effects bake to flipbooks or volumes, and you measure first: one report
+  is about 6 ms for a cached gas sim.
+
+**Tension with step 3 above:** our sheets come from image generation. For a realistic hero effect, prefer a simulated
+sheet (Niagara Fluids baked to a flipbook, see the Fluids section) or real footage, and keep image generation for
+secondary layers.
 
 ## You want → write
 
@@ -65,6 +205,8 @@ is right.
 | a spark stretched along its motion | `sprite(Alignment=VelocityAligned, …)` with `` `Sprite Size Mode`=Non-Uniform `` and `` `Sprite Size`=(X=6.0,Y=50.0) ``, or `` `Random Non-Uniform` `` with `` `Sprite Size Min` `` and `` `Sprite Size Max` `` for streaks of varied length | `block:"emitters"` |
 | a burst thrown outward from a point, or sparks drawn in to it | SphereLocation V2 by its path, then ``module AddVelocityFromPoint(`Velocity Strength`=2000.0)`` in `particle_spawn`; a negative strength flies them inward. Then the forces and the solve step in `particle_update`. To start them on a shell rather than at the centre: ``SphereLocation(`Sphere Radius`=70.0, `Surface Only`=true, `Surface Only Band Thickness`=25.0)`` | `block:"emitters"` |
 | one extra particle at the start of an emitter that otherwise spawns at a rate (so a looping ball has a head from frame 0) | a second spawn line, ``module SpawnBurst_Instantaneous(Age=link(Emitter.LoopedAge), UseLoopCountLimit=true)``: it fires on the first loop only | `block:"emitters"` |
+| a beam between two points (a laser, a tether) | `module BeamEmitterSetup(`Beam End`=…, `Beam Start`=…)` and a `SpawnBurst_Instantaneous` in `emitter_update`; in `particle_spawn` **InitializeParticle first, then `SpawnBeam()` and `BeamWidth(…)`**: InitializeParticle after SpawnBeam puts every point back at the emitter origin and the ribbon draws nothing. Seen from behind (first person), draw the core as `ribbon(…, Shape=Tube, TubeSubdivisions=8)`: on the axis a flat ribbon collapses to a sliver and MultiPlane shows a star edge (laser test, 2 Dec). Fed world points from a Blueprint (`SetVariablePosition`), write `Absolute Beam End`=true: by default `Beam End` is an offset from `Beam Start`, so a beam starting away from the origin lands start-plus-end away and climbs off its target (2 Dec). Particles that flow along the beam spawn at the system, so move the Niagara component to the muzzle too. A beam that bends and stays pinned at both ends: `Use Beam Tangents`=true, with `Beam Start/End Tangent` linked to User vectors the Blueprint sets every tick. Keep the tangents sideways only. They scale with the beam's length: on a 4 m beam, 0.07 bends it about 20 cm and 0.3 whips it about 1.5 m. A forward part sends the curve past the hit, so the beam vanishes. `JitterPosition` on a flat ribbon folds it into an X wherever it bends toward the camera; `Shape=MultiPlane, MultiPlaneCount=3` holds it (laser test, 2 Dec). Renderer props are written in alphabetical order | `block:"emitters"`; `Docs/GC-LASER-DESTRUCTION-PLAN.md` A0 |
+| a THICK, SOLID beam (a laser jet, plasma, an energy ray) | reuse the beam kit: `SM_LaserTube` (a straight tube, Nanite off) with an instance of `M_LaserBeamLayer` per layer: core, shell and haze, as in `MI_LaserCore/Shell/Haze`. The material's fresnel follows the beam's axis, and its colour is `Tint × i^Ramp` (Ramp (1, 1.5, 2.5) drops blue then green for orange; swap the channels for blue). `Grain`, `Erode`, `Tiles`, `Pan`, `WaveAmp` and `Seed` set the life. A Blueprint places the core at the muzzle, aims it with `MakeRotFromZ(hit - muzzle)` and scales Z to the distance/100; the shell and haze are its children at 1.7x and 3x | `/Game/__MCPTests/Laser`, Docs/GC-LASER-DESTRUCTION-PLAN.md A4 |
 | a light that flashes with the effect or travels with it | `light(bUseInverseSquaredFalloff=false)` in `renderers` and `set(Particles.LightRadius=900.0)` in `particle_spawn`; its colour is the particle's colour and its pulse a `ScaleColor` curve. An asset preview has nothing to light: judge it over a floor and a wall | `block:"emitters"` |
 | a spell's phases fired in order (cast, then the projectile, then the impact where it hits) | an Actor Blueprint: `KismetSystemLibrary:Delay`, `NiagaraFunctionLibrary:SpawnSystemAtLocation`, `SpawnActorFromClass` for the projectile, and at the hit `MovementComponent:StopMovementImmediately`, `ActorComponent:Deactivate` on its Niagara component (the trail in the air finishes instead of vanishing) and `Actor:SetLifeSpan`. Render that Blueprint with `gc_render`, `simulate:true` and `at:` in each view: delays, spawned actors and spawned systems all run | [AUTHORING.md](AUTHORING.md), [TOOLS.md](TOOLS.md) |
 | part of a running effect switched off by the game at one instant (a fireball's head, halo and light at the hit, while its tail finishes) | a user parameter, `User.HeadScale: Vector3f = (X=1.0,Y=1.0,Z=1.0)`, read in `particle_update` of those emitters by ``module ScaleColor(`Color Value To Scale`=link(Particles.Color), `Scale RGB`=link(User.HeadScale))``, and set to zero from the Blueprint with `NiagaraComponent:SetVariableVec3(InVariableName="User.HeadScale", …)` before `Deactivate`. `Scale RGB` is a vector: a float parameter cannot link to it. Deactivate alone lets every particle live out its life, so the head sat under the explosion | `block:"user_parameters"` |
@@ -81,6 +223,7 @@ is right.
 | edit the fire or smoke of a Fluids template (`Grid3D_Gas_Fire`, `_Smoke`, ...) | duplicate the template system (`gc_asset mode:"duplicate"`), then write the gas emitter's module lines in `emitters { }` like any other emitter; `User.WorldSpaceSize` and `User.ResolutionMaxAxis` size the box and the detail | `block:"emitters"`, `block:"user_parameters"`; "Niagara Fluids" below |
 | bake a Fluids sim with Sim Caching | `gc_apply create:true` of a `niagara_sim_cache` with a `capture { System = obj'…' Seconds … FrameRate … }` block; a long one `wait:0`, collected with `unreal_info include:["tasks"]` | `gc_describe kind:"niagara_sim_cache"`, `block:"capture"` |
 | to play a cache back | `SetSimCache` on the Niagara component from a graph (BeginPlay), or a Sequencer cache track. A saved level or Blueprint property cannot hold the cache: the component's property is transient | `gc_describe kind:"niagara_sim_cache"`; "Niagara Fluids" below |
+| a flipbook baked from a Niagara system (Fluids dust or smoke, a puff, an impact) | `gc_render` of the system with `background:"transparent"`, one view on a time span (`at`, `to`, `count:64`, `sheet:true`) and a fixed camera (`camera:{azimuth, elevation, projection:"orthographic", ortho_width, exposure}`, exposure in stops); the span's sheet is the atlas: straight-alpha sRGB, tiles in reading order, and the reply's `transparent.atlas` gives the columns and rows. `gc_import` it to a NEW texture path, then play it with `SubImageSize` and the V2 SubUV module | `gc_render {"help":"background"}`; [FLIPBOOKS.md](FLIPBOOKS.md#bake-it-from-a-niagara-system) |
 | to see Niagara in a level render | `gc_render` of the level with `simulate:true` and `at:<seconds of warm-up>`: the open level's active Niagara components are advanced and the result carries `effects_warmed_up`. Without `simulate` they are not ticked and the render says so | `gc_render {"help":"simulate"}` |
 | an emitter removed from a system | `delete <EmitterName>` as its own line in `emitters { }` (leaving it out is still refused; `[enabled=false]` keeps it but off) | `block:"emitters"` |
 | a value computed from others (up + wind x k) | ``set(Particles.Color=dynamic(Add_Vector, A=…, B=…))``: `dynamic(<Name>, <Input>=<value>, …)` carries the dynamic input's own inputs, spelled as a module's are, and may nest | `block:"emitters"` |
@@ -103,8 +246,7 @@ layer, what draws it, whether it loops or plays once, when it starts, how long i
   then the fallout: smoke rising, embers falling, a scorch, lingering flames, seen for seconds.
 - **Time it fast in, slow out.** The flash is 2-3 frames and the brightest thing in the effect; the
   shockwave fires first; the explosion follows 2-3 frames after the flash; sparks die soon after the
-  ring; smoke starts early and outlives everything. Sources and the full table: repository
-  `Docs/Research/spell-vfx-layering-and-timing.md`.
+  ring; smoke starts early and outlives everything.
 - **Each layer is its own emitter,** so its lifetime, loop, blend and sort are its own: fire is
   additive, smoke is translucent, and each part reads alone before it is stacked.
 - **One sheet can serve several layers.** The fireball fixture's one-shot explosion sheet is the

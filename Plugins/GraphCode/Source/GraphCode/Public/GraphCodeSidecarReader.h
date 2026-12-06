@@ -103,6 +103,10 @@ struct GRAPHCODE_API FGraphCodeParsedDocument
 	FString GroomSource;
 	FString GroomProgram;
 
+	/** The `garment:` line — the `.gcgarment` that built a Chaos Cloth Asset. Read, never applied. */
+	FString GarmentSource;
+	FString GarmentProgram;
+
 	/**
 	 * What an ABSENT property line means, when the document says. Empty for every kind but `level`.
 	 *

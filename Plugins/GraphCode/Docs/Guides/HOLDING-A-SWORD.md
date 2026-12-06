@@ -5,6 +5,8 @@ Everything below is grammar the published build accepted when the PresetSlash ke
 What is not shipped says "not available yet".
 Route: [GCMOVE.md](GCMOVE.md) -> [HANDS.md](HANDS.md) "Holding on a MetaHuman body" -> this recipe.*
 
+**A sword cut is always written on this route, never with generated motion.** A generated cut ([GENERATED-MOTION.md](GENERATED-MOTION.md)) does not read as a slash, and a generator has no sword in it, so author the grip, the poses and the timing by hand as below.
+
 Measured on the BlueEdge MetaHuman sword body, right hand. Copy [Examples/SwordGrip/SwordGrip.gcmove](../Examples/SwordGrip/SwordGrip.gcmove) into your file; the
 shipped working example is `Content/GraphCodeExamples/PresetSlash_20261118/PresetSlash_Keys.gcmove`.
 

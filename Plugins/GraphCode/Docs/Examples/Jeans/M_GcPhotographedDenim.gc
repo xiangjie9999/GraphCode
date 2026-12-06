@@ -1,0 +1,65 @@
+gc 1  kind:material  asset:/Game/GraphCodeExamples/Garment/Jeans/M_GcPhotographedDenim
+parent: /Script/Engine.Material
+
+# Create this optional material with gc_apply and assign an instance to the denim surface.
+# Bind DenimBaseColor, DenimRoughness and DenimNormal to the original Denim Fabric 06 maps
+# at a 25.4 cm repeat. Bind WornDenimColor to the Denim Fabric 02 diffuse at a 10 cm repeat.
+# Import both diffuse maps as sRGB, roughness as linear and the DirectX normal as a normal map.
+# Fabric 06 was photographed by Greg Zaal and processed by Rico Cilliers. Fabric 02
+# was photographed by Rob Tuytel. Both scans are available under CC0 from Poly Haven.
+# https://polyhaven.com/a/denim_fabric_06
+# https://polyhaven.com/a/denmin_fabric_02
+#
+# Finish the garment before painting its vertex alpha. Clear alpha on the open cloth, paint
+# a soft low-weight falloff from the thigh tops into the knees, and place higher, narrow,
+# tapered weights on the actual lap and rear-knee fold crests. Use a mesh with enough vertices
+# to hold the narrowest mark. Keep UV0 at the garment's physical weave scale. The stitch
+# function reads the garment's own packed UV2 and receives the colour after the wear blend.
+# Set WearLayerEnabled to 1 after applying the scan textures and painting the alpha.
+
+settings {
+  bUsedWithClothing = true
+  bUsedWithGeometryCache = true
+  bUsedWithSkeletalMesh = true
+}
+
+graph {
+  n0 = TextureCoordinate()
+  n1 = ScalarParameter() [DefaultValue=25.4, ParameterName=BaseTileCm, SliderMin=0.1]
+  n2 = Max(in0=n1.out0) [ConstB=0.1, link0.name="A"]
+  n3 = Divide(in1=n2.out0) [ConstA=100.0, link1.name="B"]
+  n4 = Multiply(in0=n0.out0, in1=n3.out0) [link0.name="A", link1.name="B"]
+  n5 = TextureSampleParameter2D(in0=n4.out0) [ParameterName=DenimBaseColor, Texture=obj'/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture', link0.name="Coordinates"]
+  n6 = TextureSampleParameter2D(in0=n4.out0) [ParameterName=DenimRoughness, SamplerType=SAMPLERTYPE_Masks, Texture=obj'/Engine/EngineMaterials/DefaultDiffuse_TC_Masks.DefaultDiffuse_TC_Masks', link0.name="Coordinates"]
+  n7 = TextureSampleParameter2D(in0=n4.out0) [ParameterName=DenimNormal, SamplerType=SAMPLERTYPE_Normal, Texture=obj'/Engine/EngineMaterials/FlatNormal.FlatNormal', link0.name="Coordinates"]
+  n8 = VectorParameter() [DefaultValue=(R=0.17,G=0.255,B=0.47,A=1.0), ParameterName=BaseIndigoGrade]
+  n9 = Multiply(in0=n5.out0.rgb, in1=n8.out0.rgb) [link0.name="A", link1.name="B"]
+  n10 = LinearInterpolate(in0=n6.out0.r) [ConstB=1.0, ConstAlpha=0.45, link0.name="A"]
+  n11 = ScalarParameter() [DefaultValue=10.0, ParameterName=WornTileCm, SliderMin=0.1]
+  n12 = Max(in0=n11.out0) [ConstB=0.1, link0.name="A"]
+  n13 = Divide(in1=n12.out0) [ConstA=100.0, link1.name="B"]
+  n14 = Multiply(in0=n0.out0, in1=n13.out0) [link0.name="A", link1.name="B"]
+  n15 = TextureSampleParameter2D(in0=n14.out0) [ParameterName=WornDenimColor, Texture=obj'/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture', link0.name="Coordinates"]
+  n16 = ScalarParameter() [DefaultValue=0.6, ParameterName=WornDesaturation, SliderMin=0.0, SliderMax=1.0]
+  n17 = Saturate(in0=n16.out0) [link0.name="Input"]
+  n18 = Desaturation(in0=n15.out0.rgb, in1=n17.out0) [link0.name="Input", link1.name="Fraction"]
+  n19 = VectorParameter() [DefaultValue=(R=1.53,G=2.11,B=2.51,A=1.0), ParameterName=WornIndigoGrade]
+  n20 = Multiply(in0=n18.out0, in1=n19.out0.rgb) [link0.name="A", link1.name="B"]
+  n21 = VertexColor()
+  n22 = ScalarParameter() [DefaultValue=0.0, ParameterName=WearLayerEnabled, SliderMin=0.0, SliderMax=1.0]
+  n23 = Multiply(in0=n21.out4, in1=n22.out0) [link0.name="A", link1.name="B"]
+  n24 = Saturate(in0=n23.out0) [link0.name="Input"]
+  n25 = LinearInterpolate(in0=n9.out0, in1=n20.out0, in2=n24.out0) [link0.name="A", link1.name="B", link2.name="Alpha"]
+  n26 = MaterialFunctionCall /Game/GraphCode/Garment/MF_GcStitches.MF_GcStitches(BaseColor=n25.out0, Normal=n7.out0, Roughness=n10.out0)
+  n27 = ScalarParameter() [DefaultValue=1.0, ParameterName=StitchEnabled, SliderMin=0.0, SliderMax=1.0]
+  n28 = Saturate(in0=n27.out0) [link0.name="Input"]
+  n29 = LinearInterpolate(in0=n25.out0, in1=n26.out0, in2=n28.out0) [link0.name="A", link1.name="B", link2.name="Alpha"]
+  n30 = LinearInterpolate(in0=n7.out0, in1=n26.out1, in2=n28.out0) [link0.name="A", link1.name="B", link2.name="Alpha"]
+  n31 = LinearInterpolate(in0=n10.out0, in1=n26.out2, in2=n28.out0) [link0.name="A", link1.name="B", link2.name="Alpha"]
+  n32 = LinearInterpolate(in1=n26.out3, in2=n28.out0) [ConstA=1.0, link1.name="B", link2.name="Alpha"]
+  n33 = Constant() [R=0.25]
+  result = MaterialResult(BaseColor=n29.out0, Normal=n30.out0, Roughness=n31.out0, AmbientOcclusion=n32.out0, Specular=n33.out0)
+}
+
+comments {
+}

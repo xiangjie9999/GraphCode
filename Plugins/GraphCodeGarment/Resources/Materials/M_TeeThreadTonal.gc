@@ -1,0 +1,9 @@
+gc 1 kind:material asset:/Game/GraphCode/Garment/M_TeeThreadTonal
+parent: /Script/Engine.Material
+
+# Tonal tee thread: the jersey's own charcoal, as the photographed tee's stitching reads (claude/clothing-opus2, 4 Dec).
+graph {
+  n0 = Constant3Vector() [Constant=(R=0.105,G=0.095,B=0.125,A=1.0)]
+  n1 = Constant() [R=0.6]
+  result = MaterialResult(BaseColor=n0.out0, Roughness=n1.out0)
+}

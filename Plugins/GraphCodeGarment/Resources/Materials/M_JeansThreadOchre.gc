@@ -1,0 +1,8 @@
+gc 1 kind:material asset:/Game/GraphCode/Garment/M_JeansThreadOchre
+parent: /Script/Engine.Material
+
+graph {
+  n0 = Constant3Vector() [Constant=(R=0.623960,G=0.300544,B=0.097587,A=1.0)]
+  n1 = Constant() [R=0.45]
+  result = MaterialResult(BaseColor=n0.out0, Roughness=n1.out0)
+}

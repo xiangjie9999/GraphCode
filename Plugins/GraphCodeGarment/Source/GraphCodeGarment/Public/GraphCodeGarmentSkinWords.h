@@ -40,8 +40,9 @@ struct FGcGarmentSkinWords
 
 	/**
 	 * `blend=off` (W3b, 1 Dec): keep the copied weights where they tear. Unwritten, every weighted garment has its weight seams blended
-	 * (`FGcGarmentSkinSeam`, Private/GraphCodeGarmentSkinSeam.h): an edge changing by more than 0.3 has the cloth within 4 cm of it solved
-	 * again from either side. Measured (w3b-skin-seams.md): a fitted tee's armpits 0.87/0.90 -> 0.19/0.22, edges over half 104 -> 0.
+	 * (`FGcGarmentSkinSeam`, Private/GraphCodeGarmentSkinSeam.h): an edge changing by more than 0.3 has the cloth around it solved again from
+	 * either side, as far as its jump needs (1.5-4 cm since 2 Dec, A''; W3b's flat 4 cm where that is no better). Measured (w3b-skin-seams.md):
+	 * a fitted tee's armpits 0.87/0.90 -> 0.19/0.22, edges over half 104 -> 0.
 	 */
 	bool bNoBlend = false;
 

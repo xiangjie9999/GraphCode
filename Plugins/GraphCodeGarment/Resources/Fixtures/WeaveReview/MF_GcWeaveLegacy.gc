@@ -1,0 +1,26 @@
+gc 1  kind:material_function  asset:/Game/GraphCode/Garment/MF_GcWeave
+parent: /Script/Engine.MaterialFunction
+
+settings {
+  bExposeToLibrary = true
+  Description = "A woven cloth\'s two yarns and its lost relief (GC-GARMENT-FABRIC-LOOK-PLAN.md section 3.5, 16 Nov). Put between a fabric material\'s colour and roughness and MF_GcStitches: the warp\'s colour, the roughness and the weave tile\'s UV in; the colour with the weft mixed in by WeaveMask\'s R, and the roughness widened by the slope variance the weave\'s mips lost (WeaveMask\'s G holds one less it: roughness = (r^4 + 1 - G)^(1/4), Toksvig) out. WeaveMask and WeftColour arrive from the garment builder; the white default draws the warp\'s colour and the roughness unchanged."
+}
+
+graph {
+  n0 = FunctionInput() [bUsePreviewValueAsDefault=true, Id=192C76046DE94D76AB9C3D79632A862D, InputName=BaseColor, PreviewValue=(X=0.45,Y=0.45,Z=0.45,W=0.0)]
+  n1 = FunctionOutput(in0=n12.out0) [Id=54C876B1B7B5499FB595C157656D2A99, OutputName=BaseColor, link0.name="None"]
+  n2 = FunctionInput() [bUsePreviewValueAsDefault=true, Id=E7C4C321698145BDBABF49A6A6B9E728, InputName=Roughness, InputType=FunctionInput_Scalar, PreviewValue=(X=0.8,Y=0.0,Z=0.0,W=0.0), SortPriority=1]
+  n3 = FunctionOutput(in0=n10.out0) [Id=988CC030E51B4A66ABBBD1DA809D2746, OutputName=Roughness, SortPriority=1, link0.name="None"]
+  n4 = Power(in0=n2.out0) [ConstExponent=4.0, link0.name="Base"]
+  n5 = FunctionInput() [Id=03526B23653B4BEBA069CC5C4326F7EB, InputName=Coordinates, InputType=FunctionInput_Vector2, SortPriority=2]
+  n6 = TextureSampleParameter2D(in0=n5.out0) [ParameterName=WeaveMask, SamplerType=SAMPLERTYPE_LinearColor, Texture=obj'/Game/GraphCode/Garment/T_GcWeaveMaskWhite.T_GcWeaveMaskWhite', link0.name="Coordinates"]
+  n7 = OneMinus(in0=n6.out0.g) [link0.name="Input"]
+  n8 = Add(in0=n4.out0, in1=n7.out0) [link0.name="A", link1.name="B"]
+  n9 = Power(in0=n8.out0) [ConstExponent=0.25, link0.name="Base"]
+  n10 = Saturate(in0=n9.out0) [link0.name="Input"]
+  n11 = VectorParameter() [DefaultValue=(R=0.45,G=0.45,B=0.45,A=1.0), ParameterName=WeftColour]
+  n12 = LinearInterpolate(in0=n11.out0.rgb, in1=n0.out0, in2=n6.out0.r) [link0.name="A", link1.name="B", link2.name="Alpha"]
+}
+
+comments {
+}

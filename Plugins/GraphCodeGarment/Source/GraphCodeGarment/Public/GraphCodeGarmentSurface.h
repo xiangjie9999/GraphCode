@@ -65,6 +65,12 @@ struct GRAPHCODEGARMENT_API FGcGarmentPartPoint
 	FVector MadeFacing = FVector::ZeroVector;
 };
 
+/** Identity of a ring where separately laid grids continue as one cloth. Its sides retain the same identity through the hang. */
+struct FGcGarmentUVContinuation
+{
+	FString Ring;
+};
+
 /**
  * One piece of a garment: lines of cloth side by side, each from one of its rings to another, every
  * line in the same number of stations. Neighbouring panels meet on a line both hold, point for point.
@@ -117,6 +123,14 @@ struct GRAPHCODEGARMENT_API FGcGarmentPanel
 
 	/** The author's chart this cloth is laid flat in (`uv()`, `FGcGarmentBuiltSurface::UVCharts`); INDEX_NONE: its own, 100 cm a tile. */
 	int32 UVChart = INDEX_NONE;
+
+	/** An uncut continuation of the drawn cloth at the first or last station. Sewn rings and added pieces have their own chart. */
+	struct FUVEnd
+	{
+		TSharedPtr<const FGcGarmentUVContinuation> Continuation;
+		bool bBeforeRing = false;
+	};
+	FUVEnd UVEnds[2];
 
 	/** By line (as `Lines`): 1 where the line is cloth tucked under the face before it - a pleat's cloth folded under and coming back
 	 *  (`match(..., pleat())`) - which rides on that face in the hang, as a fold()ed layer does (the user, 21 Oct: "Every fold rides"); 2 under
@@ -211,7 +225,10 @@ struct GRAPHCODEGARMENT_API FGcGarmentPanel
 
 	/**
 	 * A cut across its lines (`FGcGarmentAcross`, Private/GraphCodeGarmentCutAcross.h, the third route of reports/cut-across-lattice-routes-15nov.md):
-	 * `WeldSheet` splits the cells it crosses, the lattice itself unchanged. Null on every panel today: only the CutAcross test sets it (slice 1).
+	 * `WeldSheet` splits the cells it crosses, the lattice itself unchanged. A take-out (`FGcGarmentAcross::TakeOut`) leaves one side out at the
+	 * lay, and each of its written lines is an edge of the cloth by name (`FGcGarmentOpenEdge::AcrossRun`). Null on every panel a garment builds
+	 * today: the CutAcross specs set it, and the experiment's opt-in (gc.Garment.Experiment.AcrossOpen) supplies one where it is null, until
+	 * `cut()` makes it (cut-part-way-design.md S5).
 	 */
 	TSharedPtr<const FGcGarmentAcross> Across;
 };
@@ -284,6 +301,8 @@ struct GRAPHCODEGARMENT_API FGcGarmentStitchPath
 	int32 Faces = 1;
 
 	bool bClosed = false;
+	/** A row sewn through both sides of a pressed lap uses the upper layer on the outside. */
+	bool bThroughPressedLap = false;
 
 	/** From one needle hole to the next, adjusted on a closed path so a whole number of stitches goes round. */
 	double EveryCm = 0.3;
@@ -538,6 +557,11 @@ struct GRAPHCODEGARMENT_API FGcGarmentOpenEdge
 	/** A side of a cut through a free mesh (the one piece): its points in order along the cut, indices into the panel's one line. Set, it is
 	 *  the edge, and `Line` is not read. */
 	TArray<int32> Points;
+
+	/** A line of a take-out cut across a lattice panel (`FGcGarmentPanel::Across` with `TakeOut`, cut-part-way-design.md §4.8): its index in
+	 *  the record's `Runs`, read in written order from the line's own first place, the cloth beside each point on the side that stays. Set,
+	 *  it is the edge, and `Line`, `bLast`, `From`, `To` and `Points` are not read. */
+	int32 AcrossRun = INDEX_NONE;
 };
 
 /**

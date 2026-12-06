@@ -6,8 +6,10 @@ routes here.*
 GraphCode Garment makes clothing and armour fitted to a named body from a text recipe, a
 `.gcgarment` file. The build turns the recipe into a static mesh, a skinned mesh on the body's
 skeleton, simulated cloth or a MetaHuman outfit. Use it when you need to revise the clothing (a
-longer sleeve, another neckline, a wider hem); for a fixed design, use an existing mesh. The recipe
-is the source; the built mesh is a result to inspect.
+longer sleeve, another neckline, a wider hem). For a fixed design you already have as a mesh (a
+bought tee, a glove), wear it instead: `mesh=` on a `garment()` fits it onto the body and keeps its own
+triangles, UVs and materials ([GARMENT-IMPORTED-MESH.md](GARMENT-IMPORTED-MESH.md)). The recipe is the source;
+the built mesh is a result to inspect.
 
 This guide gives decisions and workflow, not the grammar. Ask the tools for the grammar:
 `gc_describe kind:"garment"`, then `gc_apply` and `gc_render` with `{ "help": true }`. If this guide
@@ -81,7 +83,8 @@ drawn).
 This guide is the entry guide. Sewn-on pieces, edge finishes, straps and press direction are in
 [GARMENT-PIECES-AND-EDGES.md](GARMENT-PIECES-AND-EDGES.md). The game cloth's solver words on
 `hang()`, a hem held up while the garment hangs, and curtains are in
-[GARMENT-HANG-AND-CURTAINS.md](GARMENT-HANG-AND-CURTAINS.md). Armour is [below](#armour-is-a-garment).
+[GARMENT-HANG-AND-CURTAINS.md](GARMENT-HANG-AND-CURTAINS.md). A ready-made clothing mesh worn by a body
+(`mesh=`, sleeves by their own pair, `loose=`) is [GARMENT-IMPORTED-MESH.md](GARMENT-IMPORTED-MESH.md). Armour is [below](#armour-is-a-garment).
 A wrap skirt, band, ties and hem are under [A skirt: wrap, band, ties, hem](#a-skirt-wrap-band-ties-hem).
 Simulated cloth, skinned weights, a garment's own swinging bones and walking in a skinned garment are
 under [Fit, skinning and collision](#fit-skinning-and-collision-are-different-claims). How a fabric
@@ -116,6 +119,7 @@ description (`gc_describe kind:"garment"`) and a row disagree, the description i
 | a leg or sleeve cut longer than the body, stacking above the cuff that grips it | `length($Knee_R, $Ankle_R, 1.75cm)` below `construct()`, in the block whose rings it names | [cloth cut longer](#cloth-cut-longer-than-the-body-lengtha-b-cm) |
 | the game cloth's solver, said in the recipe | `hang(from=$Hips, damping=5%, local_damping=30%, iterations=12, substeps=4, ccd, self=0.6cm, repair)`; `spacing=1.25cm` for finer simulated points | [solver words](GARMENT-HANG-AND-CURTAINS.md#hangs-solver-words-the-game-cloth-said-in-the-recipe) |
 | a skirt or any garment fitted on a MetaHuman | `mesh:` naming the MetaHuman character asset, not its assembled body mesh | [step 3](#3-inspect-and-measure-the-real-body) |
+| a ready-made clothing mesh (a bought tee, jeans, a glove) worn by the body, keeping its own triangles, UVs and materials | point at one loop on its outer surface for each body ring (three or more points each, front first), then `Tee = garment($Neck, $Hem, mesh=(/Game/Imported/SM_Tee, $Collar, $HemLoop), loose=40%)`; `loose=` is 0% (rests on the body) to 100% (matched ring to ring); each sleeve its own pair, `add($SleeveL)`; through a knee or an elbow, a middle ring and its loop (`garment($Thigh, $Knee, $Ankle, mesh=(..., $ThighLoop, $KneeLoop, $HemLoop))`) | [wear a clothing mesh](GARMENT-IMPORTED-MESH.md) |
 | a tee pulled up a little, with creases: a hem lifted and held there while it hangs | `HemUp = ring((0, 10.2, 94.5), level) { expand(0.26) }`, then `settle() { guide($Hem, $HemUp) }`: the whole hem is taken to the ring and held, its spare cloth folding on its own; held all round, so it gathers into a band (a lift at a few points is not supported) | [the recipe](GARMENT-HANG-AND-CURTAINS.md#a-tee-pulled-up-a-little-with-creases) |
 | a ring standing off the body, or a level ring | points typed on the skin, then `expand(1.5)` or `expand((0.93, 2.54))`; for a level ring every point at one height | [step 3](#3-inspect-and-measure-the-real-body) |
 | a waist ring that follows the body's own curve, for bare skin | `Waist = ring((0, 12.8, 110.2), (-1, -4.8, 110.1)) { expand(0.4cm, follow) }` | [a waist that follows the body](#a-waist-that-follows-the-body) |
@@ -199,7 +203,7 @@ existing and imported source content.
 | Body mesh | The surface and, when present, skeleton the clothing is authored against. It is an input and is not modified. |
 | `.gcgarment` | The revisable construction source: body-relative rings, pieces, fit and build choices. |
 | Built garment mesh | A generated Unreal result. It can be rendered and inspected, but its vertices cannot reconstruct the recipe that made them. |
-| Imported clothing mesh | Existing fixed content. Importing or fitting it does not turn it into a parametric `.gcgarment` design. Keep its original source and licence. |
+| Imported clothing mesh | Existing fixed content. Importing or fitting it does not turn it into a parametric `.gcgarment` design. Keep its original source and licence. `mesh=` on a `garment()` wears one on a body ([how](GARMENT-IMPORTED-MESH.md)). |
 | `.gchuman` | A person's identity and body-generation intent. It does not own the wardrobe. |
 | MetaHuman character | A character asset that can wear generated wardrobe items and supply a refittable outfit body. |
 
