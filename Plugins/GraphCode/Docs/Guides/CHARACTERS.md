@@ -382,7 +382,8 @@ For a MetaHuman, the shipped [FaceExpressions adapter](FACE-EXPRESSIONS.md) supp
 and `jaw_open` controls over seven native Face curves. Use it through `controls:` on a `part:Face` clip and
 `drive(smile, by=$Profile)`; no new expression verb or curve-name discovery is needed for that starting set.
 Other expressions need calibrated controls of their own. A generic curve name is useful only when the selected
-face system consumes it; this example does not define arbitrary-face transfer or speech/expression blending.
+face system consumes it; this example does not define arbitrary-face transfer. An expression layers over speech when its `drive()` lines
+are written inside the `clip(speech=...)` body ([layer an expression over speech](FACE-EXPRESSIONS.md#layer-an-expression-over-speech)).
 
 ### 8.3 IK and contact limits
 
@@ -628,7 +629,8 @@ Do not promise these as shipped:
 
 Offline MetaHuman speech is implemented: a Face-part `.gcmove` can build `clip(speech=<SoundWave>)` through Epic's
 MetaHuman Animator. Follow [Speech in the hair-and-cloth guide](ANIMATION-HAIR-AND-CLOTH.md#speech) for the required products, mouth/full
-face modes, native playback and current timing limits. Its demonstrated face bake does not establish a measured
+face modes, native playback and current timing limits. A smile or a blink layers over that speech in the same clip
+([how](FACE-EXPRESSIONS.md#layer-an-expression-over-speech)). Its demonstrated face bake does not establish a measured
 audio/face clock in a packaged game. The coordinated Level Sequence audio-writing extension and stricter facial
 curve ownership/consumer checks remain separate work; do not infer them from this speech capability.
 

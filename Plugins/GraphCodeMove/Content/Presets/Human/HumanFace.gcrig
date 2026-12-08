@@ -15,8 +15,21 @@ controls {
   blink = control(curve.CTRL_expressions_eyeBlinkL=(0, 1), curve.CTRL_expressions_eyeBlinkR=(0, 1))
   eyes_wide = control(curve.CTRL_expressions_eyeWidenL=(0, 1), curve.CTRL_expressions_eyeWidenR=(0, 1))
   squint = control(curve.CTRL_expressions_eyeSquintInnerL=(0, 1), curve.CTRL_expressions_eyeSquintInnerR=(0, 1))
+  eyes_press = control(curve.CTRL_expressions_eyeLidPressL=(0, 1), curve.CTRL_expressions_eyeLidPressR=(0, 1))
+  # Where each eye looks, one control per eye and way (the suffix is the eye, not the way it turns), so the two eyes converge on a near place:
+  # aim($Gaze, at=$Place) in a face clip writes them (the build finds which turns which eye from the face itself).
+  eyes_look_left_l = control(curve.CTRL_expressions_eyeLookLeftL=(0, 1))
+  eyes_look_right_l = control(curve.CTRL_expressions_eyeLookRightL=(0, 1))
+  eyes_look_up_l = control(curve.CTRL_expressions_eyeLookUpL=(0, 1))
+  eyes_look_down_l = control(curve.CTRL_expressions_eyeLookDownL=(0, 1))
+  eyes_look_left_r = control(curve.CTRL_expressions_eyeLookLeftR=(0, 1))
+  eyes_look_right_r = control(curve.CTRL_expressions_eyeLookRightR=(0, 1))
+  eyes_look_up_r = control(curve.CTRL_expressions_eyeLookUpR=(0, 1))
+  eyes_look_down_r = control(curve.CTRL_expressions_eyeLookDownR=(0, 1))
   brows_raise = control(curve.CTRL_expressions_browRaiseInL=(0, 1), curve.CTRL_expressions_browRaiseInR=(0, 1), curve.CTRL_expressions_browRaiseOuterL=(0, 1), curve.CTRL_expressions_browRaiseOuterR=(0, 1))
   brows_down = control(curve.CTRL_expressions_browDownL=(0, 1), curve.CTRL_expressions_browDownR=(0, 1))
+  # browLateral draws the brows together toward the nose (the knit of a frown), not outward.
+  brows_knit = control(curve.CTRL_expressions_browLateralL=(0, 1), curve.CTRL_expressions_browLateralR=(0, 1))
   cheeks_raise = control(curve.CTRL_expressions_eyeCheekRaiseL=(0, 1), curve.CTRL_expressions_eyeCheekRaiseR=(0, 1))
   cheeks_puff = control(curve.CTRL_expressions_mouthCheekBlowL=(0, 1), curve.CTRL_expressions_mouthCheekBlowR=(0, 1))
 }

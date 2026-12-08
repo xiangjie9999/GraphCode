@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "suite": "GraphCode",
+  "version": "0.1.19",
+  "platform": "Win64",
+  "format": "tar.xz",
+  "engine": "5.7.4",
+  "engineBuildId": "47537391",
+  "products": [
+    "GraphCode",
+    "GraphCodePlay",
+    "GraphCodeMove",
+    "GraphCodeWorld",
+    "GraphCodeShape",
+    "GraphCodeRig",
+    "GraphCodeGroom",
+    "GraphCodeCoreExtension",
+    "GraphCodeGarment",
+    "GraphCodeIntegrate"
+  ],
+  "size": 144714632,
+  "sha256": "e20d57d1a0877810a23d2017145d6415c05a34d11d0dface7611dd7bedbc4774",
+  "files": 1255,
+  "parts": [
+    {
+      "index": 1,
+      "name": "part-001.bin",
+      "size": 50331648,
+      "sha256": "ee41d2062f4060a783e1cb6b981c515ec6de66a75e4b6e92a05dd6ad97221d2d"
+    },
+    {
+      "index": 2,
+      "name": "part-002.bin",
+      "size": 50331648,
+      "sha256": "05b9f0a7e1cb668866a62b3250c6da165b5e2e84efde1a74da25861efcd8c0d3"
+    },
+    {
+      "index": 3,
+      "name": "part-003.bin",
+      "size": 44051336,
+      "sha256": "d98e2347d302c8462f281bcd79219595af4aa2ef38b7a43ed8bc13081fd0eaba"
+    }
+  ],
+  "notes": "- **Motion from a video:** `clip(video='Captures/Jab.mp4', start=1.2s, frames=55)` turns a short film of one person into a clip on your character, cleaned up in the clip's body. The guide covers setup and clean-up.\n- **Move, video takes:** `[loop]` returns a take to its first frame; `[stance=$Pose]` ends every take on one shared stance, stepping a planted foot that differs. A take whose root moves under its hips no longer drags its planted feet.\n- **Move, collision on takes:** `collision(self, hull=(Face, head))`, `digits=skipped|checked`, `pairs=`; a short punch fits in under a minute.\n- **Generated and filmed takes on a MetaHuman:** the back and neck follow the take, elbows bend on the rig's hinge, collarbones stay in their stops.\n- **Face:** the eyes aim at a target; expressions layer over lip-synced speech.\n- **Render:** `gc_render` films a whole clip as one MP4: up to 600 frames, 2048x2048 a frame.\n- **Market:** licence holders upload packs and report a pack from the editor.\n- **Baked cloth:** `[bake]` simulates a long or swinging garment per clip and writes it onto bones.\n- **Garment `bones()`:** openings stay open; legs pass through a swinging skirt a third less; settings survive a save. Rebuild `bones()` garments after updating.\n- **Cloth fit:** smoother weights on the MetaHuman tee and sweater; the tank top and sweater ramp smoothly to the chest; a hand-drawn coat front stays put.\n- **Cloth mesh:** a flared skirt draws a fifth of the points at LOD0 and looks the same.\n- **Stitching:** rows sew on a turned-under rim; slanted flaps take `stitch(needles=2)`.\n- **Fixes:** rare crashes in the armhole level-of-detail simplify; undeclared seam joins keep their points; `TShirtOversizedArmsDown` builds.\n\n## Known limits\n\n- An idle in the stance is its own `[loop]` clip; `[loop]` and `[stance=]` are not combined.\n- A long or flared skirt belongs on `[as=cloth]` or a baked clip.\n- A skirt's LOD1 and LOD2 can show seams in its texture.",
+  "publishedAt": "2026-12-08T07:56:21Z",
+  "source": {
+    "commit": "5f5790e400e053f359fe43a7972a731c45dc7283",
+    "dirty": true,
+    "builtAtUtc": "12/08/2026 07:54:02"
+  }
+}

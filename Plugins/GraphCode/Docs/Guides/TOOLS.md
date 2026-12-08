@@ -49,10 +49,11 @@ parameters, and it wins if a row disagrees.
 | to say where a level actor goes instead of where it is (fifty behind the boss, resting on the floor, watching them) | `@anchor`, `@surface`, `@facing` and `@scale` on the actor in place of `@placement`; they resolve at apply | `gc_describe kind:"level" block:"actors"` |
 | one World Partition actor without loading the level | `kind:"external_actor"` | `gc_describe kind:"external_actor"` |
 | to read a task whose wait ended, or to find out whether a write reached the editor | the stopped wait names a `task_id` and a state (`not_started`, `still_running`, `cancel_requested`, `completed_result_unreadable`, `completion_unknown`). Read the task with `unreal_info include:["tasks"] task_id:"<id>"`, which answers in any state, and do not send the write again | `unreal_info {"help":"task_id"}` |
+| to build or dry-run a `.gcmove` by path | `gc_apply` with `asset_path` as the package path WITHOUT the extension, `create:true` for a new one: `asset_path:"/Game/X/PunchHead", create:true, dry_run:true`. With `.gcmove` on the end it is refused with "No '.../PunchHead.gc' to apply. gc_sync writes one from the asset", which does not say the extension is the fault. A long take build is `wait:0`; its task result can pass a million characters, so read the file it was saved to | `gc_apply {"help":"asset_path"}` |
 | to know whether a newer GraphCode is offered, downloading or ready | `unreal_info include:["updates"]`; it answers with no editor running and says whether this connection must restart. Only the person installs an update | `unreal_info {"help":"include"}` |
 | one small example of a kind or a block | `gc_describe kind:"<kind>" include_example:true`; for a new asset `gc_apply {"help":"create"}` carries the smallest legal recipe | `gc_describe {"help":"include_example"}` |
 | a route for an agent of a given size (a mouse, a human) | `gcw_ask` with `anchor:`, `reach:` and `mesh:'<agent id>'`. The id is an editor Supported Agent, the same string a `.gcw` writes on the left of `nav(...)`. The reply gives `straight_line_cm` and `path_cm`; what counts as too far round is your call | `gcw_ask {"help":"mesh"}`; [AI-NAVIGATION.md](AI-NAVIGATION.md) |
-| N frames of one view in one call, or a short video | `gc_render` with `at:`, `to:` and `fps:` (or `count:`): up to 120 frames per view. `video:"apng"` writes an animated PNG and `video:"mp4"` writes H.264 through the system encoder, on Windows only | `gc_render {"help":"video"}` |
+| N frames of one view in one call, or a short video | `gc_render` with `at:`, `to:` and `fps:` (or `count:`): up to 120 frames per view, and up to 600 in one call as `video:"mp4"`. `video:"apng"` writes an animated PNG and `video:"mp4"` writes H.264 through the system encoder, on Windows only | `gc_render {"help":"video"}` |
 | the game's own audio | `gc_render kind:"audio" source:"live"` records the running Play or Simulate mix at its listener to a WAV with loudness. It takes `seconds`, `output` and `inline_audio`, and no asset | `gc_render {"help":"source"}` |
 | the shape without its colours (a clay check) | `gc_render view_mode:"lighting_only"`; `detail_lighting` puts the lighting on a neutral material so a normal map shows apart from painted shading | `gc_render {"help":"view_mode"}` |
 | which actor, and what point of the world, is under a pixel | `gc_render mode:"screen_to_world"` with the `capture` id of a level picture you took and `x`, `y` normalized to 0..1 from the top left. It answers location, normal, actor, component and distance | `gc_render {"help":"mode"}` |
@@ -156,10 +157,18 @@ Frame the full path, use shorter views of the relevant regions, or record a nati
 sequence through Unreal's cinematic workflow. A Blueprint treadmill is an authored workaround,
 not a prerequisite for building a moving clip. See [cinematics](CINEMATICS-GRAPHCODE.md).
 
-A view is limited to 120 rendered frames. A span including both 0 and 4 seconds at 30 fps needs
+A still or apng view is limited to 120 rendered frames (an mp4: below). A span including both 0 and 4 seconds at 30 fps needs
 121 images; a `count` request of 120 at 30 fps ends at 119/30 seconds. Preserve the intended times
 by choosing a lower sample rate or splitting spans, rather than assuming the last frame was kept.
 Dimension, view and total-pixel limits also apply; frames multiply into the pixel budget.
+
+An mp4 (`video:"mp4"`) is filmed whole. It streams each frame to the encoder, so it counts one frame
+against the pixel budget and takes up to 600 frames in one call, at most 2048x2048 a frame, and at
+most 536,870,912 pixel-frames across the call's mp4 views: 600 frames at 640x640, 258 at 1920x1080,
+128 at 2048x2048. A 182-frame walk at 640x640 is one call. Past the frames a sheet can hold, an mp4
+writes no sheet and warns `sheet_skipped`. A long film holds the editor for minutes: pass `wait:0`
+and collect it with `unreal_info include:["tasks"]`. The 120-frame limit stays for stills and apng,
+which hold every frame.
 
 Those static budgets do not measure the GPU memory currently available to all editors and other
 applications. The renderer has no automatic live-VRAM admission check or ray-tracing-off safe-preview

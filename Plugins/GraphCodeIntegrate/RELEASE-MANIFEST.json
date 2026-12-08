@@ -3,13 +3,13 @@
   "phase": "binary-only-product",
   "readyToSend": false,
   "plugin": "GraphCodeIntegrate",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "engine": "5.7.4",
   "engineBuildId": "47537391",
   "platform": "Win64",
-  "sourceRevision": "a07a13a04bda3344d0908c404b781a17a1df6abd",
+  "sourceRevision": "6f3eb1dda013f64d02ce1b70a739150c0836fa2b",
   "sourceWasDirty": false,
-  "packagedAtUtc": "2026-12-06T14:20:04.1760849Z",
+  "packagedAtUtc": "2026-12-08T07:54:00.9132446Z",
   "fileCount": 32,
   "privateImplementationIncluded": false
 }

@@ -751,7 +751,7 @@ to zero to release. Use distinct wrist and digit chains; two constraints cannot 
 
 For a crouching or turning character, define an aim target on the body in its words,
 `point(bone=upperarm_r, at=(right=40, up=10), relative=spine_05)`: it rides the chest at every baked sample, not a frozen
-reference-pose position (the build notes what it rides). The same places serve reach, fixate and grab surfaces. Play the resulting sequence with its matching body animation; adapting
+reference-pose position (the build notes what it rides). A `point()` always names a place on the character being built; no form reads where a source take has a bone, so a hand cannot be pinned to the take's own per-frame place. The same places serve reach, fixate and grab surfaces. Play the resulting sequence with its matching body animation; adapting
 to additional live animation layers requires the corresponding runtime IK/AnimBP setup.
 
 ## Body collision coverage
@@ -812,6 +812,18 @@ Which frames, which parts, how deep, and why the fit did not clear it, with what
 If the search stops before clearing a sample, it keeps the solved planted legs and the joints above them.
 On other joints the previous fitted correction can fade out over eight samples. The final audit still reports
 the clearance of the retained pose.
+
+### `collision(self)` on a generated or filmed take
+
+Measured on a filmed punch put on a MetaHuman (hull set with `gives=0.35`, fists from `$Hand(curl=1)`, `collision(self, hull=(Face, head))`): it builds in about 30 s and comes out clear. Read these before trusting a clean build.
+
+- **The face is not read unless the line says so.** The face is another skeleton. Write `collision(self, hull=(Face, head))` to add its skin under `head`; without it a hand can pass through the face and the build says nothing.
+- **A hand's own fingers are not checked against each other: `digits=skipped`, the default.** In a closed fist the thumb and fingers press 0.6 to 0.9 cm into each other on the collision shapes. That is skin contact, not a fault. So a hand's fingers are not checked against each other, nor a foot's toes on a rig whose toes have shapes of their own. They are still checked against the palm, the other hand and the rest of the body. Collision does not move them either: the arm moves, and the fist you wrote rides along unchanged. The fingers of a reach, aim or grab are the exception: they still bend to their place. A finger more than 1.5 cm into another finger of its own hand is still named at the end of the build.
+- **`digits=checked` checks the fingers against each other.** Write `collision(self, digits=checked)` for finger work, where fingers must stay out of each other. Collision may then bend them to clear.
+- **`pairs=` turns off the pairs you name.** `collision(self, pairs=(hand_r|head = disabled, upperarm_l|spine_04 = disabled))` stops checking each pair of bodies, named by their bones, in every clip of the build, the same way a physics asset turns a pair off. Each pair ends in `= disabled`; nothing else is taken. Every other pair is checked as before. A name that is not a bone is refused; a bone with no body of its own yet is turned off where the build gives it one. Use it for a contact the motion means, such as a hand held against the cheek.
+- **A take's first frame is fitted like every other frame.** A take starts mid-motion, so what its first frame is in is no allowance for the rest of the clip. If collision cannot push the first frame all the way out, the build warns and names the pairs, and every later frame is still fitted. Put the hands in their places first, then use collision for what is left.
+- **`turn=` turns a limb by at most 30 degrees.** To free a first frame stuck inside, `turn=` rolls a limb about its length, or swings it out of the body, never more than 30 degrees (the console variable `gc.Move.StartTurnMostDegrees` sets this), and never so that the limb goes deeper into the body. A limb it cannot free that way stays as the fit left it, and the build says so. Look at the arm in the film, not only at the numbers.
+- **The build's list of overlapping pairs puts the deepest first**, 24 of them (the console variable `gc.Move.InventoryPairs` sets how many; 0 lists all). Where more than one pair overlaps, it then gives one line per region, such as `hand_l against hand_r`, within one hand, a hand against the rest of the body, the rest, and held things, each with its count and deepest pair.
 
 ### Every clip is described first
 

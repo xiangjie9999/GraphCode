@@ -17,6 +17,7 @@ a foot's toe follows). The bends blend into the frames around them; a part key's
 take.json's "missed" is measured from the written take (gc_keys.measure_missed), so it reads zeros when the fake hit.
 """
 
+import hashlib
 import json
 import math
 import os
@@ -30,7 +31,7 @@ for _p in (_HERE, os.path.join(os.path.dirname(_HERE), "Common")):
 
 import numpy as np  # noqa: E402
 
-from gc_generator_server import DEFAULT_SAMPLES, DEFAULT_SEED, RESERVED_PARTS, GeneratorServer, run  # noqa: E402
+from gc_generator_server import DEFAULT_SAMPLES, DEFAULT_SEED, RESERVED_PARTS, GeneratorServer, Refusal, run  # noqa: E402
 from gc_keys import (body_arrays, forward_kinematics, ground_facing, measure_missed, pose_mats,  # noqa: E402
                      pose_world)
 from gc_take_writer import matrix_quaternions, quaternion_matrices, write_take  # noqa: E402
@@ -439,8 +440,20 @@ class FakeGenerator(GeneratorServer):
                             help='report "text": false, as a generator without its text encoder (tests)')
         parser.add_argument("--write-generator-json", metavar="FOLDER",
                             help="write FOLDER/generator.json for this Python and exit")
+        parser.add_argument("--input", choices=["text", "video"], default="text",
+                            help='"video": take the video request (MOVE-GEN1 V3) instead of a prompt, and answer it with the same walk')
+
+    def video(self):
+        return getattr(self.args, "input", "text") == "video"
 
     def status(self):
+        if self.video():
+            # MOVE-GEN1 V3 (video-input-design.md a): the video request's parts, no prompt; both cameras.
+            return {"generator": "fakevideo", "generator_version": FAKE_VERSION, "adapter_version": self.adapter_version,
+                    "model": MODEL, "device": "cpu", "body": BODY, "fps": FPS, "max_frames": MAX_FRAMES, "forward": "+Z",
+                    "repeatable": True, "input": "video", "cameras": ["fixed", "moving"],
+                    "takes": ["video", "video_sha256", "start", "frames", "person", "camera", "seed", "samples"],
+                    "joints": [name for name, _, _ in JOINTS]}
         return {"generator": "fake", "generator_version": FAKE_VERSION, "adapter_version": self.adapter_version,
                 "model": MODEL, "device": "cpu", "text_encoder_device": "none", "body": BODY, "fps": FPS,
                 "max_frames": MAX_FRAMES, "forward": "+Z", "repeatable": True,
@@ -448,6 +461,23 @@ class FakeGenerator(GeneratorServer):
                 "takes": ["prompt", "frames", "seed", "samples", "keys", "ends", "path"],
                 "max_keys": MAX_KEYS, "max_part_keys": MAX_PART_KEYS, "part_joints": list(PART_JOINTS),
                 "joints": [name for name, _, _ in JOINTS]}
+
+    def check_request(self, request, st):
+        GeneratorServer.check_request(self, request, st)
+        if not self.video():
+            return
+        # The file's own checks, as the video adapter makes them: it is there, and it is the file the request was made from.
+        video = request.get("video")
+        if not isinstance(video, str) or not os.path.isabs(video):
+            raise Refusal("the request needs 'video', the absolute path of a video file on this machine")
+        if not os.path.isfile(video):
+            raise Refusal("there is no video file at %s" % video)
+        h = hashlib.sha256()
+        with open(video, "rb") as f:
+            for block in iter(lambda: f.read(1 << 20), b""):
+                h.update(block)
+        if h.hexdigest() != request.get("video_sha256"):
+            raise Refusal("the video %s changed after the request was made (its SHA-256 is not the request's); build again" % video)
 
     def generate(self, request, folder):
         if self.args.delay > 0:
@@ -464,30 +494,40 @@ class FakeGenerator(GeneratorServer):
             meta["roles"] = ROLES
             meta["contacts"] = {"parts": CONTACT_PARTS, "frames": contacts.tolist()}
             meta["missed"] = measure_missed(joints, root, turns, request, PART_TARGETS) if shaped else []
+            if self.video():
+                # As a video generator says it: the frames the person is followed over, and where the one followed stands on the first frame.
+                start = request.get("start", 0)
+                meta["source"] = dict(meta.get("source") or {}, tracked_frames=[start, start + request["frames"] - 1],
+                                      person={"how": "track 0" if request.get("person") else "the model's own pick",
+                                              "at": list(request["person"]) if request.get("person") else [0.5, 0.55]})
             glb, js = write_take(os.path.join(folder, "take_%02d" % i), joints, root, turns, FPS, meta,
                                  joint_places=places)
             written.append({"glb": glb, "json": js})
         return written
 
 
-def write_generator_json(folder, port=47861):
-    """A generator.json (contract 4.1) for the fake, run by this very Python; returns its path."""
+def write_generator_json(folder, port=47861, video=False):
+    """A generator.json (contract 4.1) for the fake, run by this very Python; returns its path. video: the fake that
+    takes the video request (name fakevideo, "input": "video")."""
     folder = os.path.abspath(folder)
     os.makedirs(folder, exist_ok=True)
     body = {
         "contract": 1,
-        "name": "fake",
-        "title": "Fake walk (tests)",
+        "name": "fakevideo" if video else "fake",
+        "title": "Fake video (tests)" if video else "Fake walk (tests)",
         "port": port,
         "start": {"exe": os.path.abspath(sys.executable),
                   "args": [os.path.abspath(__file__), "--port", str(port),
-                           "--takes-dir", os.path.join(folder, "takes")],
+                           "--takes-dir", os.path.join(folder, "takes")] + (["--input", "video"] if video else []),
                   "cwd": folder,
                   "env": {}},
         "takes_dir": os.path.join(folder, "takes"),
         "installed": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "source": {"repo": "GraphCodeMove/Resources/Generators/Fake", "commit": FAKE_VERSION},
     }
+    if video:
+        body["input"] = "video"
+        body["video_types"] = [".mp4", ".mov"]
     path = os.path.join(folder, "generator.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(body, f, indent=2)
@@ -505,7 +545,8 @@ def main(argv=None):
         port = 47861
         if "--port" in argv and argv.index("--port") + 1 < len(argv):
             port = int(argv[argv.index("--port") + 1])
-        print(write_generator_json(argv[i + 1], port))
+        video = "--input" in argv and argv.index("--input") + 1 < len(argv) and argv[argv.index("--input") + 1] == "video"
+        print(write_generator_json(argv[i + 1], port, video))
         return 0
     return run(FakeGenerator, argv)
 

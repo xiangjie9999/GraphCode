@@ -5,6 +5,7 @@ gcgarment 1  mesh:/Game/GraphCodeExamples/Garment/SM_TPoseBody  into:/Game/Graph
 
 build {
   SM_TeeSleeveHem = $Sleeve_L
+  T_TeeSleeveHemStitches = bake(decal, resolution=2048)
 }
 
 Jersey = fabric(weight=144.9, thickness=0.68mm, stretch=(20.75%, 20.75%), shear=20.30, stiffness=(1.16, 1.04), friction=1.92, knit=jersey, gauge=(15, 19.4), crease=99)
@@ -21,6 +22,7 @@ Cuff_L = ring($HemArm_L) {
 }
 
 Sleeve_L = garment($Armhole_L, $Cuff_L, loose=100%, fabric=$Jersey) {
+  construct()
   rim($Cuff_L, turned=(2.54cm, once), ply)
   stitch($Cuff_L, offset=2.54cm, every=1.9mm)
   stitch($Cuff_L, offset=2.06cm, every=1.9mm)

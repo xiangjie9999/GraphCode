@@ -41,7 +41,9 @@ Mouth = pose(smile=none, smile_min=0, smile_max=1, frown=none, frown_min=0, frow
 #  blink    both lids closed.
 #  wide     both eyes opened wide.
 #  squint   the inner lids narrowed.
-Eyes = pose(blink=none, blink_min=0, blink_max=1, wide=none, wide_min=0, wide_max=1, squint=none, squint_min=0, squint_max=1) {
+#  press    the lids pressed tight.
+Eyes = pose(blink=none, blink_min=0, blink_max=1, wide=none, wide_min=0, wide_max=1, squint=none, squint_min=0, squint_max=1,
+            press=none, press_min=0, press_max=1) {
   if ($blink != none) {
     drive(blink, by=$blink)
   }
@@ -51,18 +53,25 @@ Eyes = pose(blink=none, blink_min=0, blink_max=1, wide=none, wide_min=0, wide_ma
   if ($squint != none) {
     drive(squint, by=$squint)
   }
+  if ($press != none) {
+    drive(eyes_press, by=$press)
+  }
 }
 
 # =====================================================================================================================
 # BROWS:
 #  raise    inner and outer brows raised.
 #  down     the brows drawn down.
-Brows = pose(raise=none, raise_min=0, raise_max=1, down=none, down_min=0, down_max=1) {
+#  knit     the brows drawn together, the knit of a frown.
+Brows = pose(raise=none, raise_min=0, raise_max=1, down=none, down_min=0, down_max=1, knit=none, knit_min=0, knit_max=1) {
   if ($raise != none) {
     drive(brows_raise, by=$raise)
   }
   if ($down != none) {
     drive(brows_down, by=$down)
+  }
+  if ($knit != none) {
+    drive(brows_knit, by=$knit)
   }
 }
 

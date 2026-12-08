@@ -2,7 +2,7 @@
 
 A prompt clip asks a motion generator you have installed for a take, puts it on your character, and lets Move's words go on top. The sections below cover text-to-motion (A), key poses with `keys=` (B) and a held thing over a take (C). What the route cannot do is listed under [Known limits](#known-limits).
 
-**When to use this route.** Use it for a new human action when a generator is set up on your machine: the generator gives a whole body motion, you pin the moments that matter with `keys=`, and Move’s words go on top. Use the hand-posed route instead in the cases listed under [When to use the hand-posed route instead](#when-to-use-the-hand-posed-route-instead).
+**When to use this route.** Use it for a new human action when a generator is set up on your machine: the generator gives a whole body motion, you pin the moments that matter with `keys=`, and Move’s words go on top. Use the hand-posed route instead in the cases listed under [When to use the hand-posed route instead](#when-to-use-the-hand-posed-route-instead). A precise or unusual human motion the user can film is a [motion from a video](MOTION-FROM-VIDEO.md); [Choose the route](CAPABILITY-MAP.md#choose-the-route-for-a-human-or-animal-motion) says which of the three to recommend, before you start here.
 
 ## Start with a prompt
 
@@ -10,7 +10,7 @@ Open **Window > GraphCode Motion Generator**. Choose your generator and turn it 
 
 Start with one or two actions and a clear finish. For example, “A person takes two steps forward and comes to a stop.” Keep the first take short: Kimodo’s own limit is about ten seconds a clip. Put required timings or poses in the file when the words alone give you a different action or direction. [Kimodo text prompts](https://research.nvidia.com/labs/sil/projects/kimodo/docs/key_concepts/limitations.html#text-prompting) · [Kimodo model card](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2)
 
-In **Generate**, enter your prompt, duration and seed. Choose a project character in the preview controls and press **Preview** for a side-by-side look on the two bodies. Press **Open** to find the imported take. To reproduce a single-take request in a move file, carry over the prompt, seed and duration. At the same rate, subtract one from the panel’s announced sample count to get `frames=`. The **Use in a move file** control is not available yet: write the clip by hand from the take's prompt, seed and duration.
+In **Generate**, enter your prompt, duration and seed. Choose a project character in the preview controls and press **Preview** for a side-by-side look on the two bodies. Press **Open** to find the imported take. To reproduce a single-take request in a move file, carry over the prompt, seed and duration. At the same rate, subtract one from the panel’s announced sample count to get `frames=`. Write the clip in the move file from the take's prompt, seed and duration.
 
 ## A. Generate the whole clip from text
 
@@ -51,7 +51,7 @@ StepStop = clip(prompt='A person takes two steps forward and comes to a stop.', 
 }
 ```
 
-Use `smooth=0.12s` so each 0-or-1 contact gently loads the plant. Heel and toe curves are available separately. Check the rig’s `.gcrig` or read its bindings in `unreal_info` for the chain and contact names. Rigs name them differently: one uses `leg_l`, another `leg_L` with `contact=Sole_L`. `collision(self)` asks Move to solve self-collision through the clip. Move does not yet keep every joint of a generated clip inside the rig’s ranges on its own: read the build’s notes for joint limits.
+Use `smooth=0.12s` so each 0-or-1 contact gently loads the plant. Heel and toe curves are available separately. Check the rig’s `.gcrig` or read its bindings in `unreal_info` for the chain and contact names. Rigs name them differently: one uses `leg_l`, another `leg_L` with `contact=Sole_L`. `collision(self)` asks Move to solve self-collision through the clip. Read the build’s notes for joint limits: they name each joint of the take that leaves the rig’s ranges.
 
 A missing contact curve refuses the build and lists the curves on the source.
 
@@ -82,7 +82,7 @@ Punch = clip(prompt='A person throws a right punch, then holds.', frames=55, see
   keys=($KGuard=frame(0), $KWind=frame(12), $KHit=frame(19), $KThrough=frame(22), $KEnd=frame(29), $KBack=frame(41), $KGuardAgain=frame(55))) { }
 ```
 
-`frames=55` is frame 0 to frame 55, so the clip has 56 poses at 30 fps. The last key is the guard again, under its own name, because each key must be one pose of the file.
+`frames=55` is frame 0 to frame 55, so the clip has 56 poses at 30 fps. The last key is the guard again, under its own name, because each key must be one pose of the file. This example gives the body and the hand’s path. It carries no blade, and none is added to it: see [Known limits](#known-limits).
 
 Each key must name a `pose()` in this file and specify a moment with a unit, such as `0.5s`, `frame(22)` or `75%`. Move builds that pose by itself as a still on your character, including its plant, reach and balance instructions. It fits the still onto the generator’s body and sends a whole-body key. A still that fails stops the request. So does a key whose pose starts from the clip being generated, or from another prompt clip, because its still would need that take first. This is the refusal:
 
@@ -162,7 +162,7 @@ You can also mix the two. A pose you wrote by hand can be a key of a prompt clip
 ## Known limits
 
 - **You set the generator up yourself, on your own machine.** GraphCode does not ship it. You accept its licences, not GraphCode. Follow [the setup guide](GENERATED-MOTION-SETUP.md).
-- **Words choose the action. They do not reliably choose the side or the direction.** Walk, jump, punch, kick, cut and dodge each came out as that action in the measured runs. Left and right were often swapped, and words such as “rising”, “slow” or “back and left” were mostly lost. Try other seeds. Use `keys=` for the side, the direction and the timing.
+- **Words choose the action; `keys=` chooses the side, the direction and the timing.** Walk, jump, punch, kick, cut and dodge each came out as that action in the measured runs. Left and right came out swapped, and words such as “rising”, “slow” or “back and left” were lost, so write each of those as a key (route B). Another seed gives another take.
 - **A key is met at its instant, and the body drifts between keys.** A whole-body key at the start does nothing for the hands later.
 - **The generator has no props.** A held thing (a rifle) is added by Move on top, route C.
 - **Two hands on one handle do not stay together from words alone.** No wording gave this in the measured study. Keys held the hands within a handle’s spacing only at one key every four frames, and still missed by about 5 cm. Close the hands with a Move reach afterward.
@@ -170,11 +170,13 @@ You can also mix the two. A pose you wrote by hand can be a key of a prompt clip
 - **The generator’s body is not yours.** Move carries the path and the contacts onto your character and solves the angles again. Check the hands and the feet first.
 - **No loop, no repeat, no travel.** A generated motion does not end where it begins, so `[loop]`, `repeat=` and `travel()` are refused on a prompt clip or on a clip that starts from one.
 - **Length.** About ten seconds a clip. Chain longer motion yourself.
-- **Joint ranges and the read-back.** Move does not yet keep every joint of a generated clip inside the rig’s ranges on its own, and its report of what it changed is partial. Read the build’s notes and warnings, and look at the result.
+- **Joint ranges.** Read the build’s notes and warnings for joints outside the rig’s ranges, and look at the result.
 
 ## Read the build result
 
-Move saves the take under `<into>/Takes/<ClipName>/A_Take_*` and its retargeted copy beside it as `<take>_<part mesh name>`. It matches on generator, exact case-sensitive prompt, seed and length. Editing even one character in the prompt makes a different request. The model appears in the report. Cached matching takes can rebuild on a machine without a generator. Keep the final animation asset with the project so it can play without the generator.
+Move saves the take under `<into>/Takes/<ClipName>/A_Take_*` and its retargeted copy beside it as `<take>_<part mesh name>`. When the file has an `ik_rig:`, the copy is named `<take>_<character><rig base name>` (for example `A_Take_x_ClothedMetaHumanIKRFighterBody`), and a dry run looks it up by that name. It matches on generator, exact case-sensitive prompt, seed and length. Editing even one character in the prompt makes a different request. The model appears in the report. Cached matching takes can rebuild on a machine without a generator. Keep the final animation asset with the project so it can play without the generator.
+
+**The elbows follow your rig's hinge.** The generator's body gives each arm's direction but not the roll about the upper arm. With an `ik_rig:`, Move rolls each upper arm about its own length by one constant angle (measured 14 to 17 degrees), fitted so the elbow bends on the hinge the rig declares. Every joint keeps its place in every frame; only the twist about the upper arm moves, and the elbow takes it back. A roll over 45 degrees is refused, and an arm whose best roll would make any frame more than 5 degrees worse is left as it was, with the reason in the build note. Without this, a rig that declares no elbow side has its elbow's side bend zeroed, which turned each forearm in and brought the fists of a punch guard from 22 to 24 cm apart down to about 14 cm. The note reads: `the left arm rolled +x degrees about upperarm_l's length, so the elbow lowerarm_l bends on <rig>'s hinge: what its stops take off the elbow over the take ... degrees (root mean square), was ...; off the upper arm ..., was ...; the frame it harms most, N, ... degrees`. An arm whose elbow would gain under 1 degree is left as it was. `gc.Move.GenElbowOnHinge 0` turns it off.
 
 The build reports a made or reused take. The made line shows `NEW TAKE` when the request changed and an older take exists. It keeps the old take.
 

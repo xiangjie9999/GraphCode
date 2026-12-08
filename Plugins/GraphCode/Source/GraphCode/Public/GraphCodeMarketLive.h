@@ -60,7 +60,11 @@ namespace GcMarket::Live
 	{
 		/** A spec's key (GcReleaseTrust's seam): honoured only while an automation run is in progress. */
 		bool bAcceptTestKeys = false;
-		/** A record signed under a delegation (§7.1). The live market refuses them in this cut, and so does the editor. */
+		/**
+		 * A record signed under a delegation (§7.1): a community version, signed by the market's online key under a
+		 * delegation from a pinned release key (MARKET3 S2). Never for the first-party publisher. Off by default; the
+		 * editor's live market (changes?delegated=1 and its offline copy) turns it on.
+		 */
 		bool bAllowDelegation = false;
 	};
 
@@ -126,6 +130,11 @@ namespace GcMarket::Live
 		/** "<id>@<version>" -> what the market said last. */
 		TMap<FString, FVersion> Versions;
 		FDateTime SyncedAtUtc;
+		/**
+		 * MARKET3 S2: this copy's cursor came from changes?delegated=1, so community versions were never skipped. A copy
+		 * without it (an older editor's) is pulled again from serial 0 once.
+		 */
+		bool bDelegatedFeed = false;
 
 		int64 HeadSerial() const { return Head.IsSet() ? Head->Serial : 0; }
 	};

@@ -111,7 +111,7 @@ public:
 	 * (`Levels`), each drawn from the body's own screen size, rebuilt in place like `Write`, and dressed as `Write` dresses. `Skin`: the
 	 * garment's `skin()` words for the weight transfer (`Weight`); null, today's transfer. `Bones` (BONE1, 1 Dec): the garment's own swinging
 	 * chains - written on its own skeleton `SKEL_<name>` with `PA_<name>` and a post-process `ABP_<name>` beside it, notes in `OutNotes`; null,
-	 * the asset as before.
+	 * the asset as before. `Rims`: the garment's openings, handed to `Weight`.
 	 */
 	static bool WriteSkinned(UDynamicMesh* Mesh, USkeletalMesh* Body, const TArray<FGcHumanBodyLevel>& BodyLevels,
 		const FString& PackagePath, const FGcGarmentAssetProvenance& Stamp, FString& OutError,
@@ -122,7 +122,7 @@ public:
 		const FString& PackagePath, const FGcGarmentAssetProvenance& Stamp, FString& OutError,
 		const TArray<FGcGarmentStiffPart>& Parts, UMaterialInterface* Material, bool bSave, UMaterialInterface* InsideMaterial,
 		const TArray<UMaterialInterface*>& Palette, const FGcGarmentSkinWords* Skin, const FGcGarmentBonePlan* Bones,
-		TArray<FString>* OutNotes, const TMap<int32, FName>& PartSlotNames);
+		TArray<FString>* OutNotes, const TMap<int32, FName>& PartSlotNames, const TArray<TArray<FVector>>* Rims = nullptr);
 
 	/**
 	 * A weighted garment's detail levels, one for each of the body's (`GC-GARMENT-METAHUMAN.md` §7, garment levels):
@@ -137,10 +137,12 @@ public:
 	/**
 	 * The mesh weighted as the skin it lies on is, with the body's bones — what `WriteSkinned` writes, and what
 	 * an `[as=outfit]` line hands the wardrobe writer. `PackagePath` names the asset in a refusal. `Skin` (W3, 1 Dec): the `skin()` words,
-	 * each set key replacing one option of the engine's transfer; null or empty, today's transfer.
+	 * each set key replacing one option of the engine's transfer; null or empty, today's transfer. `Rims` (W3c, 8 Dec): the garment's openings
+	 * as its build reads them (`FGcGarmentCover::OpeningLoops` of its sheet), each a loop of points, for the weights' smoothing to fade in
+	 * from (`FGcGarmentSkinSmooth`); null, it reads them off the cloth.
 	 */
 	static bool Weight(UDynamicMesh* Mesh, USkeletalMesh* Body, const FString& PackagePath, FString& OutError,
-		const TArray<FGcGarmentStiffPart>& Parts = {}, const FGcGarmentSkinWords* Skin = nullptr);
+		const TArray<FGcGarmentStiffPart>& Parts = {}, const FGcGarmentSkinWords* Skin = nullptr, const TArray<TArray<FVector>>* Rims = nullptr);
 
 	/**
 	 * W3 (1 Dec): the largest change of weights across one edge of a weighted `Mesh` - half the sum over bones of its two ends' difference, 0 the
@@ -188,7 +190,7 @@ public:
 		float DensityKgPerM2, float Friction, float ContactCm, float BodyContactCm, const TArray<UMaterialInterface*>& Palette, TArray<FString>& OutNotes,
 		FString& OutError, bool bSave = true, const TArray<FGcGarmentStiffPart>& Parts = {},
 		const FGcGarmentChaosFabric* Fabric = nullptr, const float* StretchStiffness = nullptr, const FGcGarmentClothSolverWords* Solver = nullptr,
-		const FGcGarmentClothSpacing* Spacing = nullptr);
+		const FGcGarmentClothSpacing* Spacing = nullptr, const TArray<TArray<FVector>>* Rims = nullptr);
 
 	/** What a texture of the stitch sheet holds, which decides how the engine compresses and reads it. */
 	enum class ETexture : uint8

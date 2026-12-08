@@ -3,13 +3,13 @@
   "phase": "binary-only-product",
   "readyToSend": false,
   "plugin": "GraphCodeCoreExtension",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "engine": "5.7.4",
   "engineBuildId": "47537391",
   "platform": "Win64",
-  "sourceRevision": "a07a13a04bda3344d0908c404b781a17a1df6abd",
+  "sourceRevision": "6f3eb1dda013f64d02ce1b70a739150c0836fa2b",
   "sourceWasDirty": false,
-  "packagedAtUtc": "2026-12-06T14:19:43.3804494Z",
+  "packagedAtUtc": "2026-12-08T07:53:45.6814402Z",
   "fileCount": 98,
   "privateImplementationIncluded": false
 }

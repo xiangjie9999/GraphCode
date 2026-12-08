@@ -198,7 +198,7 @@ constraints and timing. Use those mechanics; this guide supplies the human refer
 |---|---|---|
 | Authored head rotation | `swing(bone, axis=..., by=...)` with the actual bone and measured axis; use a `profile` for timing | No universal head bone, axis sign or neck range is supplied here. Head-in-space data must account for trunk rotation |
 | A head directed at a target | `aim(chain, at=$PointOrFrame, weight=...)` on an actual declared chain, or with no rig chain on a `bones()` group: `Look = bones(neck_01, neck_02, head)`, `Face = frame(bone=head, toward=+Y, up=+X)`, `aim($Look, from=$Face, at=$Opponent) [share=(0.45, neck_01=0.1)]`, or one bone, `aim(head, ...)` | The ordinary aim convention is bone +X; on a MetaHuman the face is the head bone's +Y, so aim `from=` a face frame. `[share=]` splits the head-on-neck turn as you state it (each bone as far as its range lets it; a stopped bone's share goes to the rest); it does not move the eyes or the chest: give the chest its own swing and the eyes their face curves. An aim holds the bones above its group still while other reaches are solved |
-| Eye or lid articulation | A verified rig control through `drive(control, by=...)`, or the actual native face rig and playback | The guides show no dedicated eye, gaze, saccade or blink instruction. A control name is authored; a float curve needs a verified consumer |
+| Eye or lid articulation | Lids and blinks: a verified rig control through `drive(control, by=...)`. The eyes on a place: `aim($Gaze, at=$Place)` in a part:Face clip, `Gaze = bones(FACIAL_L_Eye, FACIAL_R_Eye)` ([FACE-EXPRESSIONS.md](FACE-EXPRESSIONS.md#point-the-eyes-at-a-place)) | The eye aim follows the head of the `body:` clip at every frame and writes the eye-look curves the face turns the eyes from, each eye from its own centre; past the eyes' range the note names the frames the head would have to turn. Saccade timing is not generated: shape it with `weight=$Profile` |
 | Different event onsets | Separate profiles or documented `at(frame=..., arrive=...)` controls | Preserve the source's timing origin. [ANIMATION.md](ANIMATION.md#compose-movement-in-stages) says control frame numbers refer to the original clip |
 | Gaze coordinated with a reach | Stage attention before the hand action; follow [HANDS.md](HANDS.md) and [HUMAN-GRASP-AND-REACH.md](HUMAN-GRASP-AND-REACH.md) | Hand IK does not infer attention or choose the next object |
 | Head motion over walking | Compose the head performance with the walk from [WALK-AND-RUN.md](WALK-AND-RUN.md) | Keep one owner for each channel. No automatic vestibulo-ocular reflex or centre-of-mass/balance controller is documented |
@@ -225,8 +225,8 @@ verify gaze or facial playback. These are authoring checks; this page does not c
 - Rhesus onset delays, head-share thresholds and peak eye speeds are animal evidence. They are not human presets.
 - Blink closing speed had a suspect unit in Casse's abstract. No corrected speed is supplied here. Unnamed snippet
   estimates of blink duration and rate are excluded too.
-- Dedicated eye/gaze/blink behaviour, automatic attention selection and a balance controller are not shown in the
-  authoring guides. Verify the actual character's face controls and their playback before promising those results.
+- Saccades, automatic attention selection and a balance controller are not shown in the authoring guides (an eye aim at
+  a named place is: FACE-EXPRESSIONS.md). Verify the actual character's face controls and their playback before promising those results.
 
 ## Sources
 

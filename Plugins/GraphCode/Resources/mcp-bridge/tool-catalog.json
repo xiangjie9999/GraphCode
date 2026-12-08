@@ -1409,7 +1409,7 @@
         {
           "name": "asset_path",
           "type": "string",
-          "description": "Asset or package path, e.g. /Game/UI/WBP_Login. AN ACTOR is addressed by its object path - /Game/Maps/M.M:PersistentLevel.FixtureSun - which on a One File Per Actor or World Partition map resolves to the actor's OWN package, whose name is a content hash and contains the actor's name nowhere. That is the path gc_search kind:\"asset\" returns and the one a .gc writes for a cross-actor reference. Required unless asset_paths is given.",
+          "description": "Asset or package path, e.g. /Game/UI/WBP_Login. AN ACTOR is addressed by its object path - /Game/Maps/M.M:PersistentLevel.FixtureSun - which on a One File Per Actor or World Partition map resolves to the actor's OWN package, whose name is a content hash and contains the actor's name nowhere. That is the path gc_search kind:\"asset\" returns and the one a .gc writes for a cross-actor reference. A .gcmove is addressed by its package path WITHOUT the extension, with create:true to make it: asset_path:\"/Game/X/PunchHead\". \"/Game/X/PunchHead.gcmove\" is refused with the misleading \"No '.../PunchHead.gc' to apply\". Required unless asset_paths is given.",
           "required": false
         },
         {
@@ -2020,12 +2020,12 @@
     },
     {
       "name": "gc_market",
-      "description": "The GraphCode Market: signed packs of GraphCode text (shape presets, Move pose libraries, guides,\nagent skills) to\nfind, install into this project and use. Free; no purchase, no entitlement check.\n\n  mode:\"search\", target:\"chip\"                      -> packs whose title, entries, tags or summary match\n  mode:\"search\", kind:\"shape\", state:\"installed\"     -> filters, no words needed\n  mode:\"describe\", pack:\"GraphCode/Damage\"          -> form, library, entries with every setting, choices,\n                                                     needs, used by, requires, description\n  mode:\"install\", pack:\"GraphCode/Damage\", dry_run:true -> what would be written, nothing written\n  mode:\"install\", pack:\"GraphCode/Damage\"           -> installs it and every pack it needs, first\n  mode:\"list\" | mode:\"update\" [pack] | mode:\"remove\", pack\n  mode:\"me\"                                         -> this licence's market profile, installs, likes\n  mode:\"profile\", handle:\"JaneDoe\", display_name:\"Jane Doe\", bio:\"...\" -> create or edit it\n  mode:\"vote\", pack:\"GraphCode/Damage\", vote:\"like\"  -> like | dislike | clear (installed packs only)\n\nSIGNED IN FROM UNREAL: the licence and this PC's key are the sign-in (no password). A pack card carries\npublisher_name, publisher_tier (first_party | community), installs, likes and dislikes once the market's\nnumbers are read. profile and vote are sent in the background; mode:\"me\" shows the outcome. The handle is\nset once and names your packs; the market refuses names that read as GraphCode or another publisher.\n\nEVERY PACK ANSWER CARRIES EACH ENTRY'S IMPORT LINE AND CALL EXAMPLE, ready to paste into a file.\nA pack installs to /Game/GraphCodeMarket/<Publisher>/<Name>/ and is recorded in\nContent/GraphCodeMarket/market.lock.json; gc_search kind:\"preset\" then finds its entries with\nsource:\"market\". A skill pack is also copied to .claude/skills/<Name>/, and the answer says so.\n\nNOTHING IS WRITTEN UNLESS EVERYTHING CHECKS: the catalog's signature, then every file's SHA-256,\nthen the dependencies (each a minimum version within its major) and the products each pack\nrequires. A pack is written as one swap: a failure leaves the old version whole. Each refusal\nnames its code, the pack, the file and the reason: bad_signature, bad_catalog, hash_mismatch,\nbad_id, path_escape, dependency_cycle, version_conflict, missing_product, missing_pack,\nedited_files, needed_by, no_content_folder, not_installed, bad_lock, skill_exists, bad_query,\nunreachable, write_failed, cancelled, outside_pack (a file writes or reads outside its pack).\n\nupdate never writes over a file you edited (edited_files names them); remove moves the pack's\ntext to the trash (Content/__MCPTrash, never emptied for you), refuses while another installed pack\nneeds it, and leaves assets you built. Building a pack's assets is NOT this verb: gc_apply its main\nfile, an authoring write that needs a GraphCode authoring licence. `main` in the install and describe\nanswers is the main file's asset path WITHOUT its extension (/Game/GraphCodeMarket/GraphCode/Damage/Damage):\npass it to gc_apply as asset_path. A pack's `form` says what it is (Operation, Mesh, Mesh + Operation,\nPoses, Guide, Skill). A LIBRARY (library:true: every file builds nothing, e.g. the Move pose libraries)\nhas no build: use it from your own file (a Move library's `use` line goes in your clip file's header).\n\nMATERIALS AND TEXTURES (R20): a pack may bring its own materials (describe says materials:true) and an\nOPTIONAL texture set (describe's textures: files and bytes). install downloads the textures only with\ntextures:true; installing again with it adds them to a pack installed without. Building the pack (gc_apply\nits main file, or the tab's Build) first makes its materials: with the textures, imported and bound; without,\nflat colours under the same names, upgraded in place once the textures are installed and it is built again.",
+      "description": "The GraphCode Market: signed packs of GraphCode text (shape presets, Move pose libraries, guides,\nagent skills) to\nfind, install into this project and use. Free; no purchase, no entitlement check.\n\n  mode:\"search\", target:\"chip\"                      -> packs whose title, entries, tags or summary match\n  mode:\"search\", kind:\"shape\", state:\"installed\"     -> filters, no words needed\n  mode:\"describe\", pack:\"GraphCode/Damage\"          -> form, library, entries with every setting, choices,\n                                                     needs, used by, requires, description\n  mode:\"install\", pack:\"GraphCode/Damage\", dry_run:true -> what would be written, nothing written\n  mode:\"install\", pack:\"GraphCode/Damage\"           -> installs it and every pack it needs, first\n  mode:\"list\" | mode:\"update\" [pack] | mode:\"remove\", pack\n  mode:\"me\"                                         -> this licence's market profile, installs, likes\n  mode:\"profile\", handle:\"JaneDoe\", display_name:\"Jane Doe\", bio:\"...\" -> create or edit it\n  mode:\"vote\", pack:\"GraphCode/Damage\", vote:\"like\"  -> like | dislike | clear (installed packs only)\n  mode:\"upload\", folder:\"Packs/Crate\"              -> preview: pack.json completed, files, problems, upload_sig\n  mode:\"upload\", folder:\"Packs/Crate\", upload_sig:\"...\" -> send exactly what was previewed\n  mode:\"report\", pack:\"JaneDoe/Crate\", reason:\"broken\", body:\"...\" -> tell the market's reviewers\n\nSHARING A PACK: a folder holding pack.json (id <YourHandle>/<Name>, version, kind, title, summary; optional tags,\ndepends, requires, description, use, main, library, materials, textures.files) and its GraphCode text. The\neditor writes the rest (files with sizes and SHA-256, thumbnail, textures.size). The market checks every byte,\nsigns it and lists it; a skill or guide, any .md or .txt, or anything it flags waits for a reviewer.\n\nSIGNED IN FROM UNREAL: the licence and this PC's key are the sign-in (no password). A pack card carries\npublisher_name, publisher_tier (first_party | community), installs, likes and dislikes once the market's\nnumbers are read. profile and vote are sent in the background; mode:\"me\" shows the outcome. The handle is\nset once and names your packs; the market refuses names that read as GraphCode or another publisher.\n\nEVERY PACK ANSWER CARRIES EACH ENTRY'S IMPORT LINE AND CALL EXAMPLE, ready to paste into a file.\nA pack installs to /Game/GraphCodeMarket/<Publisher>/<Name>/ and is recorded in\nContent/GraphCodeMarket/market.lock.json; gc_search kind:\"preset\" then finds its entries with\nsource:\"market\". A skill pack is also copied to .claude/skills/<Name>/, and the answer says so.\n\nNOTHING IS WRITTEN UNLESS EVERYTHING CHECKS: the catalog's signature, then every file's SHA-256,\nthen the dependencies (each a minimum version within its major) and the products each pack\nrequires. A pack is written as one swap: a failure leaves the old version whole. Each refusal\nnames its code, the pack, the file and the reason: bad_signature, bad_catalog, hash_mismatch,\nbad_id, path_escape, dependency_cycle, version_conflict, missing_product, missing_pack,\nedited_files, needed_by, no_content_folder, not_installed, bad_lock, skill_exists, bad_query,\nunreachable, write_failed, cancelled, outside_pack (a file writes or reads outside its pack).\n\nupdate never writes over a file you edited (edited_files names them); remove moves the pack's\ntext to the trash (Content/__MCPTrash, never emptied for you), refuses while another installed pack\nneeds it, and leaves assets you built. Building a pack's assets is NOT this verb: gc_apply its main\nfile, an authoring write that needs a GraphCode authoring licence. `main` in the install and describe\nanswers is the main file's asset path WITHOUT its extension (/Game/GraphCodeMarket/GraphCode/Damage/Damage):\npass it to gc_apply as asset_path. A pack's `form` says what it is (Operation, Mesh, Mesh + Operation,\nPoses, Guide, Skill). A LIBRARY (library:true: every file builds nothing, e.g. the Move pose libraries)\nhas no build: use it from your own file (a Move library's `use` line goes in your clip file's header).\n\nMATERIALS AND TEXTURES (R20): a pack may bring its own materials (describe says materials:true) and an\nOPTIONAL texture set (describe's textures: files and bytes). install downloads the textures only with\ntextures:true; installing again with it adds them to a pack installed without. Building the pack (gc_apply\nits main file, or the tab's Build) first makes its materials: with the textures, imported and bound; without,\nflat colours under the same names, upgraded in place once the textures are installed and it is built again.",
       "parameters": [
         {
           "name": "mode",
           "type": "string",
-          "description": "\"search\", \"describe\", \"list\" or \"me\" read; \"install\", \"update\", \"remove\", \"profile\" or \"vote\" write.",
+          "description": "\"search\", \"describe\", \"list\" or \"me\" read; \"install\", \"update\", \"remove\", \"profile\", \"vote\", \"upload\" or \"report\" write (upload without upload_sig only previews).",
           "required": true
         },
         {
@@ -2074,13 +2074,13 @@
         {
           "name": "pack",
           "type": "string",
-          "description": "A pack id, <Publisher>/<Name>, e.g. GraphCode/Damage. Required for describe, install, remove and vote; update without it updates every installed pack that has a newer version.",
+          "description": "A pack id, <Publisher>/<Name>, e.g. GraphCode/Damage. Required for describe, install, remove, vote and report; update without it updates every installed pack that has a newer version.",
           "required": false
         },
         {
           "name": "version",
           "type": "string",
-          "description": "install: an exact version. Omit for the newest. One version of a pack per project.",
+          "description": "install: an exact version. Omit for the newest. One version of a pack per project. report: the one version reported; omit to report the pack as a whole.",
           "required": false
         },
         {
@@ -2119,6 +2119,30 @@
           "name": "vote",
           "type": "string",
           "description": "vote: \"like\", \"dislike\" or \"clear\". One per licence per pack, changeable; only for a pack installed here.",
+          "required": false
+        },
+        {
+          "name": "folder",
+          "type": "string",
+          "description": "upload: the folder holding pack.json and the pack's text, absolute or relative to the project. Read, never written.",
+          "required": false
+        },
+        {
+          "name": "upload_sig",
+          "type": "string",
+          "description": "upload: the upload_sig a preview of the same folder answered. With it the upload is sent; a folder changed since the preview is refused, never sent.",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "description": "report: why: \"broken\", \"harmful\", \"stolen\", \"inappropriate\", \"spam\" or \"other\".",
+          "required": false
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "description": "report: what is wrong, in your words, up to 1000 characters. Optional.",
           "required": false
         }
       ],
@@ -2242,7 +2266,7 @@
         {
           "name": "to",
           "type": "number",
-          "description": "The last moment of a SPAN, in seconds - this is how you render an animation. Needs at. How far (to), how fast (fps) and how many (count) are three ways of saying one span: STATE ANY TWO and the third follows. to+fps pins playback speed, to+count pins the ends, fps+count pins the length and needs no to at all. One alone refuses and all three refuses, rather than quietly picking two.\nFrames share one camera, so they are frames rather than separate pictures, and each one costs a render: the frame count MULTIPLIES into the same total-pixel ceiling eight views have always shared, which is why an animation renders at 512 rather than 1024. The ceiling is 120 frames per view.",
+          "description": "The last moment of a SPAN, in seconds - this is how you render an animation. Needs at. How far (to), how fast (fps) and how many (count) are three ways of saying one span: STATE ANY TWO and the third follows. to+fps pins playback speed, to+count pins the ends, fps+count pins the length and needs no to at all. One alone refuses and all three refuses, rather than quietly picking two.\nFrames share one camera, so they are frames rather than separate pictures, and each one costs a render: the frame count MULTIPLIES into the same total-pixel ceiling eight views have always shared, which is why an animation renders at 512 rather than 1024. The ceiling is 120 frames per view for stills and apng.\nAN MP4 IS FILMED WHOLE: video:\"mp4\" streams each frame to the encoder and keeps none, so it counts one frame against the pixel ceiling and takes up to 600 frames in one call (20 s at 30 fps), at most 2048x2048 a frame, and at most 536,870,912 pixel-frames (frames x width x height, every mp4 view of the call together): 600 frames at 640x640, 582 at 1280x720, 258 at 1920x1080, 128 at 2048x2048. Measured on a clothed MetaHuman: 0.21 s and 175 KB of frame PNG a frame at 640x640, so 600 frames render in about 2 minutes, and the ceiling keeps such a call to about 3 minutes and 230 MB of frames; simulate, physics and effects cost more a frame. The editor is busy for that long: pass wait:0 and collect the result with unreal_info include:[\"tasks\"]. Past the ceiling it refuses frames_too_many with what to do: split the span across calls, lower the rate or lower the resolution.",
           "required": false
         },
         {
@@ -2266,13 +2290,13 @@
         {
           "name": "sheet",
           "type": "boolean",
-          "description": "The frames tiled into ONE image - the contact sheet. ON by default for a span and off for a single picture, because a result returns inline image content only when it holds exactly one picture: a 24-frame request without a sheet hands you 24 paths and no pixels. The sheet is the one image that shows the motion, so it is what comes back inline. Set false to skip it.",
+          "description": "The frames tiled into ONE image - the contact sheet. ON by default for a span and off for a single picture, because a result returns inline image content only when it holds exactly one picture: a 24-frame request without a sheet hands you 24 paths and no pixels. The sheet is the one image that shows the motion, so it is what comes back inline. Set false to skip it. An mp4 whose frames are more than one sheet holds inside the pixel ceiling writes no sheet when sheet is unstated, and warns sheet_skipped; sheet:true there is counted in full and refused as total_pixels_exceeded.",
           "required": false
         },
         {
           "name": "video",
           "type": "any",
-          "description": "Also write an ANIMATION of the frames - the thing a person can play. Off by default: it is for a person, and you cannot read either format - ask for the sheet instead. \"apng\" (or true) writes <view>.anim.png: lossless, no encoder involved, works everywhere, and a valid PNG, so anything that has never heard of APNG shows the first frame. \"mp4\" writes <view>.mp4 as H.264 through the operating system's own encoder - smaller, scrubbable, what you want to send to a person, and lossy. mp4 is WINDOWS ONLY and needs even pixel dimensions; asked for where it cannot be written, an apng is written instead and a video_format_unavailable warning says why.",
+          "description": "Also write an ANIMATION of the frames - the thing a person can play. Off by default: it is for a person, and you cannot read either format - ask for the sheet instead. \"apng\" (or true) writes <view>.anim.png: lossless, no encoder involved, works everywhere, and a valid PNG, so anything that has never heard of APNG shows the first frame. \"mp4\" writes <view>.mp4 as H.264 through the operating system's own encoder - smaller, scrubbable, what you want to send to a person, and lossy. mp4 is WINDOWS ONLY and needs even pixel dimensions; asked for where it cannot be written, an apng is written instead and a video_format_unavailable warning says why. An apng holds every frame until the last, so it keeps the 120-frame ceiling; an mp4 holds none and films up to 600 frames in one call (see to for its ceilings).",
           "required": false
         },
         {

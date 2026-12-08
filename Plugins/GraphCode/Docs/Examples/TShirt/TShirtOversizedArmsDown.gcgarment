@@ -21,7 +21,16 @@ ChestOnSkin = ring((0.000, 13.414, 128.090), (16.842, 1.350, 128.090), (0.000, -
 Chest = ring($ChestOnSkin) {
   move((0, 0.095, 0))
 }
-Hem = ring((0.000, 14.006, 77.000), (21.930, 0.803, 77.000), (0.000, -12.400, 77.000), (-21.930, 0.803, 77.000))
+# The hem at z 77 is below the crotch (z 78), where no ring point can lie on the skin at the front or back centre. So the ring is found on
+# the skin just above the crotch (z 79.4: the front point is the nearest skin the build reported for the old point (0, 14, 77); the sides on the thighs, the
+# back on the trunk, read off GarmentBodies/ArmsDownBody.gcshape), stood off to the size chart's hem
+# (112 round, the chest's: the build reports Hem 112.0 cm round), and copied 2.4 cm down to the length, as TShirtArmsDown grows its Hem from HemOnSkin.
+HemOnSkin = ring((0.000, 8.100, 79.400), (16.800, 0.000, 79.400), (0.000, -8.340, 79.400), (-16.800, 0.000, 79.400)) {
+  expand((4.05, 4.21))
+}
+Hem = ring($HemOnSkin) {
+  move((0, 0.92, -2.4))
+}
 Armhole_L = ring((28.830, 0.000, 134.235), (23.158, 6.107, 132.170), (16.994, 1.500, 129.930), (23.158, -6.107, 132.170)) {
   expand(3.135)
 }

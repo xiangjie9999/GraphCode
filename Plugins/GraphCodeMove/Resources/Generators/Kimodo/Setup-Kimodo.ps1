@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-  Sets up the Kimodo motion generator for GraphCode Move: checks the machine, records the two licence answers
-  (PREFLIGHT READY), then installs it into one folder and ends with READY. -PreflightOnly stops after the licences.
+  Sets up the Kimodo motion generator for GraphCode Move: checks the machine, lists what it installs with each
+  publisher's licence (PREFLIGHT READY), then installs it into one folder and ends with READY. -PreflightOnly stops
+  after that list.
 
   Exit codes: 0 READY (or PREFLIGHT READY with -PreflightOnly, or -CheckOnly all OK); 2 STOP (a line says what to do);
   3 WAITING FOR ACCESS (the Hugging Face access to the text encoder is not granted yet; run this again once it is).
@@ -43,12 +44,12 @@
     uv       uv present; if not, it offers "winget install --id astral-sh.uv" after a typed yes
              (where winget is missing, it gives the link to uv's installer page)
     port     the port free on 127.0.0.1 (or already answering as a GraphCode generator)
-  Then the licences: it prints the two links and asks for a typed yes to each, writing the date of each yes into
-  <Folder>\accepted.txt. No yes, no download. Answers already in accepted.txt are not asked again.
+  Then what it installs: each model, where it comes from and a link to its publisher's licence. Nothing is asked or
+  recorded: each licence is the user's to read and accept on its publisher's own site.
 
-  This script never reads, stores, prints or asks for a Hugging Face token, needs no administrator rights, installs
-  nothing without a typed yes, and deletes nothing but the leftover *.incomplete pieces of its own downloads inside
-  <Folder>. Windows PowerShell 5.1 or PowerShell 7.
+  This script never reads, stores, prints or asks for a Hugging Face token, needs no administrator rights, and deletes
+  nothing but the leftover *.incomplete pieces of its own downloads inside <Folder>. Windows PowerShell 5.1 or
+  PowerShell 7.
 
   -CheckOnly prints the checks as JSON on ONE line (ASCII; anything else escaped as \uXXXX), asks nothing, creates
   nothing, and exits 0 when every check is OK, else 2. The line is:
@@ -83,7 +84,7 @@
 .PARAMETER UvTool
   The uv command. Default uv (tests name a missing one).
 .PARAMETER PreflightOnly
-  Stop after the checks and the licences, with PREFLIGHT READY.
+  Stop after the checks and the list of what is installed, with PREFLIGHT READY.
 .PARAMETER SourceZip
   A local zip of Kimodo's pinned commit to use instead of downloading it (tests, or a machine without the network).
 .PARAMETER PythonTool
@@ -140,11 +141,15 @@ $NeedCudaMajor = 12
 $NeedCudaMinor = 8
 $NeedDriverWindows = [version]'570.65'     # first Windows driver for CUDA 12.8 (NVIDIA CUDA release notes)
 $UvInstallPage = 'https://docs.astral.sh/uv/getting-started/installation/'
-$Licences = @(
-    @{ id = 'nvidia-open-model-license'; title = 'NVIDIA Open Model License (the Kimodo motion model)';
-       url = 'https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/' },
-    @{ id = 'meta-llama-3-license'; title = 'Meta Llama 3 Community License (the text encoder)';
-       url = 'https://www.llama.com/llama3/license/' }
+# What setup puts in the folder, where each comes from and its publisher's licence. Printed, never asked: each model's
+# licence is the user's to read and accept on its publisher's own site (owner ruling, 8 Dec 2026).
+$Models = @(
+    @{ what = 'Kimodo code'; from = 'github.com/nv-tlabs/kimodo'; licence = 'Apache-2.0, https://github.com/nv-tlabs/kimodo/blob/main/LICENSE' },
+    @{ what = 'Kimodo motion model'; from = 'huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2';
+       licence = 'NVIDIA Open Model License, https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/' },
+    @{ what = 'Llama 3 text encoder'; from = 'huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct (access you request there)';
+       licence = 'Meta Llama 3 Community License, https://www.llama.com/llama3/license/' },
+    @{ what = 'LLM2Vec adapters'; from = 'huggingface.co/McGill-NLP'; licence = 'on each page, https://huggingface.co/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp' }
 )
 $GiB = [double](1024 * 1024 * 1024)
 
@@ -366,17 +371,6 @@ function ConvertTo-AsciiJson($value) {
     return [regex]::Replace($json, '[^\x00-\x7F]', { param($m) '\u{0:x4}' -f [int][char]$m.Value })
 }
 
-function Read-Accepted([string]$path) {
-    $seen = @{}
-    if (Test-Path -LiteralPath $path -PathType Leaf) {
-        foreach ($line in [System.IO.File]::ReadAllLines($path)) {
-            $parts = $line.Split(' ')
-            if ($parts.Count -ge 3 -and $parts[1] -eq 'accepted') { $seen[$parts[0]] = $parts[2] }
-        }
-    }
-    return $seen
-}
-
 # ---------------------------------------------------------------------------------------------------------------------
 $full = [System.IO.Path]::GetFullPath($Folder)
 $machine = [ordered]@{ gpu = $null; gpu_memory_gb = $null; driver = $null; cuda = $null; memory_gb = $null;
@@ -405,28 +399,11 @@ if (-not $allOk) {
     exit 2
 }
 
-# The licences: a typed yes to each, dated in accepted.txt. No yes, no download.
-$acceptedPath = Join-Path $full 'accepted.txt'
-$seen = Read-Accepted $acceptedPath
-foreach ($l in $Licences) {
-    if ($seen.ContainsKey($l.id)) {
-        Write-Host ('OK: ' + $l.title + ' accepted on ' + $seen[$l.id])
-        continue
-    }
-    Write-Host ''
-    Write-Host ('Licence: ' + $l.title)
-    Write-Host ('  Read it here: ' + $l.url)
-    $answer = Read-Answer 'Do you accept this licence? Type yes to accept: '
-    if ($answer -ne 'yes') {
-        Write-Host ('STOP: the ' + $l.title + ' was not accepted, so nothing is downloaded. Run this again to accept it.')
-        exit 2
-    }
-    if (-not (Test-Path -LiteralPath $full -PathType Container)) { New-Item -ItemType Directory -Path $full | Out-Null }
-    $stamp = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture)
-    $line = ($l.id + ' accepted ' + $stamp + ' ' + $l.url + "`r`n")
-    $utf8 = New-Object System.Text.UTF8Encoding($false)
-    [System.IO.File]::AppendAllText($acceptedPath, $line, $utf8)
-    Write-Host ('OK: ' + $l.title + ' accepted on ' + $stamp)
+Write-Host ''
+Write-Host 'WHAT IS INSTALLED, WHERE FROM, AND ITS LICENCE (each is its publisher''s; read it on its page):'
+foreach ($m in $Models) {
+    Write-Host ('  ' + $m.what + ': ' + $m.from)
+    Write-Host ('     ' + $m.licence)
 }
 
 Write-Host ''
@@ -942,6 +919,7 @@ $generator = [ordered]@{
     contract = 1
     name = 'kimodo'
     title = 'Kimodo (NVIDIA)'
+    input = 'text'
     port = $Port
     start = [ordered]@{
         exe = $VenvPython

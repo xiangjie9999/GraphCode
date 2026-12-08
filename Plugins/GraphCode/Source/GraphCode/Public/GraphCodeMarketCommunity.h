@@ -81,6 +81,102 @@ namespace GcMarket::Community
 	/** "12 installs, 3 likes, 1 dislike": only the numbers that are not zero; empty when all are. */
 	GRAPHCODE_API FString ReceptionText(const FCounts& Counts);
 
+	// ---- MARKET3 S2: community uploads and reports (Docs/GC-MARKET3-COMMUNITY-DESIGN.md §4.1) ----
+	//
+	// An author keeps a pack as a folder: their GraphCode text, notes, JSON, listed textures, an optional thumb.png, and a
+	// short pack.json (id, version, kind, title, summary, and any of description, tags, form, main, depends, requires,
+	// library, materials, use, textures.files, entries). The editor writes the rest of pack.json (format, files with
+	// sizes and SHA-256, thumbnail, textures.size): nobody types a hash. The market checks it again, signs it with its
+	// online key, and lists it, or holds it for a person to read (skills, guides, notes, or anything flagged).
+
+	/** One file an upload sends: its path in the pack, size, SHA-256, and the file it is read from (empty: pack.json). */
+	struct FUploadFile
+	{
+		FString Path;
+		int64 Size = 0;
+		FString Sha256;
+		FString Source;
+	};
+
+	/** What a folder would send, and why it cannot be sent yet (Problems). Sig names exactly these bytes. */
+	struct FUploadPlan
+	{
+		FString Folder;
+		FString PackId;
+		FString Version;
+		FString Kind;
+		FString Title;
+		/** The pack.json to send: the author's fields and the editor's (format, files, thumbnail, textures.size). */
+		FString Manifest;
+		/** pack.json first, then every file by path, thumb.png among them when there is one. */
+		TArray<FUploadFile> Files;
+		int64 TextBytes = 0;
+		int64 PngBytes = 0;
+		/** The first 16 hex of SHA-256 over the manifest and every file's path, size and hash: upload_sig. */
+		FString Sig;
+		TArray<FString> Problems;
+		/** Things worth knowing that do not stop it (the fields the editor wrote, a review it will need). */
+		TArray<FString> Notes;
+	};
+
+	/**
+	 * Reads Folder (absolute, or relative to the project) into Out: never writes. Handle, when known, is this licence's
+	 * market handle: the pack id's publisher must be it. False only when the folder or its pack.json cannot be read.
+	 */
+	GRAPHCODE_API bool PlanUpload(const FString& Folder, const FString& Handle, FUploadPlan& Out);
+
+	/** The proven bodies, canonical JSON as the others. */
+	GRAPHCODE_API bool UploadStartBody(const FString& DeviceId, const FString& LicenceId, const FString& RequestId,
+		const TOptional<FString>& SessionSecret, const FUploadPlan& Plan, FString& Out);
+	GRAPHCODE_API bool UploadFinishBody(const FString& DeviceId, const FString& LicenceId, const FString& RequestId,
+		const TOptional<FString>& SessionSecret, const FString& UploadId, FString& Out);
+	/** Version unset = the pack as a whole (JSON null). Reason: broken | harmful | stolen | inappropriate | spam | other. */
+	GRAPHCODE_API bool ReportBody(const FString& DeviceId, const FString& LicenceId, const FString& RequestId,
+		const TOptional<FString>& SessionSecret, const FString& PackId, const TOptional<FString>& Version, const FString& Reason,
+		const FString& Text, FString& Out);
+
+	/** Where one file goes: a one-time upload URL of the market's own storage, for exactly this pack version's folder. */
+	struct FUploadTarget
+	{
+		FString Path;
+		FString Url;
+	};
+
+	/** An upload as this editor session knows it. State: sending | checking | done | failed. Status: approved | pending. */
+	struct FUploadRow
+	{
+		FString PackId;
+		FString Version;
+		FString State;
+		FString Status;
+		bool bReview = false;
+		TArray<FString> Problems;
+		TArray<FString> Flags;
+		FString UploadId;
+		FDateTime At;
+	};
+
+	/** A report this session sent. State: sending | open | failed (Error says why). */
+	struct FReportRow
+	{
+		FString PackId;
+		FString Version;
+		FString Reason;
+		FString State;
+		FString ReportId;
+		FString Error;
+		FDateTime At;
+	};
+
+	/** start's answer: one target for every planned file, each a URL into this version's own folder; nothing else. */
+	GRAPHCODE_API bool AcceptUploadStartReply(const FString& Json, const FUploadPlan& Plan, const FString& StorageOrigin,
+		FString& OutUploadId, TArray<FUploadTarget>& OutTargets);
+	/** finish's answer: done (State, Status, bReview, Flags) or failed (Problems), for this pack and version only. */
+	GRAPHCODE_API bool AcceptUploadFinishReply(const FString& Json, const FUploadPlan& Plan, FUploadRow& InOut);
+	GRAPHCODE_API bool AcceptReportReply(const FString& Json, const FString& PackId, FString& OutReportId);
+	/** The reasons a report may give. */
+	GRAPHCODE_API const TArray<FString>& ReportReasons();
+
 	// ---- The editor's copy, read by the tab and the verb ----
 
 	class GRAPHCODE_API FState
@@ -113,6 +209,20 @@ namespace GcMarket::Community
 		 */
 		void Vote(const FString& PackId, int32 Value, TFunction<void(bool bOk, const FString& Why)> Done);
 
+		/**
+		 * MARKET3 S2: send a planned upload (Plan.Problems empty): start, each file to its one-time URL, then finish, asked
+		 * again while the market checks it. The folder is read again as it is sent; a file that changed since the plan
+		 * stops it. Uploads() shows how it went; Done once it is done or failed.
+		 */
+		void Upload(const FUploadPlan& Plan, TFunction<void(bool bOk, const FString& Why)> Done);
+		/** Report a pack (or one version of it) to the market's reviewers. */
+		void Report(const FString& PackId, const TOptional<FString>& Version, const FString& Reason, const FString& Text,
+			TFunction<void(bool bOk, const FString& Why)> Done);
+		/** This session's uploads and reports, newest last. */
+		const TArray<FUploadRow>& Uploads() const { return UploadRows; }
+		const TArray<FReportRow>& Reports() const { return ReportRows; }
+		bool IsUploading() const { return bUploading; }
+
 		/** The copy changed (an answer arrived, a save or vote ended). */
 		FSimpleMulticastDelegate& OnChanged() { return Changed; }
 
@@ -135,5 +245,8 @@ namespace GcMarket::Community
 		int32 Writes = 0;
 		/** This licence's votes of the last minutes: the public numbers are cached (30 s), so these keep the vote's own. */
 		TMap<FString, FDateTime> VotedAt;
+		TArray<FUploadRow> UploadRows;
+		TArray<FReportRow> ReportRows;
+		bool bUploading = false;
 	};
 }

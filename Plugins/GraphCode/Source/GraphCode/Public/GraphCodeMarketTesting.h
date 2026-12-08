@@ -91,4 +91,19 @@ namespace GcMarket::Testing
 	private:
 		FString Previous;
 	};
+
+	/**
+	 * For the scope the session is the HOSTED market, whatever this PC's own settings name (a person may point their
+	 * editor at a local catalog, and the hosted path's specs must still run). Nothing is written to config.
+	 */
+	class GRAPHCODE_API FScopedHostedMarket
+	{
+	public:
+		FScopedHostedMarket();
+		~FScopedHostedMarket();
+
+	private:
+		FString PreviousOverride;
+		FString PreviousSetting;
+	};
 }

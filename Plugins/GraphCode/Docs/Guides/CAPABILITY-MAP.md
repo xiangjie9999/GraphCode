@@ -26,6 +26,33 @@ already existed. Where this page and the installed build disagree, the installed
 | An animation from a Blender rig or a skeleton | Integrate sends static meshes only | Import the skeletal mesh and animation through Core `gc_import`, or rebuild the skeleton in `.gcrig` and the motion in `.gcmove` |
 | A cave or an overhang in terrain | A landscape heightfield cannot form one | Build the cave as real geometry with Shape and place it with World ([ENVIRONMENTS.md](ENVIRONMENTS.md)) |
 | Whether a game is fun | A scripted scenario proves correctness, not enjoyment | Play drives and records the run; the person plays and judges |
+| A human or animal motion (a walk, a punch, a dance, a creature's gait) | Three routes: text generator, motion from a video, or Move authoring | [Choose the route](#choose-the-route-for-a-human-or-animal-motion) before you write anything |
+
+## Choose the route for a human or animal motion
+
+Read this before you make any motion of a person or an animal. **Ask the user; do not decide alone.** Say briefly what
+each option gives and what they must supply, then set up the one they pick. Video to motion is more complete (the exact
+motion filmed, any move a person can do); text to motion is more convenient and flexible (no filming, a reworded prompt
+gives a new variation in minutes). "Would you like to make this from a video
+(video to motion)? They supply a video." "Or from a text prompt (Kimodo, no video needed)? They supply a prompt"
+([GENERATED-MOTION.md](GENERATED-MOTION.md)). Offer to make the same motion both ways so they compare the clips and pick;
+both go through the same GraphCode clean-up. Then ask "Should GraphCode clean it up (shared stance, loop, collision fix)?". Do not start writing poses without saying so, and do
+not leave the user waiting on a generator they never knew they needed.
+
+| The motion | Route | What the user supplies |
+|---|---|---|
+| A common human action: walk, run, wave, sit, idle | **Text-to-motion generator**: one sentence in, a whole-body take out ([GENERATED-MOTION.md](GENERATED-MOTION.md)) | The generator set up once on their machine ([GENERATED-MOTION-SETUP.md](GENERATED-MOTION-SETUP.md)); then nothing but the sentence |
+| A precise, specific or unusual human motion: a particular punch, a dance, a sport move, anything the user can film or find on video | **Motion from a video**: a filmed performance in, a take out ([MOTION-FROM-VIDEO.md](MOTION-FROM-VIDEO.md)) | A video of the action with one person in view, and the video generator set up once on their machine ([setup](GENERATED-MOTION-SETUP.md#set-up-motion-from-video)) |
+| An animal, a creature or any non-human body; or exact authored control and layering of any motion; a sword cut or anything else a held blade does | **GraphCode Move authoring**: you write the poses and timing ([GCMOVE.md](GCMOVE.md), [ANIMATION.md](ANIMATION.md)) | A rig for the body, with joints measured on its mesh ([RIG.md](RIG.md)); nothing outside the project |
+
+The routes combine. A generated or video take is a clip like any other, so Move lines go on top of it: a chin lift on
+a filmed punch ([the worked example](MOTION-FROM-VIDEO.md#layer-lines-on-a-take)), the feet planted from the take's
+contacts, a held rifle, a reach that closes a hand. Pin exact moments of a text take with `keys=`
+([GENERATED-MOTION.md](GENERATED-MOTION.md)).
+
+If the route you would pick needs a generator the user has not set up, say so and offer both: set it up (the guide
+for it lists what it needs and what it costs in disk and time), or write the motion in Move by hand. Do not choose
+silently.
 
 ## How to read the status words
 
@@ -137,7 +164,7 @@ animation montages and composites, blend spaces, retargeters and IK rigs, physic
 and camera moves, Niagara effects (fire, smoke, magic, explosions, portals), Behavior Trees and State
 Trees, and offline MetaHuman speech from a recorded voice.
 
-For a human action, start with generated motion when a generator is set up: a prompt clip, `keys=`, then Move's words on top ([GENERATED-MOTION.md](GENERATED-MOTION.md)). It needs a generator set up on your own machine ([GENERATED-MOTION-SETUP.md](GENERATED-MOTION-SETUP.md)); the hand-posed route is the other way: use it when no generator is set up, for exact stylised poses, and always for a sword slash or anything else a held blade does (a generated cut does not read as a slash).
+For a human or animal motion, pick the route first ([Choose the route](#choose-the-route-for-a-human-or-animal-motion)): a prompt clip with `keys=` ([GENERATED-MOTION.md](GENERATED-MOTION.md)), a take from a video ([MOTION-FROM-VIDEO.md](MOTION-FROM-VIDEO.md)), or Move poses written by hand. The generators run on your own machine ([setup](GENERATED-MOTION-SETUP.md)). Hand-posed is the route when no generator is set up, for exact stylised poses, for any animal, and always for a sword slash or anything else a held blade does (a generated cut does not read as a slash).
 
 | Does not | Workaround |
 |---|---|

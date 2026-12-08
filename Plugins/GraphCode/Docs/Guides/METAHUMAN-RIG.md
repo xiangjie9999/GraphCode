@@ -105,10 +105,11 @@ For named `smile`, `blink` and `jaw_open` controls, use the separate
 - **Sole outlines for `balance`.** Balance stands a body on planted feet with measured sole outlines; this template has
   none, so they are measured per body until the tool measures them from the skin.
 - **A look that moves the eyes.** The eyes are the Face's: MetaHuman's face system (RigLogic) turns them from the face
-  curves `CTRL_expressions_eyeLook{Left,Right,Up,Down}{L,R}`, and a `.gcmove` with `character:<BP> part:Face` writes a
-  face clip (the lip-sync clip does). Not there yet: how many degrees a curve value turns an eye (gaze was never
-  calibrated or proved, CHARACTERS.md 9.4), and one look target that turns the head on the body clip and the eyes on the
-  face clip together (Docs/GC-MOVE-METAHUMAN-PERFORMANCE-DESIGN.md section 7, designed, not built).
+  curves `CTRL_expressions_eyeLook{Left,Right,Up,Down}{L,R}`. A part:Face clip aims them, `aim($Gaze, at=$Place)` with
+  `Gaze = bones(FACIAL_L_Eye, FACIAL_R_Eye)`, following the head of its `body:` clip at every frame and solved through the
+  face's own RigLogic ([FACE-EXPRESSIONS.md](FACE-EXPRESSIONS.md#point-the-eyes-at-a-place)).
+  Not there yet: one look target that turns the head on the body clip and the eyes on the face clip
+  together (Docs/GC-MOVE-METAHUMAN-PERFORMANCE-DESIGN.md section 7).
 
 **Verified directions for the added controls** (the body faces +Y, its left is +X):
 

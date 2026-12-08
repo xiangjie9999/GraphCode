@@ -171,6 +171,10 @@ second and ends up to a frame short of the sound; the clip keeps the solve's own
 sound's end rather than stretching it, and the build checks every curve against the solve at every frame and says so. Head
 motion is left to the body. The sound decides the length, so `frames=`, `repeat=` and `[loop]` are refused on it.
 
+**A smile or a blink while she speaks:** write `drive(smile, by=$Smile)` or `drive(blink, by=$Blink)` inside the same clip
+body. The expression layers over the solved speech, and with `by=0` the clip is the speech unchanged
+([layer an expression over speech](FACE-EXPRESSIONS.md#layer-an-expression-over-speech)).
+
 Playing it from the start, in a subclass of the character: at BeginPlay, `PlayAnimation` the clip on the **Face** — the
 Face's post-process Anim Blueprint still runs, so RigLogic moves the face from the clip's curves — and `SpawnSoundAttached`
 the sound to the Face:

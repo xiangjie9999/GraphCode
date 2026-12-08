@@ -27,7 +27,8 @@ Armhole_R = ring((-11.458, 0.000, 144.985), (-9.179, 9.556, 138.793), (-10.695, 
   expand(0.46)
 }
 
-Tank = garment($Neck, $Chest, $Hips, $Hem, loose@1=0%, loose@2=100%, loose@3=0%, fabric=$Jersey) {
+Yoke = profile(0=0%, 1=100%)
+Tank = garment($Neck, $Chest, $Hips, $Hem, loose@1=$Yoke, loose@2=100%, loose@3=0%, fabric=$Jersey) {
   cut($Armhole_L)
   cut($Armhole_R)
   construct(edge=turned(1.9cm))

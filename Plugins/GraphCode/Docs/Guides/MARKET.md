@@ -172,6 +172,50 @@ unreal_gc_market  mode:"vote", pack:"GraphCode/Damage", vote:"like"             
 Profiles, numbers and likes are on the hosted market only; with a local catalog the verb says so. The first `me` in a
 session may answer that your profile is being read: ask again in a few seconds.
 
+## Share a pack
+
+A pack you share is a folder: `pack.json` beside its GraphCode text. You need a market profile first; the pack is named
+under your handle.
+
+```text
+Crate/
+  pack.json          {"id":"JaneDoe/Crate","version":"1.0.0","kind":"gc","title":"Crate","summary":"A wooden crate."}
+  Crate.gc
+  thumb.png          optional: the card's picture
+```
+
+```text
+unreal_gc_market  mode:"upload", folder:"Packs/Crate"                          -> preview: nothing is sent
+unreal_gc_market  mode:"upload", folder:"Packs/Crate", upload_sig:"<from the preview>" -> sends exactly what was previewed
+unreal_gc_market  mode:"me"                                                    -> uploads: sending, checking, done or failed
+```
+
+In the tab, **Share a pack** (beside your profile) opens the same thing: a folder box, **Preview**, then **Send to the
+market**.
+
+- **pack.json** needs `id` (`YourHandle/PackName`), `version` (`1.0.0`; each upload is a new version, never a replaced
+  one), `kind` (`shape`, `move`, `rig`, `groom`, `garment`, `gc`, `guide` or `skill`), `title` and `summary`. It may add
+  `tags`, `depends`, `requires`, `description`, `use`, `main`, `library`, and for a material pack `materials:true` with
+  `textures:{"files":["Textures/Wood.png"]}`. The editor writes `files` (sizes and SHA-256), `thumbnail` and
+  `textures.size`; you never type a hash.
+- **Files:** GraphCode text, `.md`, `.txt`, `.json`, `thumb.png`, and PNG textures under `Textures/` that
+  `textures.files` lists. No `.uasset`, `.umap`, `.fbx` or scripts. At most 256 files, 10 MB a file, 20 MB of text and
+  100 MB of PNG. Every `/Game/...` path in your text stays inside `/Game/GraphCodeMarket/<YourHandle>/<PackName>/` or a
+  pack it depends on.
+- **The preview** shows the `pack.json` that will be sent, every file, what to fix and an `upload_sig`. Send with that
+  sig; if a byte of the folder changed since, the send is refused and nothing goes.
+- **After sending** the market checks every byte again, signs the pack and lists it with a Community mark. A `skill` or
+  `guide`, a pack carrying `.md` or `.txt`, or text that runs commands, Python, files or URLs waits for a reviewer first.
+  A refusal lists each problem by file and line under `mode:"me"`'s uploads.
+
+**Report a pack** that is broken, harmful, stolen, inappropriate or spam: the detail's **Report** button, or
+
+```text
+unreal_gc_market  mode:"report", pack:"JaneDoe/Crate", reason:"broken", body:"Its lid floats above the box."
+```
+
+`version` reports one version only; `body` is up to 1000 characters. One open report per pack from a licence.
+
 ## Refusals, and what to do
 
 Each refusal names its code, the pack, the file and the reason, and nothing was written.

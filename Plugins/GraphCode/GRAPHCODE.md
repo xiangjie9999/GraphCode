@@ -1,6 +1,6 @@
 # GRAPHCODE.md — read this first, every session
 
-*For any AI (Claude, Codex or another) working in a project that has GraphCode installed. Read this
+*For any AI agent working in a project that has GraphCode installed. Read this
 file at the start of every session and again before any GraphCode work you would otherwise do from
 memory. It is short on purpose: it holds the rules and the map, and every detail lives one layer
 down.*

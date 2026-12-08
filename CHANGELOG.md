@@ -4,6 +4,31 @@ Each release is published on the [Releases](https://github.com/xiangjie9999/Grap
 signed manifest, signature and archive. The editor offers new releases itself. Longer notes with pictures:
 [graphcode.dev/whats-new](https://graphcode.dev/whats-new). All releases are for Unreal Engine 5.7.4, Win64.
 
+## 0.1.19 (8 December 2026)
+
+- **Motion from a video:** `clip(video='Captures/Jab.mp4', start=1.2s, frames=55)` turns a short film of one person into a clip on your character, cleaned up in the clip's body. The guide covers setup and clean-up.
+- **Move, video takes:** `[loop]` returns a take to its first frame; `[stance=$Pose]` ends every take on one shared stance, stepping a planted foot that differs. A take whose root moves under its hips no longer drags its planted feet.
+- **Move, collision on takes:** `collision(self, hull=(Face, head))`, `digits=skipped|checked`, `pairs=`; a short punch fits in under a minute.
+- **Generated and filmed takes on a MetaHuman:** the back and neck follow the take, elbows bend on the rig's hinge, collarbones stay in their stops.
+- **Face:** the eyes aim at a target; expressions layer over lip-synced speech.
+- **Render:** `gc_render` films a whole clip as one MP4: up to 600 frames, 2048x2048 a frame.
+- **Market:** licence holders upload packs and report a pack from the editor.
+- **Baked cloth:** `[bake]` simulates a long or swinging garment once per clip and plays it back as a Geometry Cache.
+- **Garment `bones()`:** openings stay open; legs pass through a swinging skirt a third less; settings survive a save. Rebuild `bones()` garments after updating.
+- **Cloth fit:** smoother weights on the MetaHuman tee and sweater; the tank top and sweater ramp smoothly to the chest; a hand-drawn coat front stays put.
+- **Cloth mesh:** a flared skirt draws a fifth of the points at LOD0 and looks the same.
+- **Stitching:** rows sew on a turned-under rim; slanted flaps take `stitch(needles=2)`.
+- **Fixes:** rare crashes in the armhole level-of-detail simplify; undeclared seam joins keep their points; `TShirtOversizedArmsDown` builds.
+
+## Known limits
+
+- An idle in the stance is its own `[loop]` clip; `[loop]` and `[stance=]` are not combined.
+- A long or flared skirt belongs on `[as=cloth]` or a baked clip.
+- A skirt's LOD1 and LOD2 can show seams in its texture.
+
+Archive SHA-256: `e20d57d1a0877810a23d2017145d6415c05a34d11d0dface7611dd7bedbc4774` (144,714,632 bytes),
+signed by `release-backup-1`.
+
 ## 0.1.18 (6 December 2026)
 
 - **Wear a ready-made clothing mesh:** `mesh=(<asset>, $Collar, $HemLoop)` fits a clothing mesh made elsewhere onto a body, ring to ring, keeping its triangles, UVs and materials; sleeves, legs and middle rings each match their own section. `loose=` runs from 0% (resting on the body) to 100% (the mesh's own shape). Guide: `GARMENT-IMPORTED-MESH.md`.

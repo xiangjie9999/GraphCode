@@ -14,7 +14,8 @@ rows at the hem, neck and armholes.
 
 | Line | What it demonstrates |
 |---|---|
-| `Tank = garment($Neck, $Chest, $Hips, $Hem, loose@1=0%, loose@2=100%, loose@3=0%, fabric=$Jersey) {` | a garment with ramped looseness at three rings |
+| `Yoke = profile(0=0%, 1=100%)` | a looseness ramp: fitted at the neck, full at the chest ring |
+| `Tank = garment($Neck, $Chest, $Hips, $Hem, loose@1=$Yoke, loose@2=100%, loose@3=0%, fabric=$Jersey) {` | a garment with ramped looseness at three rings |
 | `construct(edge=turned(1.9cm))` | every edge turned once by default |
 | `rim($Neck, turned(1.5cm, twice))` | an edge turned twice: three layers |
 | `T_TankStitches = bake(decal, resolution=2048)` | the stitch rows baked into a decal texture |

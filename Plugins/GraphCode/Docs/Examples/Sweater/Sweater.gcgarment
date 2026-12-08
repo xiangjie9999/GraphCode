@@ -55,7 +55,8 @@ Sleeve_R = garment($Armhole_R, $Cuff_R, loose=100%, fabric=$Knit) {
   construct()
   band($Cuff_R, width=4cm, fabric=$Rib, cut=85%)
 }
-Sweater = garment($Neck, $Chest, $Hips, $Hem, loose@1=0%, loose@2=100%, loose@3=100%, fabric=$Knit) {
+Yoke = profile(0=0%, 1=100%)
+Sweater = garment($Neck, $Chest, $Hips, $Hem, loose@1=$Yoke, loose@2=100%, loose@3=100%, fabric=$Knit) {
   cut($Armhole_L)
   cut($Armhole_R)
   add($Sleeve_L)

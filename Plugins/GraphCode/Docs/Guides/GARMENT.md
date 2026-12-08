@@ -1267,6 +1267,10 @@ with its own range, refused by name outside it. `blend=` takes only `off`. Write
 a tear; the matching keys do: on a loose wide-sleeved top with blending off, `skin(smooth=12, strength=50%, reach=3%, facing=any,
 layered)` cut the edges over half from 492 to 2.
 
+After the transfer the build also evens the weights over the trunk (a 3 cm average that fades out toward the openings and leaves the
+limbs alone), so neighbouring points under a seam no longer ride different bones and a fitted tee's front stays smooth in motion. Write
+nothing for it; it applies to every skinned garment.
+
 ### A skinned garment with its own swinging bones: `bones()`
 
 A skirt, a coat's tails or a cape built `[as=skeletal]` can carry its own swinging bone chains, as games swing them. Write one `bones()`
@@ -1296,6 +1300,29 @@ Every key is optional; what is left out is derived and the build's note gives th
 
 The build writes the garment on its own skeleton `SKEL_<name>` (the body's skeleton is never changed), its physics asset `PA_<name>` (the
 body's leg capsules, or capsules fitted to the body's skin where it has no physics asset) and a post-process AnimBP `ABP_<name>`.
+These are written once, when it builds: after a GraphCode update, rebuild each `bones()` garment to take up changes to its chains,
+their collision or its weights.
+
+**An opening stays open.** On a whole round, the build follows the cloth round the body every 5 cm down. When the round is open at
+one place for most of its length (a cloak's front, a wrap), the chains are turned to straddle that opening, half a step either side.
+Each point rides only the chains its cloth joins it to at its own height, so a waistband closed above the opening does not tie the
+two sides together below it, and no link or fence crosses it. The build's note says which side it opens on. A flap sewn over a
+closed round (a double-breasted lap) is not an opening; its points still ride only their own side's chains.
+
+**Deep inner folds are made shallower.** Where a `bones()` garment's inner folds sit deeper in the thighs' reach through a walk or a
+run than its chains can carry them out, the build pulls those folds outward, each in its order, so they keep their shape but sit
+shallower; near the hang they move little. Only the `bones()` mesh changes: the same garment built `[as=cloth]` keeps its folds.
+The build's note says how many points moved, by how much, and where.
+
+**`bones()` or `[as=cloth]`.** `bones()` is the cheap path, for stylised and realistic games alike: its chains swing to the
+values you give them. `[as=cloth]` is the opt-in for a garment that must move as its fabric does, and costs far more. A skirt wide
+at its hem swings between its chains into a running leg; on one flared wool skirt walking, `bones()` left about 680 triangles a
+frame through the legs and the same skirt `[as=cloth]` left 23.
+
+**The legs and the chains meet.** The chains' top joints collide with the legs like the rest, a fence of collision-only bars runs
+between neighbouring chains, and the leg and chain bodies are fitted to the skin so none overlap at rest. A raised thigh now pushes
+the top band instead of passing through it. When the inner folds sit deeper in the legs' reach than their chains can carry, the build's note says so:
+a deep-pleated skirt there wants `[as=cloth]` or shallower inner folds.
 
 **Wear it attached, not as a leader-pose follower.** Add it as its own skeletal mesh component, a child of the body's mesh: its AnimBP copies
 the body's pose and swings the chains. Under `SetLeaderPoseComponent` the garment draws the body's pose only and its chains stand still.

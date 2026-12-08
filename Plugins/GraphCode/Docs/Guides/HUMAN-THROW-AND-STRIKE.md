@@ -258,11 +258,9 @@ static, so the push of a strike is still yours.
 reached to, and the build reads each back as met or missed: [MOVE-AUTHORING-LOOP.md](MOVE-AUTHORING-LOOP.md#four-rules-for-every-motion).
 ### A held blade in a key pose: declare the grip, the blade and its edge
 
-Everything the author cares about is declared in the file and held by the build. Nothing is typed as a joint number and nothing is found by reading results back.
+A key says where the body is, where the sword hand is from its shoulder, and where the blade points. The build works out the elbow, the forearm's turn and the edge; nothing is a joint number. The worked example is `Content/Animations/DiagCut/DiagCut_Keys.gcmove`: a falling diagonal cut in four keys (guard, wind-up, hit, end). Each key is one sentence at the top of the file, then two lines. Copy its head: the marks, the grip, the body pose `$CutBody` and the read-back pose `$Facts`.
 
-**The worked example:** eight one-frame key poses of a two-cut sword combination, a keys file of your own project's (for example `TwoCuts_Keys.gcmove`). It builds clean, with no joint near a stop. It writes each elbow (`aim(upperarm_r, ...)` before the blade aim); do the same (step 2).
-
-1. **One grip for every pose.** The only thing that changes between poses is `let_go`, how far the wrist is let go toward the blade (range for this hand -16.8 to 38.5; the blade lies 72 degrees from the forearm at 2, 49 at 25, 38 at 36). The seat, fist and thumb are the grip pasted from `Examples/SwordGrip/SwordGrip.gcmove` ([HOLDING-A-SWORD.md](HOLDING-A-SWORD.md)):
+1. **One grip for every pose.** Only `let_go` changes between poses: how far the wrist is let go toward the blade (range -16.8 to 38.5). The seat, fist and thumb are pasted from `Examples/SwordGrip/SwordGrip.gcmove` ([HOLDING-A-SWORD.md](HOLDING-A-SWORD.md)):
 
    ```gcmove
    SwordArm = pose(let_go=2.0) { $Hand(wrist=-30, wrist_side=$let_go, left=false) $SwordSeat $SwordFist $SwordThumb }
@@ -270,91 +268,136 @@ Everything the author cares about is declared in the file and held by the build.
    Blade = frame(bone=blade_r, toward=+X, up=+Z)
    ```
 
-   `ArmF` leaves out `hand_r`, so the wrist stays as the grip set it. `+Z` of the blade frame is its edge.
-2. **Three declarations per pose for the sword arm: the grip, the elbow and the blade:**
+   `ArmF` leaves out `hand_r`, so the wrist stays as the grip set it. The grip keeps the blade at least 38 degrees off the forearm (72 at `let_go=2`, 49 at 25, 38 at 36).
+2. **A pose in the air (guard, coil, wind-up, follow-through): the hand's place, then the blade's direction.** The body turns round before the sword does, so a cut's wind-up is two poses. At the coil the hips are fully turned and the sword is only rising. At the wind-up the blade is furthest back and the hips have already started round while the chest waits. With one wind-up pose every part stops dead together at the top.
+
+   *Coil: the hips turn away first, 45 right, the weight over the rear leg; the hand only on its way up, beside the right shoulder, the blade standing up and tipping back.*
+   *Wind-up: the blade is furthest back, the hips already started round (30 right) with the chest wound 30 behind them; the hand high, outside the right shoulder; the blade points back and to the right, 30 up.*
 
    ```gcmove
-   $SwordArm(let_go=25)
-   aim(upperarm_r, toward=(forward, right=45, down=10), relative=level(spine_05))
-   aim($ArmF, from=$Blade, toward=(back, up=20), up=(up, right=25), relative=level(spine_05))
+   KCoil = clip(frames=1) {
+     $CutBody(hips=45, lag=15, side=1, sink=14, front=-0.5, lean=2)
+     $SwordArm(let_go=30)
+     reach(sword3_r, to=point(bone=upperarm_r, at=(up=12%, right=32%, forward=15%), of=sword3_r, facing=character), give=any)
+     aim($ArmF, from=$Blade, toward=(up, back=25, right=15), relative=character)
+     reach(arm3_l, to=point(at=(left=14, forward=44, up=120)))
+     $FreeHand
+     $Facts
+   }
+
+   KWind = clip(frames=1) {
+     $CutBody(hips=30, lag=30, side=1, sink=18, front=-0.45, lean=0)
+     $SwordArm(let_go=25)
+     reach(sword3_r, to=point(bone=upperarm_r, at=(up=32%, back=10%, right=28%), of=sword3_r, facing=character), give=any)
+     aim($ArmF, from=$Blade, toward=(back, right=20, up=30), relative=character)
+     reach(arm3_l, to=point(at=(left=12, forward=48, up=122)))
+     $FreeHand
+     $Facts
+   }
    ```
 
-   **Write the elbow, in every key.** With the wrist held by the grip, the arm has five freedoms left. The blade's direction (`toward=`) takes two and its EDGE (`up=`) one. The last two are where the upper arm points from the shoulder, which is where the elbow is: `aim(upperarm_r, toward=..., relative=...)`. It decides whether the arm is in front of the body or in it, and whether it is long or folded, so it also decides where the hand is. The worked example's: down and a little forward for the guard, just in front of the ribs (`(down, forward=20, right=10)`); forward and out to the right, a little under the shoulder, for the forehand wind-up (`(forward, right=45, down=10)`); down and forward, toward the mark, at the first contact (`(down, forward=46, left=18)`); forward at shoulder height, the arm long, at the level backhand's contact (`(forward, right=17, down=3)`). Write it before the blade aim. The build then works out the upper arm's roll, the elbow's fold and the forearm's turn so the blade and edge come out as written.
+   The `reach` puts the HAND where it says, from the shoulder, in shares of the arm's length laid straight. The shares taken together are how far out the arm is (the coil's 12, 32 and 15 make 37%; 100% is straight). `facing=character` makes the place ride the posed shoulder. In every `point(at=(...))`, `left`, `right`, `forward` and `up` are the character's own: a place on the character's left is `left=`, never `right=`. Write no `from=` on this reach: with a `from=` on the blade the shares stop meaning the arm's extension. The `aim` says where the blade points.
+3. **The contact: the cutting part ON the mark, then the blade's direction, which may give.**
 
-   **A key that builds "NOT CLEAR of the body" wants its elbow moved**, away from the part the note names, not a `collision()` line: the worked example's eight keys are clear with none. And the note "'$ArmF' is turned N degrees short of its up= ...: the chain's twists= could not turn it further" means the forearm cannot turn far enough to face the edge as written with the elbow there: move the elbow or change the edge's facing, and build again.
-
-   **Left out, the build chooses the elbow for the joints' room. It does not look at the body, or at how a cut looks.** In a level cut with the elbow left out in five keys, all five built "NOT CLEAR of the body", the forearm 3 to 5 cm inside the chest. With nothing else aiming either arm bone, the build takes the upper arm's direction that holds the blade and edge whole with the most room from the joint stops, and says which: "line N: '$ArmF' holds its frame whole (toward= and up=) and nothing else turns its bones, so the engine chose where 'upperarm_r' points (frame 0): (forward, right=17, down=45) relative=character; 'lowerarm_r' is twisted 24.0 degrees (range -90.6 to 90.6); the angle between 'upperarm_r' and 'lowerarm_r' is 39.9 degrees (180 is straight); the closest each joint comes to a stop: 'upperarm_r' 10.0, 'lowerarm_r' 10.0, 'hand_r' 16.7 degrees." Read that note; a joint that comes close to a stop is a declaration to change (the blade's direction, the edge or `let_go`), not a joint to type. Where no direction holds the frame in range the build says "WARNING line N: no direction of ... holds ... with every joint inside its range" and the `up=` turn that would. The build works out the upper arm's roll, the elbow's fold and the forearm's turn so the blade and edge come out exactly as written (built headings matched the declared ones within 0.1 degree). A joint that cannot hold it is named: "could not be turned ... N degrees short". Then change the declaration, not a joint.
-   **The edge faces the way the blade is travelling at that key.** For a level cut going from the right to the left: a blade pointing BACK has its edge facing RIGHT (it is swinging out round the right side), pointing RIGHT it faces FORWARD, pointing FORWARD it faces LEFT, pointing LEFT it faces BACK. A cut the other way turns each of them round. For a cut coming down from the high right to the low left, the edge at the contact faces down and left (the worked example's first cut: `up=(down, left=40)`). And the hand leads while the blade trails: at the contact the blade still points a little to the side it came from (the first cut `right=7`, the backhand `left=40`).
-3. **Always write `relative=` on an aim.** `relative=character` for a direction in the room (a blade at a target); `relative=level(spine_05)` for a direction as the chest faces it ("straight back", "out to the right"). An aim with no `relative=` is not a declaration.
-4. **At a contact the body brings the cutting part onto the mark:** `shift(pelvis, from=$Cutting, to=$Neck, frame=character)` with `Cutting = point(bone=blade_r, at=(60, 0, 0))`. Its note says how far the pelvis moved (x positive is LEFT, y forward, z up). It lowers at most 10 cm and never rises unless `rise=1`. Keep the move a few cm: the blade's direction and the grip fix the forearm's direction, and the elbow you wrote sets where the hand is, so the blade's rise sets how far the cutting part stands above the hand. A height gap the shift reports ("$Neck is N cm ABOVE where the body brings $Cutting ...") is closed by changing the blade's direction or the mark, or with `rise=1`, not by trials.
-5. **The free arm:** a reach to a declared point, `reach(arm3_l, to=point(bone=spine_05, at=(forward=22, left=18, down=4), relative=spine_05))`. Where that reach leaves the upper arm's roll on a stop ("a key near a stop"), aim its two bones instead: `aim(upperarm_l, ...)` and `aim(lowerarm_l, ...)`.
-6. **A `Facts` pose of `note(...)` lines** (blade heading, edge heading, blade to forearm, cutting part to the mark) reads each declaration back. It is a check, never the way a pose is found.
-7. **Where the grip or the cutting part must ALSO stand on a place, add a reach that asks no facing.** The reach, the blade aim and the grip's wrist are then solved as one limb:
+   *Hit: the cut lands, hips 20 left and the chest 10 past them so the sword shoulder comes through; weight forward, the trunk leaning 18, the knees giving. The cutting part of the blade is on the mark; the blade still points a little up and to the side it came from.*
 
    ```gcmove
-   BladeAt = point(bone=blade_r)
-   $SwordArm(let_go=25)
-   reach(sword3_r, from=$BladeAt, to=point(bone=upperarm_r, at=(right=8, up=32, forward=17), relative=spine_05))
-   aim($ArmF, from=$Blade, toward=(back, up=20), relative=level(spine_05))
+   Cutting = point(bone=blade_r, at=(60, 0, 0))
+   Neck = point(at=(forward=142, right=12, up=140))
+
+   KHit = clip(frames=1) {
+     $CutBody(hips=-20, lag=-10, side=1, sink=45, front=0.5, lean=18)
+     $SwordArm(let_go=36)
+     reach(sword3_r, from=$Cutting, to=$Neck)
+     aim($ArmF, from=$Blade, toward=(forward, up=20, right=10), relative=character, give=any)
+     reach(arm3_l, to=point(bone=spine_05, at=(left=24, forward=26, down=10), relative=spine_05))
+     $FreeHand
+     $Facts
+   }
    ```
 
-   The point stands on its place, the blade points as written and the wrist stays as the grip set it; the build's note says "were solved as one limb". A contact reads the same way: `reach(sword3_r, from=$Cutting, to=$Neck)` with the blade aim in `relative=character`. What this form decides for you:
-   - **The elbow is worked out**, so do not also write `aim(upperarm_r, ...)` in that pose; if you do, it gives way and the note says so.
-   - **If you also write `up=`, the blade and its edge are held whole and the PLACE gives way** (step 2): the note says how far the point stands from its place and that leaving out `up=` or a `shift` holds it.
-   - **A place the arm cannot hold with that blade and wrist is a WARNING**, "could NOT be solved as one limb ... N cm off at the nearest", and the reach's own limb stands. Move the place, change the blade's direction, or change `let_go`; do not ignore it.
+   `give=any` on the line that may give removes the "cannot both stand" warning; the build then says how far that line gave ("Line N gave 2.9 cm"). The elbow is not typed.
+4. **How long the arm is at a contact follows from how far the mark is.** The build's FACT line for the reach gives the arm as a percent of its laid-straight length and the elbow's inside angle. The contact above, the mark at 142 cm forward, gives 87% and an elbow of 122 degrees. Use this form when the pose's body is already where you want it. When the FACT line says the arm is over about 95% (a low or far mark reads stiff), or you want the arm at a length of your choosing, declare the arm and let the body bring the blade:
 
-   Use it for a guard or a contact, where the place matters. For a wind-up or follow-through whose place does not matter, steps 2 to 4 are enough.
+   ```gcmove
+     reach(sword3_r, to=point(bone=upperarm_r, at=(forward=84%, down=12%, left=18%), of=sword3_r, facing=character), give=any)
+     aim($ArmF, from=$Blade, toward=(forward, up=20, right=10), relative=character)
+     shift(pelvis, from=$Cutting, to=$Neck, frame=character, rise=1)
+   ```
+
+   The hand's shares are the arm's length (here 87%; 90% out and a 128 degree elbow as built). The `shift` goes after the sword arm's `reach` and `aim` and before the free hand's `reach`. The build reports it: "`'pelvis' moved 5.86 cm (-3.32, -2.03, 4.38) ... of 5.86 asked`", the two numbers equal when the body brought the blade. Without `rise=1` the pelvis moves along the ground only, and the build says how far the mark is above where the body brings the blade ("$Neck is 4.4 cm ABOVE ... lift the reaching chain, or write rise=1 to let the body rise"). Do not type the elbow.
+5. **Always write `relative=` on an aim.** `relative=character` for a direction in the room (a blade at a target); `relative=level(spine_05)` for a direction as the chest faces it ("straight back", "out to the right").
+6. **The body's place comes from the body pose's own words** (`hips=`, `lag=`, `sink=`, `front=`, `lean=`), not from the sword arm. **The free arm** is a reach to a declared point. Hang it off `spine_05`, written in the room's axes: `point(bone=spine_05, at=(left=14, forward=32, down=8), facing=character)`. A place in the room (`point(at=(left=..., forward=..., up=...))`) stays put while the chest turns away from it and ends out of reach (10 cm short at a 55 degree turn); the `spine_05` place goes with the body and keeps its side. `relative=spine_05` instead makes it ride the chest's own turn: right for a hand held in front of the chest, wrong for a hand at the hip while the chest turns 55 degrees (it is carried behind the body). Keep the hand a few cm clear of the ribs: a forearm laid against them makes the collision stage slide it and the arm stutters. Where the reach leaves the upper arm's roll on a stop ("a key near a stop"), aim its two bones instead: `aim(upperarm_l, ...)` and `aim(lowerarm_l, ...)`. **`$Facts`** is a pose of `note(...)` lines (blade heading, blade to forearm, cutting part to the mark, elbow inside angle); it reads each declaration back and is never the way a pose is found.
+
+**A cut from the other side** (a backhand) is `$CutBody(..., side=-1)`. `side` is the side the cut comes from (1 the sword side, -1 across), and the chest stands at `hips + side * lag`, so with `side=-1` the chest winds the other way. The author flips the signs of the hips (a coil of `hips=-40`, a contact of `hips=10`), puts the sword hand's shares on the left (`left=40%`), and puts the mark on the left. The feet marks and the left foot forward stay.
+
+**What is fixed and what gives.** With the grip holding the wrist the arm has 5 freedoms: shoulder 3, elbow 1, forearm turn 1.
+
+| Line | Takes |
+|---|---|
+| a place for the hand or the cutting part | 3 |
+| a blade direction | 2 |
+| an elbow direction (`aim(upperarm_r, ...)`) | 2 |
+
+A place and a blade direction already use all five, so a third typed direction must give way. That is why a cut pose does not type the elbow.
+
+- The blade stays at least 38 degrees off the arm's line, so a blade direction the arm cannot hold at that hand place makes the HAND give. A hand that gave more than about 10 cm means change the BLADE's direction, not the hand's place. Directions that built:
+  - hand high outside the sword shoulder: blade back and up, `(back, right=20, up=30)`;
+  - hand over the opposite shoulder, arm across the chest: blade standing up, `(up, back=45, left=5)` (the hand gave nothing);
+  - hand low beside or behind the sword hip: blade back and a little UP, `(back, right=20, up=15)` (the hand gave 5 cm). Pointing it down there, `(down, back=30, right=20)`, gave 30 cm.
+- A forehand cut lands palm up, at the forearm's turn stop (`lowerarm_r` turns -90.6 to 90.6; thumb-up is 0). That is anatomy: a reading near the stop is expected there.
+- A place the arm cannot reach is a WARNING ("ends N cm short of its place"; "the chain spans at most N cm laid straight"). Move the mark nearer or the body forward.
+- Type the upper arm's direction only for a deliberately folded arm, such as a close guard: `aim(upperarm_r, toward=(down, forward=20, right=10), relative=level(spine_05))`, then the blade aim. It is the elbow's line; the blade aim then gives or holds as in the table.
 
 **Do not write these for a held blade:**
 
-- The sword arm with no `aim(upperarm_r, ...)` line: the build picks the elbow by joint room alone, and in a cut the forearm ends inside the chest (step 2).
-- An elbow written and its notes not read: the upper arm stands where you wrote it whether or not the forearm then fits its range. Read the arm's note in every key (the forearm's twist against its range, "short of its up=", "NOT CLEAR of the body") and move the elbow until all three are quiet.
 - `reach(sword3_r, from=$Blade, to=frame(..., toward=..., up=...))` for a wind-up or follow-through. It lands on the frame by making up the facing with the wrist (forearm twist -90.6, wrist fold +43, wrist side -61, all on stops). A 0.00 cm miss with joints on stops is a bad pose.
 - `aim($ArmR, ...)` where the group includes `hand_r`: it resets the wrist to neutral and drops the grip's let-go.
-- Aiming `upperarm_r` and `lowerarm_r` only and reading the blade from notes: the blade is then a result, not a declaration.
-- Typing a forearm twist (`swing(lowerarm_r, axis=twist, by=...)`) to set the edge: the declared edge sets it.
-- `swing(hand_r, point=blade_r, toward=..., along=+X) [last]` as the way to point a held blade in a key. It is only for a key whose limb a reach places (the short form below).
+- Typing a forearm twist (`swing(lowerarm_r, axis=twist, by=...)`) or wrist signs: the grip's `let_go` and the declared blade set them.
 
-One thing cannot be declared yet: keeping the blade on the cut's plane BETWEEN two poses whose sword arm turns more than about 120 degrees. Until a path word does it, add a passed key in the middle of that stretch (the worked example's `Through2`).
+One thing cannot be declared yet: keeping the blade on the cut's plane BETWEEN two poses whose sword arm turns more than about 120 degrees. Until a path word does it, add a passed key in the middle of that stretch.
 
-**THE MOTION: time the keys (a sword slash is hand-written `.gcmove`, like the two cuts; no generated take).** When the keys build clean, a second file reads them and says only WHEN. This is a worked single cut, a motion file of your own project's beside its keys file (for example `RisingCut.gcmove`; the paths in its header are for example: use your own character, rig and folder):
+**The feet.** The front foot stands flat: a plain `plant(leg_l, on=$Floor)`. A foot that turns on its ball with its heel lifting (the rear foot of a cut, as `$CutBody` draws it) is planted rolling on heel and ball: `plant(stand_r, on=$Floor, roll=(Heel_R, Ball_R))`. A plain plant flattens that foot against its drawn heel and the leg above it pops. Adding the toe (`roll=(Heel_R, Ball_R, Toe_R)`) makes it turn on its toe tip and the ball slides.
+
+**THE MOTION: time the keys (a sword slash is hand-written `.gcmove`; no generated take).** When the keys build clean, a second file reads them and says only WHEN. This is the diagonal cut's motion file, beside its keys file (the paths in its header are for example: use your own character, rig and folder):
 
 ```gcmove
 gcmove 1 character:/Game/GraphCodeExamples/BlueEdge_20261013/BP_BlueEdgeMetaHuman part:Body worn:SkeletalMesh
          ik_rig:/Game/GraphCodeExamples/BlueEdge_20261013/IKR_BlueEdgeMetaHuman
          controls:/Game/GraphCodeExamples/BlueEdge_20261013/MetaHumanSwordRig
          physics_asset:/Game/GraphCodeExamples/MetaHumanBody_20261009/PHAT_ClothedReferenceBody
-         into:/Game/Animations/RisingCut fps:120
+         into:/Game/Animations/DiagCut fps:120
 build {
-  A_RisingCut = $RisingCut
+  A_DiagCut = $DiagCut
 }
 Floor = ground(z=0.85)
 Sword = surface(part=Sword)
 Cutting = point(bone=blade_r, at=(60, 0, 0))
-GuardK = pose(source=/Game/Animations/RisingCut/A_RisingCut_Guard, from=reference) { }
-WindK = pose(source=/Game/Animations/RisingCut/A_RisingCut_Wind, from=reference) { }
-HitK = pose(source=/Game/Animations/RisingCut/A_RisingCut_Hit, from=reference) { }
-ThroughK = pose(source=/Game/Animations/RisingCut/A_RisingCut_Through, from=reference) { }
-EndK = pose(source=/Game/Animations/RisingCut/A_RisingCut_End, from=reference) { }
-BackK = pose(source=/Game/Animations/RisingCut/A_RisingCut_Back, from=reference) { }
-HomeK = pose(source=/Game/Animations/RisingCut/A_RisingCut_Guard, from=reference) { }
+GuardK = pose(source=/Game/Animations/DiagCut/A_DiagCut_Guard, from=reference) { }
+CoilK = pose(source=/Game/Animations/DiagCut/A_DiagCut_Coil, from=reference) { }
+WindK = pose(source=/Game/Animations/DiagCut/A_DiagCut_Wind, from=reference) { }
+HitK = pose(source=/Game/Animations/DiagCut/A_DiagCut_Hit, from=reference) { }
+EndK = pose(source=/Game/Animations/DiagCut/A_DiagCut_End, from=reference) { }
+OverK = pose(source=/Game/Animations/DiagCut/A_DiagCut_Over, from=reference) { }
+HomeK = pose(source=/Game/Animations/DiagCut/A_DiagCut_Guard, from=reference) { }
 Hips = bones(pelvis)
 Chest = bones(spine_01, spine_02, spine_03, spine_04, spine_05)
-Keys = pose(steps) { $GuardK, $WindK, $HitK, $ThroughK, $EndK, $BackK, $HomeK }
+Keys = pose(steps) { $GuardK, $CoilK, $WindK, $HitK, $EndK, $OverK, $HomeK }
 
-RisingCut = clip(frames=288, wind=0.40, in=0.22, through=0.11, out=0.24, back=0.40, home=0.45) {
-  $Keys [seconds=($wind, $in, $through, $out, $back, $home), point=$Cutting, fastest_at=$HitK, stagger=($Hips=0.25, $Chest=0.12)]
+DiagCut = clip(frames=204, coil=0.30, wind=0.15, in=0.22, out=0.26, back=0.52, home=0.25) {
+  $Keys [seconds=($coil, $wind, $in, $out, $back, $home), point=$Cutting, fastest_at=$HitK, stops=($EndK), stagger=($Hips=0.25, $Chest=0.12, arm_l=0.15)]
   plant(leg_l, on=$Floor)
-  plant(leg_r, on=$Floor)
+  plant(stand_r, on=$Floor, roll=(Heel_R, Ball_R))
   collision(self, $Sword)
 }
 ```
 
 - **It is a whole file: the same header as the keys file, without its `presets:` line** (a motion file calls no preset), the `build { }` block naming the one clip, then the definitions. `into:` is the keys' folder, and each `source=` is a key the keys file built there, so build the keys file first. If your motion file does name HumanBody in `presets:`, call the two groups something else (`CutHips`, `CutChest`): `Hips` and `Chest` are HumanBody's own poses, and the build refuses "your group Hips (line N) has the name of HumanBody's pose $Hips".
-- **One length in seconds per stretch, as the clip's own values.** The wind-up is the slow one (about twice the cut); the cut is short; the way out of the contact is longer than the way in, because a blade stopped from its top speed needs about twice its way over that speed. For a faster cut, shorten the stretch into the contact.
-- **`point=$Cutting, fastest_at=$HitK`**: the blade's cutting part is at its fastest on the contact key.
-- **The first and last keys rest; every key between is PASSED unless `stops=` names it.** The wind-up is passed (the coil turns straight into the cut); a held wind-up or a held end reads as a stall. Name in `stops=` only an in-between key where the whole body really rests: the last key is at rest already, and naming it is refused.
-- **`stagger=`** lets the hips and then the chest lead the arm into the contact. The build takes it only while the sword hand keeps going out from its shoulder through the contact.
+- **One length in seconds per stretch, as the clip's own values:** the coil, the wind-up, into the contact, the follow-through, the recovery past the guard, home. The coil is the slow one; the wind-up is short, because the hips have already started round; the way out of the contact is longer than the way in, because a blade stopped from its top speed needs about twice its way over that speed. For a faster cut, shorten the stretch into the contact.
+- **`point=$Cutting, fastest_at=$HitK`**: the blade's cutting part is at its fastest on the contact key. The build reports for this file that the speed tops at the contact, 15.6 m/s at 0.670 s.
+- **The first and last keys rest; every key between is PASSED unless `stops=` names it.** The coil, the wind-up and the contact are passed (the coil turns straight into the cut and the cut carries on past the contact). `stops=($EndK)`: the follow-through ends in a momentary rest and recovers from rest; without it the end reads as a hitch. Name in `stops=` only an in-between key where the whole body really rests: the last key is at rest already, and naming it is refused.
+- **When the build says "with these seconds the speed cannot top at $HitK ... $EndK at about N s would allow it"**, shorten the stretch after the contact so the next key falls at the second it names, and set `frames=` to the new total seconds times fps. For a flat cut, `out=0.26` to `0.12` and `frames=187` made the speed top at the contact, 18.1 m/s.
+- **`stagger=`** plays in the stretch into the contact: the hips lead, then the chest, then the arm; `arm_l=0.15` starts the free arm's pull-back early. Write no `into=` beside `fastest_at=`: the build refuses both ("a stagger plays in one stretch, and into= and strike= each name one").
 - **Both feet planted, and `collision(self, $Sword)`.** Time only keys that build CLEAR. A key that starts inside the body or the handle makes the motion's collision fit refit every sample and keep the overlap anyway: a two-handed cut whose left fingers started 0.4 to 1.0 cm inside the handle took 1064 s to build and stalled in the wind-up, and the same keys with the collision line taken out built in 30 s. Fix the key, not the motion; to see the clock alone while a key is still being fixed, build once without the collision line.
 - **Judge it by the film** a viewer sees: the floor, the dressed character, the whole body in frame. The blade travels one arc, its edge keeps facing the way it travels, the elbow is nearly straight early in the cut and only fully straight late, and it never twists on the way.
 

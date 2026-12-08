@@ -108,7 +108,7 @@ the points at each detail level, and the estimated cloth time.
 
 `hang(from=$Waist, release=8cm)` eases from the hold into free cloth over 8 cm. A scalar
 `drift=0.5cm` lets the held cloth move within that radius and keeps a fixed attachment row.
-The attachment and movement limits apply to both the three-dimensional settle and the game cloth.
+The attachment and movement limits apply to both the three-dimensional settle and the game cloth. A radius above zero is measured from where the cloth hangs, in both, so it never holds cloth up: only `0cm` holds cloth where it is laid. The build's settle note counts the held, limited and free points.
 
 A named `drift=($Waist=0cm, $Hips=1cm, $Hem=40cm)` sets the radius in centimetres at the
 garment's own rings. A place such as `$Hips@0.5=2cm` gives a local value around its ring.
