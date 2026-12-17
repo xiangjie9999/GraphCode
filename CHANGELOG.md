@@ -4,6 +4,19 @@ Each release is published on the [Releases](https://github.com/xiangjie9999/Grap
 signed manifest, signature and archive. The editor offers new releases itself. Longer notes with pictures:
 [graphcode.dev/whats-new](https://graphcode.dev/whats-new). All releases are for Unreal Engine 5.7.4, Win64.
 
+## 0.1.20 (17 December 2026)
+
+- **Guides, which route for which job:** GRAPHCODE.md opens with a table. Meshes and small scenes come from Blender through Integrate; World is for places on real ground; gameplay is tested with `gc_play`; human motion starts from a Kimodo prompt clip on a `.gcrig` (blades and animals are hand-posed in `.gcmove`); close-up characters are MetaHuman + Garment + Groom, distant ones a 3D generator such as Meshy. SETUP.md is shorter (its history is in Docs/SETUP-REVISIONS.md) and the garment guide splits into fit, armour and skirt guides.
+- **Play checkpoints:** a checkpoint restores a single-player game's player, loads around what it cannot restore and says what it skipped. A capture carries running timers and inject re-arms them; arrays, sets, maps and names load. `select:"spawned"` takes every actor the game made, `query` reads a dotted path, `stop` can wait until the game ends, and a game test no longer waits 2 s per call.
+- **Navigation:** a `.gcw` payload of only `build nav` rebuilds the level's navigation and touches nothing else; `gcw_ask nav_blockers` lists what Recast takes at a point.
+- **Garment `[bake]`:** records cloth with NVIDIA NeDO when it is installed and Chaos otherwise, and says which. It fits baked cloth onto bones (`bones(influences=, chains=)`) in under 3 minutes; a looping clip comes back to its first frame; a sleeve stays on the arm; `settle()` can hang in NeDO.
+- **Garment making:** a pocket flap lies flat with its own edge row, a notch's rims meet mitred, a knot's tails settle on their own side, a coat's half-belt is one strap.
+- **Move:** a take plays part by part (`seconds=`) and turns to face at a moment (`aim(root) [key=]`); a `clip(source=)` authored on another mesh plays as the engine plays it; a build restarts the generator when it has ended.
+- **Fixes:** an effects preview no longer crashes UE 5.9 when it closes; a snapshot keeps a text field's words, not its quotes.
+
+Archive SHA-256: `2f8c875d52475837377991df583db05c4759eb28d7d91242bc876ff68c13ce55` (146,816,612 bytes),
+signed by `release-backup-1`.
+
 ## 0.1.19 (8 December 2026)
 
 - **Motion from a video:** `clip(video='Captures/Jab.mp4', start=1.2s, frames=55)` turns a short film of one person into a clip on your character, cleaned up in the clip's body. The guide covers setup and clean-up.

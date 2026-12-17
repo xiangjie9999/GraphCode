@@ -3,13 +3,13 @@
   "phase": "binary-only-product",
   "readyToSend": false,
   "plugin": "GraphCodeGarment",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "engine": "5.7.4",
   "engineBuildId": "47537391",
   "platform": "Win64",
-  "sourceRevision": "6f3eb1dda013f64d02ce1b70a739150c0836fa2b",
-  "sourceWasDirty": false,
-  "packagedAtUtc": "2026-12-08T07:53:49.2453957Z",
-  "fileCount": 62,
+  "sourceRevision": "d10da34fe2dd3ef8e19fce48026e3164a9bf313a",
+  "sourceWasDirty": true,
+  "packagedAtUtc": "2026-12-14T05:37:11.1990370Z",
+  "fileCount": 115,
   "privateImplementationIncluded": false
 }

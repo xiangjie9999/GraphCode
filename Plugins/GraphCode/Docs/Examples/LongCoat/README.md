@@ -12,7 +12,7 @@ Pictures rendered 16 Nov on an earlier build (not this file on the published bui
 
 ## What it is
 
-A wool coat: lapels and a collar grown and folded, pressed cuffs and pocket flaps, and buttons from a parts file.
+A wool coat: lapels and a collar grown and folded, pressed cuffs, pocket flaps sewn on as pieces of their own, and buttons from a parts file.
 
 ## What you need
 
@@ -31,7 +31,13 @@ The exact lines, from `LongCoat.gcgarment`:
 | `fold($LapelR)` | and turned back |
 | `press($LapelR)` | and pressed |
 | `fold($Collar, stand=$CollarStand)` | a collar on a stand |
-| `add($Parts.Button, at=$BeltL@3.23cm offset=3.23cm)` | buttons placed in a lattice |
+| `FlapL = patch($FlTopL, $FlOutL, ..., open=$FlOutL, ..., turn=0, layers=1, ply)` | a pocket flap: one piece of the wool, one ply, sewn along its top, its lower corners rounded by short lines |
+| `stitch($FlTopL)` | the row that sews the flap's top |
+| `stitch($FlapL, offset=0.6cm)` | the row round the flap's free edge |
+| `Belt = patch($BeltTop, $BeltOut, $BeltFoot, $BeltIn, turn=1cm)` | the back half-belt: one strap sewn on all round, drawn across the centre back |
+| `stitch($BeltTop, offset=0.6cm)` | a stitch row along the belt's top edge, 0.6 cm inside it; `$BeltFoot` the same along its foot |
+| `add($Parts.Button, at=$BeltLine@0.352)` | a button set in from each end of the belt, placed from a ring at the belt's height |
+| `add($Parts.Button, at=$ButtonLine@0.0643, repeat=(2, 3), step=((10.08, 0, 0), (0, 0, -4.67)))` | buttons placed in a lattice |
 
 ## Build it
 

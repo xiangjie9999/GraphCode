@@ -172,6 +172,14 @@ the required Unit Scale 1 and physical dimensions without silently rescaling the
 Rotation/scale are baked around each object's pivot; scene placement, skeletons and animation are
 outside this static-mesh path. Material-only mesh baking remains available in the Shader Editor.
 
+**A small scene** (a room, an interior, a courtyard, an arena on a flat floor) is the default for
+Blender and a Core level, with no World ([the routes](../../GRAPHCODE.md#pick-the-route-by-the-job-and-its-scope)).
+Send all its objects in one `export-mesh.py` run. Each bundle entry records its object's Blender
+world matrix as `source_matrix`: rotation and scale are already in the mesh, and the translation is in
+Blender metres (×100 for centimetres). Place one actor per object with a `kind:level` write. Place one
+object first and compare a render with Blender from the same view; that settles the axis convention
+before you place the rest. Where the installed Integrate README offers a whole-scene send, use it instead.
+
 Compare the assembled Unreal result under real lighting: texture coordinates, colour, roughness,
 normals and displacement can differ even when the graph compiles. Keep the original Blender
 source and `Saved/GraphCodeIntegrate/imports` ownership records for managed reimport. Respect

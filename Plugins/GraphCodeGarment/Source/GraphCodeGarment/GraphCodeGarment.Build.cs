@@ -1,3 +1,4 @@
+using System.IO;
 using UnrealBuildTool;
 
 public class GraphCodeGarment : ModuleRules
@@ -41,6 +42,8 @@ public class GraphCodeGarment : ModuleRules
 				"GeometryScriptingEditor",
 				// The skin-weight profile name `[as=skeletal]`'s weight transfer defaults to.
 				"SkeletalMeshDescription",
+				// A body's own mesh description, its points and skin, which `[bake]`'s fit keeps the cloth off (GraphCodeGarmentBakeBones.cpp).
+				"MeshDescription",
 				// Eigen. The engine's own copy, as GraphCode and GraphCodeShape use it: a block flattened onto the plane (GraphCodeGarmentPiece.cpp
 				// FlattenBlock) relaxes with one sparse Cholesky factorization.
 				"Eigen",
@@ -60,6 +63,16 @@ public class GraphCodeGarment : ModuleRules
 		{
 			PrivateDependencyModuleNames.AddRange(new string[] { "AnimGraph", "BlueprintGraph" });
 		}
+
+		// `[bake]` writing bones (bones lane, 8 Dec; GC-GARMENT-GAME-WARDROBE.md): Dem Bones' header-only core (EA, BSD 3-Clause;
+		// Source/ThirdParty/DemBones, its LICENSE.md beside it) fits the recorded cloth onto bones, on the engine's Eigen above. Only
+		// GraphCodeGarmentBakeFit.cpp includes it.
+		PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "..", "ThirdParty", "DemBones", "include"));
+		// The baked garment's set and the node that plays it live in GraphCodeGarmentRuntime; the node's editor half and
+		// `GcBakedGarmentGraph::Place`, which the bake calls to put the node in the garment's AnimBP, in GraphCodeGarmentUncookedOnly, so a
+		// runtime AnimBP that holds the node loads in the editor without the Editor module (bones and tops lanes, 8 Dec).
+		PrivateDependencyModuleNames.Add("GraphCodeGarmentRuntime");
+		PrivateDependencyModuleNames.Add("GraphCodeGarmentUncookedOnly");
 
 		// A part a garment places (`add($Buckle.Buckle, at=...)`) is built by Shape from its own
 		// `.gcshape`. Optional (user, 2026-09-26): without Shape every cloth verb still builds, and a

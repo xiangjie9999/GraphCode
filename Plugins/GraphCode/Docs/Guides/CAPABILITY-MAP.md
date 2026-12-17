@@ -5,9 +5,10 @@ product does not do, and what to do instead. It also maps products to file kinds
 It never copies parameter schemas or block grammar: ask the installed verb for `{ "help": true }`, then
 `gc_describe` for the current kind and block before authoring.
 
-GraphCode 0.1.15 runs on Unreal Engine 5.7 and 5.8 (one download per engine) on 64-bit Windows. Core,
-Shape and Integrate are free for personal use; the trial of every product lasts 21 days. Setup is in
-[SETUP.md](../../SETUP.md).
+GraphCode runs on Unreal Engine 5.7, 5.8 and 5.9 (one download per engine) on 64-bit Windows; `unreal_info`
+names the installed version. Core, Shape and Integrate are free for personal use; the trial of every product
+lasts 21 days. Setup is in [SETUP.md](../../SETUP.md). Which product a job takes by default is the routes
+table in [GRAPHCODE.md](../../GRAPHCODE.md#pick-the-route-by-the-job-and-its-scope); this page says what each can do.
 
 Before you tell anyone "GraphCode cannot do that", read the entry guide's "You want → write" table and ask
 the tool ([GRAPHCODE.md](../../GRAPHCODE.md) §2): most reported gaps turned out to be a spelling that
@@ -18,41 +19,41 @@ already existed. Where this page and the installed build disagree, the installed
 
 | You want | Answer | What to do |
 |---|---|---|
-| A creature, character, animal or any sculpted organic form | Not Shape's strength. Shape builds parts by construction (profiles, lofts, joins, brushes), not free sculpting of a whole body | Generate the mesh with an AI image or text-to-3D model, import it, clean it with the Market guide **GraphCode/CleanGeneratedMesh**, then rig it with `.gcrig` and animate it with `.gcmove` ([details](#organic-objects-and-characters-the-generated-model-route)) |
-| A MetaHuman person | Yes: `.gchuman` fits a native MetaHuman identity; body and face stay native | [GCHUMAN.md](GCHUMAN.md), [CHARACTERS.md](CHARACTERS.md) |
-| A hard-surface prop, building, vehicle, weapon, plant kit | Yes, this is Shape | [GCSHAPE.md](GCSHAPE.md); search the Market first |
+| A person the camera sees up close: the player, a face in dialogue, a cinematic lead | Yes: `.gchuman` fits a native MetaHuman identity; body and face stay native; Garment dresses it and Groom grows its hair | [GCHUMAN.md](GCHUMAN.md), [CHARACTERS.md](CHARACTERS.md), [GARMENT.md](GARMENT.md), [GROOM.md](GROOM.md) |
+| A character seen only at a distance (crowds, background people), a creature, an animal or any sculpted organic form | Not Shape's strength. Shape builds parts by construction (profiles, lofts, joins, brushes), not free sculpting of a whole body | Generate the mesh with a 3D model generator such as Meshy, import it, clean it with the Market guide **GraphCode/CleanGeneratedMesh**, then rig it with `.gcrig` and animate it with `.gcmove` ([details](#organic-objects-and-characters-the-generated-model-route)) |
+| A hard-surface prop, building, vehicle, weapon or piece of furniture | Yes | Market first; then model it in Blender and send it through Integrate ([BLENDER-SETUP.md](BLENDER-SETUP.md)), or write it in Shape when it must stay a text recipe: a kit, damage variants ([GCSHAPE.md](GCSHAPE.md)) |
+| A small scene: a room, an interior, an arena on a flat floor | Yes, without World | Its meshes through Integrate, placed in a Core level (`kind:level`) |
+| A place on real ground: terrain, water, foliage over land, roads on slopes, an open world | Yes, this is World | [ENVIRONMENTS.md](ENVIRONMENTS.md); its buildings and props still come from the row above |
+| Testing gameplay | Yes, this is Play | `gc_play`: start, drive, capture, query ([VALIDATION.md](VALIDATION.md)) |
 | A texture, painting, icon or concept image | Not a mesh or `.gc` job; textures are imported | Make the picture with an image generator or your art tool, then `gc_import` it; Shape takes SVG outlines and decals ([ARTISTIC-SHAPES.md](ARTISTIC-SHAPES.md)) |
 | Voice, sound effects or music | Core authors Sound Cues and MetaSounds; the audio itself comes from outside | Generate or record it (ElevenLabs is the preferred service, [CONTENT.md](CONTENT.md)), import the wave, wire it with `.gc` |
 | An animation from a Blender rig or a skeleton | Integrate sends static meshes only | Import the skeletal mesh and animation through Core `gc_import`, or rebuild the skeleton in `.gcrig` and the motion in `.gcmove` |
 | A cave or an overhang in terrain | A landscape heightfield cannot form one | Build the cave as real geometry with Shape and place it with World ([ENVIRONMENTS.md](ENVIRONMENTS.md)) |
 | Whether a game is fun | A scripted scenario proves correctness, not enjoyment | Play drives and records the run; the person plays and judges |
-| A human or animal motion (a walk, a punch, a dance, a creature's gait) | Three routes: text generator, motion from a video, or Move authoring | [Choose the route](#choose-the-route-for-a-human-or-animal-motion) before you write anything |
+| A human or animal motion (a walk, a punch, a dance, a creature's gait) | Kimodo text-to-motion on the body's `.gcrig`, with `.gcmove` on top, for most human motion; video or hand-posed Move for the rest | [Choose the route](#choose-the-route-for-a-human-or-animal-motion) before you write anything |
 
 ## Choose the route for a human or animal motion
 
-Read this before you make any motion of a person or an animal. **Ask the user; do not decide alone.** Say briefly what
-each option gives and what they must supply, then set up the one they pick. Video to motion is more complete (the exact
-motion filmed, any move a person can do); text to motion is more convenient and flexible (no filming, a reworded prompt
-gives a new variation in minutes). "Would you like to make this from a video
-(video to motion)? They supply a video." "Or from a text prompt (Kimodo, no video needed)? They supply a prompt"
-([GENERATED-MOTION.md](GENERATED-MOTION.md)). Offer to make the same motion both ways so they compare the clips and pick;
-both go through the same GraphCode clean-up. Then ask "Should GraphCode clean it up (shared stance, loop, collision fix)?". Do not start writing poses without saying so, and do
-not leave the user waiting on a generator they never knew they needed.
+Read this before you make any motion of a person or an animal. **Most human motion is made one way: the body rigged
+with `.gcrig` (a MetaHuman uses its adapter), the take generated from one sentence by a Kimodo prompt clip, the moments
+that matter pinned with `keys=`, and Move's lines on top** ([GENERATED-MOTION.md](GENERATED-MOTION.md)). Take that route
+without asking, and say so in one line. Leave it only for a row below, and tell the person why. Clean the take in the
+clip's body (shared stance, loop, collision) as the game needs it.
 
 | The motion | Route | What the user supplies |
 |---|---|---|
-| A common human action: walk, run, wave, sit, idle | **Text-to-motion generator**: one sentence in, a whole-body take out ([GENERATED-MOTION.md](GENERATED-MOTION.md)) | The generator set up once on their machine ([GENERATED-MOTION-SETUP.md](GENERATED-MOTION-SETUP.md)); then nothing but the sentence |
-| A precise, specific or unusual human motion: a particular punch, a dance, a sport move, anything the user can film or find on video | **Motion from a video**: a filmed performance in, a take out ([MOTION-FROM-VIDEO.md](MOTION-FROM-VIDEO.md)) | A video of the action with one person in view, and the video generator set up once on their machine ([setup](GENERATED-MOTION-SETUP.md#set-up-motion-from-video)) |
-| An animal, a creature or any non-human body; or exact authored control and layering of any motion; a sword cut or anything else a held blade does | **GraphCode Move authoring**: you write the poses and timing ([GCMOVE.md](GCMOVE.md), [ANIMATION.md](ANIMATION.md)) | A rig for the body, with joints measured on its mesh ([RIG.md](RIG.md)); nothing outside the project |
+| Most human actions: walk, run, turn, wave, sit, stand up, get up from the floor, climb, carry, idle | **Kimodo text-to-motion** on the body's `.gcrig`, `.gcmove` on top ([GENERATED-MOTION.md](GENERATED-MOTION.md)) | Kimodo set up once on their machine ([GENERATED-MOTION-SETUP.md](GENERATED-MOTION-SETUP.md)); then nothing but the sentence |
+| A precise, specific or unusual human motion a sentence cannot pin down: a particular punch, a dance, a sport move | **Motion from a video**: offer it; a filmed performance in, a take out ([MOTION-FROM-VIDEO.md](MOTION-FROM-VIDEO.md)) | A video of the action with one person in view, and the video generator set up once on their machine ([setup](GENERATED-MOTION-SETUP.md#set-up-motion-from-video)) |
+| A sword cut or anything else a held blade does (a generated cut does not read as a slash); an animal, a creature or any non-human body; exact stylised poses | **GraphCode Move authoring**: you write the poses and timing ([GCMOVE.md](GCMOVE.md), [ANIMATION.md](ANIMATION.md)) | A rig for the body, with joints measured on its mesh ([RIG.md](RIG.md)); nothing outside the project |
 
 The routes combine. A generated or video take is a clip like any other, so Move lines go on top of it: a chin lift on
 a filmed punch ([the worked example](MOTION-FROM-VIDEO.md#layer-lines-on-a-take)), the feet planted from the take's
 contacts, a held rifle, a reach that closes a hand. Pin exact moments of a text take with `keys=`
 ([GENERATED-MOTION.md](GENERATED-MOTION.md)).
 
-If the route you would pick needs a generator the user has not set up, say so and offer both: set it up (the guide
-for it lists what it needs and what it costs in disk and time), or write the motion in Move by hand. Do not choose
-silently.
+If Kimodo is not set up, say what it needs (an NVIDIA GPU with 8 GB, about 30 GB of disk, a first install of 30 to 60
+minutes; [the setup guide](GENERATED-MOTION-SETUP.md) lists it all) and set it up. If the machine falls short, write the
+motion in Move by hand and say so. Never leave the person waiting on a generator they did not know they needed.
 
 ## How to read the status words
 
@@ -164,7 +165,7 @@ animation montages and composites, blend spaces, retargeters and IK rigs, physic
 and camera moves, Niagara effects (fire, smoke, magic, explosions, portals), Behavior Trees and State
 Trees, and offline MetaHuman speech from a recorded voice.
 
-For a human or animal motion, pick the route first ([Choose the route](#choose-the-route-for-a-human-or-animal-motion)): a prompt clip with `keys=` ([GENERATED-MOTION.md](GENERATED-MOTION.md)), a take from a video ([MOTION-FROM-VIDEO.md](MOTION-FROM-VIDEO.md)), or Move poses written by hand. The generators run on your own machine ([setup](GENERATED-MOTION-SETUP.md)). Hand-posed is the route when no generator is set up, for exact stylised poses, for any animal, and always for a sword slash or anything else a held blade does (a generated cut does not read as a slash).
+For a human motion the default is a Kimodo prompt clip on the body's `.gcrig`, with `keys=` and Move's lines on top ([GENERATED-MOTION.md](GENERATED-MOTION.md)); a take from a video ([MOTION-FROM-VIDEO.md](MOTION-FROM-VIDEO.md)) is offered for a precise move, and Move poses are written by hand for the rest ([Choose the route](#choose-the-route-for-a-human-or-animal-motion)). The generators run on your own machine ([setup](GENERATED-MOTION-SETUP.md)). Hand-posed is the route when no generator can run, for exact stylised poses, for any animal, and always for a sword slash or anything else a held blade does (a generated cut does not read as a slash).
 
 | Does not | Workaround |
 |---|---|
@@ -270,7 +271,8 @@ project needs.
 
 **You can do.** Bring Blender static meshes and their materials into Unreal, update them in place, and use
 Blendkit generators and materials; the AI downloads, configures and verifies the connection itself
-([BLENDER-SETUP.md](BLENDER-SETUP.md)).
+([BLENDER-SETUP.md](BLENDER-SETUP.md)). This is the default source of a mesh and of a small scene's pieces,
+which a `kind:level` write then places ([the small-scene method](AUTHORING.md#integrate-bring-an-external-source-across-a-boundary)).
 
 | Does not | Workaround |
 |---|---|
@@ -295,10 +297,14 @@ Blendkit generators and materials; the AI downloads, configures and verifies the
 ## Organic objects and characters: the generated-model route
 
 Shape is a construction tool, so a creature, an animal or a face is not made by stacking primitives.
-Use a generated model as the starting point and GraphCode as the finishing line:
+Choose by how close the camera gets. A person seen up close (the player, a face in dialogue, a cinematic
+lead) is a native MetaHuman through `.gchuman`, dressed with Garment and groomed with Groom
+([CHARACTERS.md](CHARACTERS.md)). A character seen only at a distance (crowds, background people, far
+enemies), and any creature or animal, uses a generated model as the starting point and GraphCode as the
+finishing line:
 
 1. **Make the reference and the model.** Write the reference image and prompt down, then generate the
-   model with an AI image or text-to-3D service (Tripo, Meshy and Rodin are the ones the guides name).
+   model with a 3D model generator: Meshy first; Tripo and Rodin are the others the guides name.
    Split a character into parts if it must be assembled. [TRIPO3D.md](../Historical/TRIPO3D.md) records one service's
    request settings (geometry-only, face limit, UV export).
 2. **Import it.** `gc_import` brings the FBX or GLB in as a static mesh with its texture; nothing later
@@ -339,18 +345,19 @@ mean "installed here". Check `unreal_info`, the product fields of `gc_describe` 
 
 ```text
 Need a complete character?
-├─ native MetaHuman .......................... kind:metahuman / Core Extension
-├─ generated body or head
+├─ seen up close ............................. MetaHuman (.gchuman / Core Extension) + .gcgarment + .gcgroom
+├─ seen only at a distance, or a creature .... generated model (Meshy)
 │  ├─ one mesh ............................... import → CleanGeneratedMesh → inspect
 │  ├─ generated as parts ..................... import → Shape organic assembly
 │  └─ native result wanted ................... .gchuman reference fit → MetaHuman
 ├─ bones, skin, sockets and controls ......... .gcrig
-├─ clips and body motion ..................... .gcmove
+├─ clips and body motion ..................... Kimodo prompt clip + .gcmove (hand-posed for blades, animals)
 ├─ clothing / hair ........................... .gcgarment / .gcgroom
 └─ runtime proof ............................. gc_play + render/capture
 
 Need a complete environment?
-├─ object geometry ........................... .gcshape
+├─ a room or scene on a flat floor ........... Blender meshes via Integrate, placed in kind:level; no World
+├─ object geometry ........................... Blender via Integrate; .gcshape when it stays a recipe
 ├─ imported object ........................... gc_import / Integrate
 ├─ actors and level structure ................ kind:level / Core
 ├─ regions, terrain, water, foliage .......... .gcw / World

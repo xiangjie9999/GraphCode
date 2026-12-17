@@ -92,6 +92,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/EngineTypes.h"
 #include "GraphCodePopulate.h"
 #include "GraphCodeTerrain.h"
 #include "GraphCodeWater.h"
@@ -109,30 +110,52 @@ struct GRAPHCODE_API FGcwTrivia
 };
 
 /**
- * Which apply-time instruction a line is. There is ONE.
+ * Which apply-time instruction a line is. There are TWO, both `build`.
  *
  * **`split` AND `round` WERE RETIRED 2026-08-21, user-ruled** — *"no split or round operation"*.
  * Both rewrote geometry at apply time and left nothing in the file saying it had happened: a split
  * is two walls the author could have written as two walls, and a fillet was frozen the moment
  * either wall moved. A corner's roundness belongs to the corner, as a `[…]` modifier on the point
  * that declares it, where it survives an edit instead of having to be run again.
+ *
+ * **`build lighting` IS NOT THAT SHAPE** (`GC-LIGHTING-BAKE-DESIGN.md` §2, 2026-12-09): like `build nav`
+ * it rewrites no authored geometry, it derives data the level already records (`MapBuildData`), and
+ * its input — lights, meshes, lightmap UVs — is not in the document, so no block's text could say
+ * when it went stale. Navigation's reason for staying an operation, word for word.
  */
 enum class EGcwOperation : uint8
 {
 	/** `build nav` — rebuild the level's navigation after the document has been applied. */
 	BuildNavigation,
+
+	/** `build lighting [quality=…]` — bake the level's static lighting, last, after everything else the write did. */
+	BuildLighting,
 };
 
 /**
- * One APPLY-TIME instruction. `build nav` is the only one left.
+ * One APPLY-TIME instruction: `build nav` or `build lighting`.
  *
  * **IT DOES NOT PERSIST** — `gc_apply` carries it out and it is gone from the file that lands. The
  * renderer has no branch that writes one, so a committed `.gcw` cannot hold an instruction waiting
  * to happen.
+ *
+ * **AN OPERATION'S OWN WORDS CARRY NO `=`; ITS ARGUMENTS ARE `[key=value]` MODIFIERS** — the `[ ]`
+ * meaning `GC-GRAMMAR-REFERENCE.md` §3 already gives *a directive's arguments*, and the spelling
+ * `[bake] [quality=…]` already uses. `build nav` takes none.
  */
 struct GRAPHCODE_API FGcwOperation
 {
 	EGcwOperation Verb = EGcwOperation::BuildNavigation;
+
+	/**
+	 * `build lighting`'s `[quality=preview|medium|high|production]`, the engine's four levels. Unstated is
+	 * PREVIEW — `FLightingBuildOptions`' own code default, never the per-user ini the Build menu reads — and the
+	 * reply says aloud that the default was used.
+	 */
+	ELightingBuildQuality LightingQuality = Quality_Preview;
+
+	/** Whether `quality=` was written, so the reply can say which it was. */
+	bool bLightingQualityStated = false;
 };
 
 /**
@@ -404,7 +427,7 @@ struct GRAPHCODE_API FGcwDocument
 	TMap<FString, FGcwTrivia> Trivia;
 
 	/**
-	 * Pending instructions — `build nav`, and since 2026-08-21 nothing else.
+	 * Pending instructions — `build nav` and, since 2026-12-09, `build lighting [quality=…]`.
 	 *
 	 * A PARSED DOCUMENT MAY CARRY ONE AND A RENDERED ONE NEVER DOES: `Render` has no branch that
 	 * writes it, so a committed `.gcw` cannot hold an instruction waiting to happen.

@@ -57,7 +57,7 @@ row by deleting its line. Never re-derive a list of work from a design document.
 | Levels | `<path>` |
 | Player and core gameplay | `<path>` |
 | UI | `<path>` |
-| Shapes and blockout geometry | `<path>` |
+| Blender sources (`.blend`) and Shapes | `<path>` |
 | Imported content | `<path>` — and its licences are in `<asset log>` |
 | Project docs | `<path>` |
 
@@ -122,6 +122,9 @@ still needs a verified implementation in the target game.
 
 - **Read `<plugin>/GRAPHCODE.md` before any GraphCode work, and follow its layers.** Never rely on
   memory for GraphCode grammar, verbs or limits: the installed build is the authority.
+- **Pick the route by the job from its "Pick the route" table** — which product makes a mesh, a small
+  scene, a place on real ground, a gameplay test, an animation, a character up close or far away. Leave
+  a default only for the reason its row names, and record a project-wide exception under *Decisions*.
 - **Help is a parameter, not a tool.** `{help: true}` on the verb, then the parameter, then the value.
   Never guess a schema from memory.
 - **`gc_apply` is every write, including creating an asset.** `gc_read` is every read — `saved` is the
@@ -143,7 +146,7 @@ they are linked, never copied.*
 | check customer access, sign out or remove this PC | `<plugin>/SETUP.md`, step 2a — check installed status and help first |
 | learn any unfamiliar or complex subject and plan its implementation before building | `<plugin>/Docs/Guides/RESEARCH-AND-PLAN.md` |
 | make game content or presentation — models, animation, VFX, UI, audio and other media | `<plugin>/Docs/Guides/ASSET-QUALITY.md`, **first, every time** |
-| arrive with no useful GraphCode context | `<plugin>/GRAPHCODE.md` |
+| arrive with no useful GraphCode context, or choose which product does a job (World or not) | `<plugin>/GRAPHCODE.md` |
 | choose the owning product, source document or asset kind | `<plugin>/Docs/Guides/CAPABILITY-MAP.md` |
 | start or expand a production game or polished slice | `<plugin>/Docs/Guides/PRODUCTION.md`, then the project's production targets |
 | connect gameplay systems, save state or networked interactions | `<plugin>/Docs/Guides/GAMEPLAY.md` |

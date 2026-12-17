@@ -18,33 +18,11 @@ One rule above the rest: **you do not stamp out a fixed set of files.** What you
 you find here and on what the person tells you. This file gives you the method, the guides and our
 leanings. The output is yours.
 
-**For unfamiliar or complex work in any area, follow
-[RESEARCH-AND-PLAN.md](Docs/Guides/RESEARCH-AND-PLAN.md).** Research the subject thoroughly using
-current primary sources and working examples, verify installed capabilities, and write a detailed
-implementation plan before building. Carry this universal rule and its generic plan template
-route into the project's agent guide. Resolve each still-ambiguous step and record its approach
-and success check before spending production effort on it. Continue already authorized
-implementation after planning.
-
-For anything a player will see or hear, carry the [asset quality guide](Docs/Guides/ASSET-QUALITY.md) into
-the project's agent instructions: exceed minimum detail with purposeful craft that fits the theme (unless
-the owner asks for simplicity), choose each Shape `add` join deliberately (`join=none` is not a default),
-and render, inspect, repair and re-render every seam and detail. Verify animation, VFX, UI, audio and
-cinematics the same way, by repeated playback, listening and interaction.
-
-**If the task is a production game or polished vertical slice, read
-[the production workflow](Docs/Guides/PRODUCTION.md) before choosing the first build.** Preserve
-the customer's quality bar and existing decisions. Setup creates a route to a shippable game;
-finishing setup does not establish that the game is ready to ship.
-
-**For game design or mechanics, read [DESIGNING.md](Docs/Guides/DESIGNING.md), then
-[GAMEPLAY.md](Docs/Guides/GAMEPLAY.md). Before building game UI, read
-[UI-UX.md](Docs/Guides/UI-UX.md).** Teach the project's agent to design the whole player journey
-and verify its interface in play. [UI-TOOLS.md](Docs/Guides/UI-TOOLS.md) covers outside design and
-browser tools: generate a complete UI mockup and palette from the game's references through ImageGen
-or authorized online services, refine it, then generate its transparent elements. Assemble live
-HTML/CSS interaction prototypes, then complete the Unreal handoff.
-Preserve an existing suitable workflow. Carry these task routes into its agent guide.
+**Which tool does which job is one table: [GRAPHCODE.md, "Pick the route"](GRAPHCODE.md#pick-the-route-by-the-job-and-its-scope).**
+It says when Blender and Integrate make a mesh or a small scene, when a place is big enough for World, that
+Play tests gameplay, that GraphCode does everything that is not C++, how animation is made and which
+characters are MetaHumans. Read it before step 1, and carry its link, never a copy, into the project's
+agent guide. The rules every project keeps are §6; the guides behind them are Part C.
 
 If this is your first GraphCode task rather than a request to configure the project, start with
 [GRAPHCODE.md](GRAPHCODE.md). It routes you to the entry guide for your kind of work and sends
@@ -63,7 +41,8 @@ where you work.
 
 ## 2. What is installed, and what each part is for
 
-GraphCode 0.1.15 supports Unreal Engine 5.7 and 5.8 (one download per engine). It is a product line.
+GraphCode supports Unreal Engine 5.7, 5.8 and 5.9 (one download per engine); `unreal_info` names the
+installed version. It is a product line.
 **Core is required; the rest are optional and may not be here.** Core, Shape and Integrate are free for
 personal use; the trial of every product lasts 21 days. What each product can and cannot do, with the
 workaround for each gap, is one page: [CAPABILITY-MAP.md](Docs/Guides/CAPABILITY-MAP.md). Ask
@@ -73,21 +52,21 @@ promise a capability from this table without checking the installed package and 
 | Product | Reach for it when you need to | Learn it by asking |
 |---|---|---|
 | **GraphCode** (Core, required) | author ordinary assets — Blueprints (including Gameplay Ability System assets), widgets, materials, data tables, input, structs and enums, the level and the actors in it | `gc_describe kind:` lists every kind it covers; `{help:true}` on each verb |
-| **GraphCode Shape** | make geometry from nothing. A `.gcshape` declares the intent — a wall, a column, a stair — and builds a real mesh asset from it. This is how you block out a level without sourcing a single model. Sculpted organic forms (creatures, characters) are not its strength: generate and clean them instead (step 2b) | the `.gcshape` grammar through `gc_describe`; `gc_apply` builds it |
-| **GraphCode World** | levels at scale — the places somebody named, terrain, water, foliage, PCG, navigation. Owns the `.gcw` region file beside a level and the `.gcs` spatial file | `gcw_ask {help:true}` for spatial questions; `gc_describe` for the world kinds |
-| **GraphCode Move** | anything that happens over time — animation, state machines, sequences, Niagara, and the AI graphs that decide and drive motion | `gc_describe kind:` for its kinds |
+| **GraphCode Shape** | keep a mesh as a text recipe. A `.gcshape` declares the intent — a wall, a column, a stair — and builds a real mesh asset from it: parametric kits, damage variants and Market packs. A one-off mesh is modelled in Blender and sent through Integrate; sculpted organic forms (creatures, characters) are generated and cleaned instead (step 2b) | the `.gcshape` grammar through `gc_describe`; `gc_apply` builds it |
+| **GraphCode World** | places on real ground — terrain, water, foliage spread over land, PCG, roads on slopes, streamed open worlds, navigation at scale. Owns the `.gcw` region file beside a level and the `.gcs` spatial file. A room or a scene on a flat floor does not need it | `gcw_ask {help:true}` for spatial questions; `gc_describe` for the world kinds |
+| **GraphCode Move** | anything that happens over time — animation (a human motion starts as a Kimodo prompt clip on the body's `.gcrig`), state machines, sequences, Niagara, and the AI graphs that decide and drive motion | `gc_describe kind:` for its kinds |
 | **GraphCode Play** | the game while it is running. Capture the live world to a `.gcp`, start and drive a session, watch what it actually did. **This is how you play-test what you built** | `gc_play {help:true}` |
 | **GraphCode Core Extension** (formerly Advanced) | framework-backed assets — MVVM, MetaSound, CommonUI, EQS and MetaHuman identity through `.gchuman` | `gc_describe` for the installed kind or human program; the [authoring guide](Docs/Guides/AUTHORING.md) for workflow |
 | **GraphCode Rig** | describe joints, topology and skinning intent over a Shape or imported mesh with `.gcrig` | `gc_describe` for the installed rig grammar; `gc_render` for joint/mesh proof |
 | **GraphCode Groom** | author native grooms and bindings from `.gcgroom`, with regions, flow and hairstyle constraints | the [Groom guide](Docs/Guides/GROOM.md) for the recipe; `gc_apply {help:true}` for the write; `gc_render` for appearance |
 | **GraphCode Garment** | fit authored clothing to a body and build the supported garment or mesh result from `.gcgarment` | the [Garment guide](Docs/Guides/GARMENT.md) for ownership and verification; installed help for the exact program |
-| **GraphCode Integrate** | import Blender static meshes and materials, including Blendkit sources, and manage reimports | [Blender setup](Docs/Guides/BLENDER-SETUP.md), then the [import workflow](Docs/Guides/AUTHORING.md#integrate-bring-an-external-source-across-a-boundary) |
+| **GraphCode Integrate** | bring Blender static meshes and materials across, including BlenderKit sources, and manage reimports. **The default source of a mesh and of a small scene's pieces** | [Blender setup](Docs/Guides/BLENDER-SETUP.md), then the [import workflow](Docs/Guides/AUTHORING.md#integrate-bring-an-external-source-across-a-boundary) |
 
-So: **geometry is Shape, level placement is Core, spatial authoring is World, motion and AI are
-Move, play-testing is Play, Rig fits
-a skeleton to a mesh, Groom grows and styles hair, Garment fits clothing, and Human lives in Core Extension.** A level document
-and ordinary assets are Core; World adds spatial and environmental authoring. Ask the installed
-tools which parts of each product are available before making a promise. The [authoring
+So: **meshes come from Blender through Integrate (Shape when they stay a recipe), level placement is
+Core, ground is World, motion and AI are Move, play-testing is Play, Rig fits a skeleton to a mesh,
+Groom grows and styles hair, Garment fits clothing, and Human lives in Core Extension.** Which one a
+job takes is the [routes table](GRAPHCODE.md#pick-the-route-by-the-job-and-its-scope). Ask the
+installed tools which parts of each product are available before making a promise. The [authoring
 guide](Docs/Guides/AUTHORING.md) explains the workflow and visual checks for each product.
 
 **For Blender imports, use Integrate** for static meshes, their materials and managed reimport; assembly
@@ -176,13 +155,11 @@ write.
   findings, approach, dependencies, stages, risks and acceptance checks in the owning project note.
   Resolve each ambiguous step before production effort; use a defined small experiment when
   research alone cannot answer it, and update the plan before dependent work.
-- **Read the file kind's entry guide before the first line of it.** Before writing a `.gcmove`, `.gcrig` or `.gcshape`,
-  open [GCMOVE.md](Docs/Guides/GCMOVE.md), [GCRIG.md](Docs/Guides/GCRIG.md) or [GCSHAPE.md](Docs/Guides/GCSHAPE.md) and
-  read every guide and shipped example it lists for what the file does (a grip, a strike, planted feet, a held prop).
-  The guides hold methods that were paid for with failed builds; writing from memory repeats the failures.
-- **Never skip a step a guide states because the rig or tool lacks something.** A missing bone, contact, socket or
-  range is added in the `.gcrig` ([GCRIG.md](Docs/Guides/GCRIG.md)); a fallback that drops the step is not a fix. If a
-  tool refuses what the method needs, say so to the owner with the refusal's text instead of working round it.
+- **Pick the route by the job** from [GRAPHCODE.md's table](GRAPHCODE.md#pick-the-route-by-the-job-and-its-scope),
+  and say in one line why whenever you leave a default.
+- **Read the file kind's entry guide, and every guide and example it lists, before the first line of it**
+  ([GRAPHCODE.md](GRAPHCODE.md) §4). Never skip a step a guide states because the rig or tool lacks something: a missing
+  bone, contact or socket is added in the `.gcrig`; a refusal goes to the owner with its text, never worked round.
 - **Read before you write.** Project the asset first. Use dry-run or impact modes where they exist.
 - **Deletion needs explicit intent and a verified target.** Never infer it from *"clean up"* or
   *"simplify"*, and never widen it with a wildcard.
@@ -324,7 +301,7 @@ step 6, which is where the decision goes once it is made, so it is made once.
 
 ## Step 2a — Activate GraphCode on this PC
 
-GraphCode 0.1.15 runs on Unreal Engine 5.7 and 5.8. Core, Shape and Integrate are free for personal use;
+GraphCode runs on Unreal Engine 5.7, 5.8 and 5.9. Core, Shape and Integrate are free for personal use;
 the trial of every product lasts 21 days. Before it writes, `unreal_gc_apply` checks one file for this
 Windows user: `%USERPROFILE%\.graphcode\activation.txt`, outside every project (Apply creates it when it
 is missing). Not under `AppData`: Windows gives a packaged AI app its own private copy of `AppData`, which
@@ -378,12 +355,17 @@ project's terms, from [CAPABILITY-MAP.md](Docs/Guides/CAPABILITY-MAP.md) — the
 product makes, what it does not do, and the workaround. Read it now; do not summarise it from memory.
 The gaps people meet most:
 
-- **Organic objects** (creatures, characters, sculpted organic forms) are not Shape's strength. The
-  workaround: generate the mesh with an AI image or text-to-3D model, then clean it with the Market guide
-  **GraphCode/CleanGeneratedMesh**, rig it with `.gcrig` and animate it with `.gcmove`.
+- **Characters follow how close the camera gets.** Up close, a MetaHuman (`.gchuman`) dressed with
+  Garment and groomed with Groom. At a distance, and for any creature, a model from a 3D generator such
+  as Meshy, cleaned with the Market guide **GraphCode/CleanGeneratedMesh**, rigged with `.gcrig` and
+  animated with `.gcmove`. Shape does not sculpt organic forms.
+- **Human animation** starts from Kimodo, a text-to-motion generator set up once on their machine (an
+  NVIDIA GPU with 8 GB); without it, the motion is written by hand in `.gcmove`. A sword cut is always
+  written by hand.
 - **Textures, voices and music** come from outside (an image generator, ElevenLabs, recordings); GraphCode
   imports and wires them.
 - **Blender** sends static meshes and materials; skeletons and animation are rebuilt or imported another way.
+  A small scene's pieces come across one by one and are placed in the level with GraphCode.
 - **Caves and overhangs** are geometry, not terrain height.
 - **Whether a game is fun** is theirs to judge; Play supplies the evidence.
 
@@ -412,8 +394,9 @@ network model. Record provisional answers without presenting them as tested supp
 3. **What is the smallest version of it that would be fun?** That is what I build first.
 4. **What should it look like?** Name a game or a look — or say *blockout* and I will build it in grey
    shapes and we will decide later. *[default: blockout]*
-5. **How big is the playable space?** One room / one level / bigger than a level.
-   *[default: one level]*
+5. **How big is the playable space, and is it on real ground?** One room / one level / bigger than a
+   level; indoors or on a flat floor, or terrain, water and plants. This decides whether World is used
+   ([the routes](GRAPHCODE.md#pick-the-route-by-the-job-and-its-scope)). *[default: one level, no World]*
 6. **What are you targeting?** PC / console / mobile / VR — it changes input, lighting and budgets.
    *[default: PC]*
 7. **Anything already decided that I should keep?** An existing character, a plugin you rely on, a
@@ -423,17 +406,20 @@ network model. Record provisional answers without presenting them as tested supp
 
 8. **Have you got art and audio already, or should I make it?** *[default: I make it, to the bar in
    [ASSET-QUALITY.md](Docs/Guides/ASSET-QUALITY.md); labelled blockouts only for a mechanics test you ask for]*
-9. **Where may I get assets from?** I generate geometry with Shapes by default. Beyond that, tell me
-   which of the sources in [`Docs/Guides/CONTENT.md`](Docs/Guides/CONTENT.md) you want used — some are free and clearly licensed, some are not, and
-   the licence follows the asset into your project. *[default: Shapes and engine content only]*
+9. **Where may I get assets from?** By default I model meshes in Blender and send them through
+   Integrate, and use a Market pack where one fits. Beyond that, tell me which of the sources in
+   [`Docs/Guides/CONTENT.md`](Docs/Guides/CONTENT.md) you want used — some are free and clearly licensed, some are not, and
+   the licence follows the asset into your project. *[default: Market packs, my own Blender models,
+   free BlenderKit assets and engine content]*
 9b. **How good does it have to be, and what are you paying for?** Anything a player will see is built
    to [ASSET-QUALITY.md](Docs/Guides/ASSET-QUALITY.md); what changes per asset is how much of it
    there is — a hero character gets close-up detail everywhere, a background crate gets what reads
    at its distance. A throwaway blockout for a mechanics test is also possible, labelled as one.
    And tell me which generation services you have accounts on and whether they are free or paid
    tiers: that decides both what I can ask for and what licence the output carries. For custom
-   project audio, the preferred service is the ElevenLabs API; record its available tier and budget
-   rather than choosing another generator silently.
+   project audio, the preferred service is the ElevenLabs API; for characters seen at a distance, a 3D
+   generator such as Meshy. Record each one's available tier and budget rather than choosing another
+   generator silently.
    *[default: full quality to ASSET-QUALITY.md, scaled to viewing distance; ElevenLabs for custom
    audio when authorized; free tiers only; ask before paid generation]*
 
@@ -598,8 +584,8 @@ and the build mode call for, and then:
 
 - **Look at it.** `gc_render` it. This is the step people skip, and it is the step that catches the
   wrong thing being built.
-- **Play it.** If Play is installed, start a session, drive it, and confirm the thing you built
-  actually does what it claims. Otherwise use an available Unreal play workflow; if none is
+- **Play it.** If Play is installed, start a session with `gc_play`, drive it, and confirm the thing
+  you built actually does what it claims. Otherwise use an available Unreal play workflow; if none is
   available, mark runtime verification as not run and leave its task open. A build that has never
   run is a guess.
 - **Show it.** Put the picture and what happened in front of them. On rungs (b) and (c) that is the
@@ -639,41 +625,21 @@ content in the file read when the subject comes up.
 
 | When you need to | Go to |
 |---|---|
-| **make game content or presentation — models, animation, VFX, UI, audio and other media** | [`Docs/Guides/ASSET-QUALITY.md`](Docs/Guides/ASSET-QUALITY.md) **first, every time**; then the product guide below |
-| research any unfamiliar or complex work and write its detailed plan before implementation | [`Docs/Guides/RESEARCH-AND-PLAN.md`](Docs/Guides/RESEARCH-AND-PLAN.md) — universal workflow and reusable plan template |
-| make clothing or armour | [`Docs/Guides/GARMENT.md`](Docs/Guides/GARMENT.md) — armour is Garment and Shape together |
-| put a ready-made (imported or bought) clothing mesh on a body | [`Docs/Guides/GARMENT-IMPORTED-MESH.md`](Docs/Guides/GARMENT-IMPORTED-MESH.md) — `mesh=` on a `garment()`, its triangles, UVs and materials kept |
-| make hair | [`Docs/Guides/GROOM.md`](Docs/Guides/GROOM.md) — start from its proven coat |
+| choose which product and tool does a job, and whether World is worth it | [`GRAPHCODE.md`, "Pick the route"](GRAPHCODE.md#pick-the-route-by-the-job-and-its-scope) |
+| **make game content or presentation — models, animation, VFX, UI, audio and other media** | [`Docs/Guides/ASSET-QUALITY.md`](Docs/Guides/ASSET-QUALITY.md) **first, every time**; then the product's guide |
+| research any unfamiliar or complex work and write its detailed plan before implementation | [`Docs/Guides/RESEARCH-AND-PLAN.md`](Docs/Guides/RESEARCH-AND-PLAN.md) |
+| know what GraphCode can and cannot do, and the workaround for each gap | [`Docs/Guides/CAPABILITY-MAP.md`](Docs/Guides/CAPABILITY-MAP.md) — read it at step 2b |
 | start or expand a production game or polished slice | [`Docs/Guides/PRODUCTION.md`](Docs/Guides/PRODUCTION.md) |
-| make a cinematic from story and staging through performance, edit, light, sound and delivery | [`Docs/Guides/CINEMATICS.md`](Docs/Guides/CINEMATICS.md) (checklist and review gates), then [`Docs/Guides/CINEMATICS-GRAPHCODE.md`](Docs/Guides/CINEMATICS-GRAPHCODE.md) for authoring and integration |
-| connect gameplay, UI, AI, persistence or networked interactions | [`Docs/Guides/GAMEPLAY.md`](Docs/Guides/GAMEPLAY.md) |
-| design a polished HUD, menu, inventory, settings or onboarding flow | [`Docs/Guides/UI-UX.md`](Docs/Guides/UI-UX.md) **before authoring widgets** |
-| use outside design, art or browser tools for UI and bring the result into Unreal | [`Docs/Guides/UI-TOOLS.md`](Docs/Guides/UI-TOOLS.md) |
-| learn one connected design, mechanics, UI and playtest workflow | [`Docs/Guides/GAME-SLICE-EXAMPLE.md`](Docs/Guides/GAME-SLICE-EXAMPLE.md) |
-| give a robot or creature goal selection, detours and recovery | [`Docs/Guides/AI-NAVIGATION.md`](Docs/Guides/AI-NAVIGATION.md) |
-| verify a milestone, profile performance or hand over a package | [`Docs/Guides/VALIDATION.md`](Docs/Guides/VALIDATION.md) |
+| design the game, its mechanics and its interface | [`Docs/Guides/DESIGNING.md`](Docs/Guides/DESIGNING.md), [`GAMEPLAY.md`](Docs/Guides/GAMEPLAY.md), and [`UI-UX.md`](Docs/Guides/UI-UX.md) **before authoring widgets** |
+| decide where an asset comes from — libraries, imports, generation | [`Docs/Guides/CONTENT.md`](Docs/Guides/CONTENT.md) |
 | turn sidecars on or off, exclude a folder, change any setting | [Configuring GraphCode](#configuring-graphcode-sidecars-exclusions-settings) |
 | stop git from merging content into nonsense | [Git](#git-the-one-attribute-that-matters) |
-| decide where an asset comes from — libraries, imports, generation | [`Docs/Guides/CONTENT.md`](Docs/Guides/CONTENT.md) |
-| know how a game actually gets designed with these tools | [`Docs/Guides/DESIGNING.md`](Docs/Guides/DESIGNING.md) |
-| choose the right tool and finish its verification loop | [`Docs/Guides/TOOLS.md`](Docs/Guides/TOOLS.md) — then `{help:true}` on the chosen verb |
-| arrive cold and find the smallest route through the product | [`GRAPHCODE.md`](GRAPHCODE.md) |
-| know what GraphCode can and cannot do, the workaround for each gap, and which product owns which document | [`Docs/Guides/CAPABILITY-MAP.md`](Docs/Guides/CAPABILITY-MAP.md) — read it at step 2b |
-| build with Shape, World, Move, Play, Rig, Groom, Garment or Human | [`Docs/Guides/AUTHORING.md`](Docs/Guides/AUTHORING.md); then read the matching focused guide |
-| clean a generated 3D model (organic objects: creatures, characters) | Market guide `GraphCode/CleanGeneratedMesh` (`unreal_gc_market`), then [`Docs/Guides/CAPABILITY-MAP.md`](Docs/Guides/CAPABILITY-MAP.md#organic-objects-and-characters-the-generated-model-route) |
-| generate a 3D model by part and combine prepared organic connections | [`Docs/Guides/ORGANIC-PART-ASSEMBLY.md`](Docs/Guides/ORGANIC-PART-ASSEMBLY.md) |
-| combine Human, MetaHuman, Rig, body animation and facial animation | [`Docs/Guides/CHARACTERS.md`](Docs/Guides/CHARACTERS.md) |
-| learn from recurring authoring, visual, runtime and recovery failures | [`Docs/Guides/LESSONS.md`](Docs/Guides/LESSONS.md) |
-| learn a grammar, a kind, or a native type | `gc_describe` for supported kinds and programs; use the matching focused guide only where installed help names a gap |
+| any other subject: a product, a file kind, characters, cinematics, effects, lessons | [`Docs/Guides/README.md`](Docs/Guides/README.md) — the index of every guide, by area |
+| learn a grammar, a kind, or a native type | `gc_describe`; the matching guide only where installed help names a gap |
 
-The last three rows separate stable practice from changing syntax. These guides explain the
-workflow, the judgment calls and the failure modes. **The tools answer exact grammar and parameters**
-on the day they are called; never copy those into a project document as permanent truth.
-
-**These guides live in the plugin and are never copied into a project.** They upgrade when GraphCode
-upgrades. A copy would go wrong the first time anything changed, in a file nobody thinks to re-check
-— which is the whole failure §9 exists to catch. What a project's own docs carry is the *route*,
-plus the answers that are only true here: where things are, what was decided, and what may be spent.
+These guides explain the workflow, the judgment calls and the failure modes. **The tools answer exact
+grammar and parameters** on the day they are called; never copy those into a project document as
+permanent truth. They live in the plugin and are linked, never copied (step 6).
 
 # Part D — the edges
 
@@ -701,70 +667,8 @@ already settled; it is never deleted for exactly this reason.
 When you finish, raise the stamp in `Config/GraphCodeSetup.ini` to this file's current
 `setup-revision:`.
 
-What each revision changed, so a re-run knows what the project's docs are missing:
-
-- **16 (2026-11-25): release 0.1.15 facts, and the capability page.** GraphCode 0.1.15 supports Unreal
-  Engine 5.7 and 5.8 (one download per engine). The trial lasts 21 days; Core, Shape and Integrate are
-  free for personal use. Contact is admin@graphcode.dev. New step 2b: tell the person what GraphCode can
-  and cannot do, and the workaround for each gap, from `Docs/Guides/CAPABILITY-MAP.md`. Add its route to
-  the project's agent guide and the matching checklist line. Activation: a trial needs only an email; the
-  first change emails a code that goes in the `code =` line (revision 15's `code = 000000` is gone).
-- **15 (2026-10-20): activation is a file Apply checks.** Step 2a fills
-  `%USERPROFILE%\.graphcode\activation.txt` for the person (first shipped as `%LOCALAPPDATA%\GraphCode\`,
-  superseded the same day; projects never recorded the path) and follows Apply's reply when it refuses.
-  Replace any recorded "unsupported — activation unavailable" status; keep email and code out of
-  project docs.
-- **14 (2026-10-18): customer-access status without collecting credentials.** Add the step 2a
-  checklist entry and route to existing project agent docs. Check installed status and capabilities
-  before offering trial/purchase activation; keep browser verification with the person and secrets
-  out of chat/docs. Record unsupported or deferred access honestly. Follow installed help for later
-  sign-out or PC removal without resetting trial history or releasing a fifteen-minute reservation
-  early. This guidance does not ship customer activation or native licence enforcement.
-- **13 (2026-10-03): game-specific generated UI art and finished water materials.** Apply the
-  professional methods distilled in `UI-UX.md` and the step-by-step AI workflow in `UI-TOOLS.md`:
-  inspect the game's art, define the screen/layout, generate a complete mockup and palette, refine
-  it, then generate its transparent elements, assemble live controls and verify in Unreal. Use ImageGen or authorized online
-  generators; do not replace these instructions with a general research assignment. Prefer generated
-  artwork over generic hand-crafted approximations; keep text, layout and interaction live and
-  verify art fidelity in the running game. This refines revision 8's optional-artwork guidance.
-  Route water work to `WATER.md`, especially optical depth, reflections, flowing normals and foam;
-  finish one moving section before expansion. Use `TEXTURE-VARIATION.md` for repetition and surface
-  imperfections, and `CONTENT.md` for Blendkit generators/materials delivered through Integrate.
-  Update existing agent routes without copying these guides or replacing the project's art direction.
-
-- **11 (2026-09-28): exceptional craft, coherent theme and complete inspection across media.** Follow
-  `ASSET-QUALITY.md`: go beyond minimum detail with purposeful craft unless simplicity is explicitly
-  requested; simple forms and straight edges need an explicit design reason. Plan theme-consistent
-  enhancements and render coverage for every seam, connection and detail. Inspect and repair
-  throughout production, re-render changes, and judge the whole asset alongside its environment.
-  Apply the same quality bar to animation, VFX, UI, audio and other presentation, validating
-  phases, states and transitions through actual playback, listening and interaction.
-  Carry the rule and canonical guide link into existing project instructions.
-- **10 (2026-09-28): resolve each step before production effort.** Strengthen the research rule
-  in the project's agent guide: record the decision, evidence and success check for every
-  still-ambiguous step before executing it. `ASSET-QUALITY.md` now requires dedicated part
-  references where construction or assembly is unclear, and deliberate `add` join selection
-  per connection. Do not teach `join=none` as the default for adding geometry. Link to the
-  canonical guides instead of copying their decision tables into the project's instructions.
-- **9 (2026-09-28): universal research and planning.** Add `RESEARCH-AND-PLAN.md` to the project's
-  agent guide with the rule: extensively research any unfamiliar or complex work, check current
-  capabilities, and save a detailed implementation plan before building. The generic template
-  applies across every subject. Plans cover sources/findings, approach, dependencies, stages,
-  integration, risks and acceptance evidence. Continue authorized implementation after planning;
-  research-only and plan-only requests remain within their scope.
-- **8 (2026-09-28): game-making and UI guidance.** Add task routes to `DESIGNING.md` and
-  `GAMEPLAY.md` for the player experience, choices, mechanics and playtests; require `UI-UX.md`
-  before game UI work; route outside design/browser work through `UI-TOOLS.md`. Agents should
-  design full screen states and navigation, default to HTML/CSS with generated artwork through
-  tools or authorized service APIs where useful, preserve an existing suitable workflow, and
-  prove the result in the target game. Add `GAME-SLICE-EXAMPLE.md` as an optional worked example.
-  Preserve the project's chosen style, engine and existing decisions; this is not a request to redesign them.
-- **7 (2026-09-28): the asset quality gate.** Add to the project's routing doc, where it is read every
-  session: *before making anything a player will see, read `<plugin>/Docs/Guides/ASSET-QUALITY.md`
-  and follow it — references, plan, one representative part at final quality, then the rest.* Add
-  routes to `ASSET-QUALITY.md`, and to `GARMENT.md` for clothing and armour and `GROOM.md` for hair.
-  If the project's quality bar reads *placeholder*, check with the owner whether that is still meant;
-  a placeholder is now a labelled blockout with a replacement task, never finished art.
+What each revision changed, so a re-run knows what the project's docs are missing, is the ledger
+[Docs/SETUP-REVISIONS.md](Docs/SETUP-REVISIONS.md), newest first.
 
 ## 9. The reminder, and how to switch it off
 
@@ -817,19 +721,10 @@ result, and the affected visual or gameplay check passes. `omits:` tells you whi
 the text cannot settle. An authored `.gcshape`, `.gcw`, `.gcrig` or `.gcgroom` recipe also has its
 own file history; restoring a built Unreal asset does not undo the recipe that can build it again.
 
-**When a project is ready for more than the floor, the driver ships in the box.** GraphCode's own
-three-way `.gc` merge — *one dev moved a wall, another rotated it* resolves instead of colliding — is
-wired by the two scripts in [`../../Tools/`](Tools/), with the full safe order in their
-[`README`](Tools/README.md). It stays **off by default on purpose**, and the order is the whole
-point: every clone runs `setup-merge-driver.ps1` *first* (dormant while the attribute is `binary`),
-and only once the whole team has, does the `merge=binary` line above flip to `merge=graphcode`.
-Flipping it before a clone has registered is the fail-open trap all over again — so if you are solo,
-not sure, or cannot confirm every collaborator is set up, **leave it at `binary`**; it costs a
-conflict marker at worst, never a wrong merge.
-
-If a hosted Git service performs a merge without that local driver, its result also needs review.
-Follow the repository policy in the [tool README](Tools/README.md) before enabling the driver
-for a team.
+**GraphCode's own three-way `.gc` merge ships in [`Tools/`](Tools/README.md), off by default on
+purpose.** Every clone registers it first and only then does `merge=binary` flip to `merge=graphcode`;
+its README holds that order and the hosted-Git policy. Solo, unsure, or unable to confirm every
+collaborator: **leave it at `binary`** — a conflict marker at worst, never a wrong merge.
 
 **If this project gitignores `Content/`** — many do, for size — then say so out loud during setup,
 because it changes what a sidecar is. The `.gc` files become the *only* versioned record of the assets

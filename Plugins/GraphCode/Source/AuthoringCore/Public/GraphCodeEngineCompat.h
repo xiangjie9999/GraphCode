@@ -223,6 +223,26 @@ namespace GraphCodeEngineCompat
 		FXSystem = nullptr;
 	}
 
+	/**
+	 * Release an FX system this code gave Scene, handing Scene back RestoreTo first (the world's own system, or
+	 * nullptr when the world has none). A scene must never keep a released system: on 5.9, when any world's system
+	 * goes, Niagara (FNiagaraWorldManager::OnComputeDispatchInterfaceDestroyed) asks every world's scene for its
+	 * system, and reading a freed one crashed the editor at preview-world cleanup (13 Dec 2026).
+	 */
+	template <typename TFXSystem = FFXSystemInterface, typename TScene>
+	void ReleaseSceneFXSystem(FOwnedFXSystem& FXSystem, TScene* Scene, FFXSystemInterface* RestoreTo)
+	{
+		if (!FXSystem)
+		{
+			return;
+		}
+		if (Scene && Scene->GetFXSystem() == RawFXSystem(FXSystem))
+		{
+			Scene->SetFXSystem(RestoreTo);
+		}
+		ReleaseFXSystem<TFXSystem>(FXSystem);
+	}
+
 	// ---- Mip-level fading: a RenderCore global until 5.8, removed in 5.8 -------------------------
 
 	/** Hold mip fading off for a scope when bOff, so a streamed mip is drawn whole (nothing to hold on 5.8). */

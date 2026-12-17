@@ -3,6 +3,7 @@ gcgarment 1  mesh:/Game/GraphCodeExamples/Garment/SM_TPoseBody  into:/Game/Graph
 
 build {
   SM_Coat = $Coat
+  T_CoatStitches = bake(decal, resolution=2048)
 }
 
 Neck = ring((0.000, 6.200, 148.000), (4.481, 4.481, 148.000), (6.500, 0.000, 148.000), (4.481, -4.481, 148.000), (0.000, -6.200, 148.000), (-4.481, -4.481, 148.000), (-6.500, 0.000, 148.000), (-4.481, 4.481, 148.000)) {
@@ -38,6 +39,9 @@ Wrist_R = ring((-77.180, 2.035, 138.648)) {
 ButtonLine = ring((0.000, 10.173, 107.330), (13.905, 0.000, 107.330), (0.000, -9.862, 107.330), (-13.905, 0.000, 107.330)) {
   expand(1.61)
 }
+BeltLine = ring((0.000, 9.800, 104.300), (13.500, 0.000, 104.300), (0.000, -9.800, 104.300), (-13.500, 0.000, 104.300)) {
+  expand(1.61)
+}
 
 Parts = shape('/Game/GraphCodeExamples/Garment/LongCoat/LongCoatParts')
 WoolCoat = fabric(weight=398, thickness=2.28mm, stretch=(6.0%, 6.2%), shear=36.0, stiffness=(2.42, 2.02), friction=0.82, crease=81)
@@ -48,8 +52,6 @@ CollarStand = profile(0=2.10, 0.031=2.22, 0.069=2.31, 0.119=2.36, 0.149=2.36, 0.
 LapelWidth = profile(0=0, 0.0541=0.41, 0.1053=0.86, 0.1545=1.36, 0.2029=1.94, 0.2488=2.61, 0.2919=3.38, 0.3278=4.24, 0.3541=5.27, 0.4488=10.76, 0.5262=10.29, 0.5980=9.82, 0.7179=8.99, 0.8372=8.14, 0.9568=7.26, 0.9905=7.00, 1=6.93)
 
 LapWidth = profile(0=6.84, 0.161=12.98, 1=12.98)
-
-FlapDepth = profile(0=3.77, 0.030=5.39, 0.087=6.28, 0.175=6.67, 0.825=6.67, 0.913=6.28, 0.970=5.39, 1=3.77)
 
 Sleeve_L = garment($Armhole_L, $Wrist_L, loose=100%, fabric=$WoolCoat)
 Sleeve_R = garment($Armhole_R, $Wrist_R, loose=100%, fabric=$WoolCoat)
@@ -92,21 +94,42 @@ Coat = garment($Neck, $Chest, $Waist, $Seat, $Hem, loose@1=$Yoke, loose@2=100%, 
   press($CuffR)
 
   CentreBack = line($Neck@0.5, $Hem@0.5)
-  BeltFootL = line($CentreBack@48.0cm offset=1.0cm, $CentreBack@48.0cm offset=22.07cm)
-  BeltL = extend($BeltFootL, 6.45)
-  BeltFootR = line($CentreBack@48.0cm offset=-1.0cm, $CentreBack@48.0cm offset=-22.07cm)
-  BeltR = extend($BeltFootR, 6.45)
-  add($Parts.Button, at=$BeltL@3.23cm offset=3.23cm)
-  add($Parts.Button, at=$BeltR@3.23cm offset=3.23cm)
+  BeltTop = line($CentreBack@41.55cm offset=-18.0cm, $CentreBack@41.55cm offset=18.0cm)
+  BeltOut = line($CentreBack@41.55cm offset=18.0cm, $CentreBack@48.0cm offset=18.0cm)
+  BeltFoot = line($CentreBack@48.0cm offset=18.0cm, $CentreBack@48.0cm offset=-18.0cm)
+  BeltIn = line($CentreBack@48.0cm offset=-18.0cm, $CentreBack@41.55cm offset=-18.0cm)
+  Belt = patch($BeltTop, $BeltOut, $BeltFoot, $BeltIn, turn=1cm)
+  stitch($BeltTop, offset=0.6cm)
+  stitch($BeltFoot, offset=0.6cm)
+  add($Parts.Button, at=$BeltLine@0.352)
+  add($Parts.Button, at=$BeltLine@0.648)
 
-  FlapSeamL = line($CentreFront@49.9cm offset=-7.18cm, $CentreFront@49.9cm offset=-23.77cm)
-  FlapL = extend($FlapSeamL, $FlapDepth)
-  fold($FlapL)
-  press($FlapL)
-  FlapSeamR = line($CentreFront@49.9cm offset=7.18cm, $CentreFront@49.9cm offset=23.77cm)
-  FlapR = extend($FlapSeamR, $FlapDepth)
-  fold($FlapR)
-  press($FlapR)
+  FlTopL = line($CentreFront@49.90cm offset=-7.18cm, $CentreFront@49.90cm offset=-19.68cm)
+  FlOutL = line($CentreFront@49.90cm offset=-19.68cm, $CentreFront@53.20cm offset=-19.68cm)
+  FlOutAL = line($CentreFront@53.20cm offset=-19.68cm, $CentreFront@54.15cm offset=-19.43cm)
+  FlOutBL = line($CentreFront@54.15cm offset=-19.43cm, $CentreFront@54.85cm offset=-18.73cm)
+  FlOutCL = line($CentreFront@54.85cm offset=-18.73cm, $CentreFront@55.10cm offset=-17.78cm)
+  FlFootL = line($CentreFront@55.10cm offset=-17.78cm, $CentreFront@55.10cm offset=-9.08cm)
+  FlInCL = line($CentreFront@55.10cm offset=-9.08cm, $CentreFront@54.85cm offset=-8.13cm)
+  FlInBL = line($CentreFront@54.85cm offset=-8.13cm, $CentreFront@54.15cm offset=-7.43cm)
+  FlInAL = line($CentreFront@54.15cm offset=-7.43cm, $CentreFront@53.20cm offset=-7.18cm)
+  FlInL = line($CentreFront@53.20cm offset=-7.18cm, $CentreFront@49.90cm offset=-7.18cm)
+  FlapL = patch($FlTopL, $FlOutL, $FlOutAL, $FlOutBL, $FlOutCL, $FlFootL, $FlInCL, $FlInBL, $FlInAL, $FlInL, open=$FlOutL, open=$FlOutAL, open=$FlOutBL, open=$FlOutCL, open=$FlFootL, open=$FlInCL, open=$FlInBL, open=$FlInAL, open=$FlInL, turn=0, layers=1, ply)
+  stitch($FlTopL)
+  stitch($FlapL, offset=0.6cm)
+  FlTopR = line($CentreFront@49.90cm offset=7.18cm, $CentreFront@49.90cm offset=19.68cm)
+  FlOutR = line($CentreFront@49.90cm offset=19.68cm, $CentreFront@53.20cm offset=19.68cm)
+  FlOutAR = line($CentreFront@53.20cm offset=19.68cm, $CentreFront@54.15cm offset=19.43cm)
+  FlOutBR = line($CentreFront@54.15cm offset=19.43cm, $CentreFront@54.85cm offset=18.73cm)
+  FlOutCR = line($CentreFront@54.85cm offset=18.73cm, $CentreFront@55.10cm offset=17.78cm)
+  FlFootR = line($CentreFront@55.10cm offset=17.78cm, $CentreFront@55.10cm offset=9.08cm)
+  FlInCR = line($CentreFront@55.10cm offset=9.08cm, $CentreFront@54.85cm offset=8.13cm)
+  FlInBR = line($CentreFront@54.85cm offset=8.13cm, $CentreFront@54.15cm offset=7.43cm)
+  FlInAR = line($CentreFront@54.15cm offset=7.43cm, $CentreFront@53.20cm offset=7.18cm)
+  FlInR = line($CentreFront@53.20cm offset=7.18cm, $CentreFront@49.90cm offset=7.18cm)
+  FlapR = patch($FlTopR, $FlOutR, $FlOutAR, $FlOutBR, $FlOutCR, $FlFootR, $FlInCR, $FlInBR, $FlInAR, $FlInR, open=$FlOutR, open=$FlOutAR, open=$FlOutBR, open=$FlOutCR, open=$FlFootR, open=$FlInCR, open=$FlInBR, open=$FlInAR, open=$FlInR, turn=0, layers=1, ply)
+  stitch($FlTopR)
+  stitch($FlapR, offset=0.6cm)
 
   add($Parts.Button, at=$ButtonLine@0.0643, repeat=(2, 3), step=((10.08, 0, 0), (0, 0, -4.67)))
 }

@@ -45,14 +45,27 @@ Forearm_R = ring((-65.460, 0.000, 140.154), (-65.460, 3.670, 137.000), (-65.460,
 
 Yoke = profile(0=0%, 1=100%)
 
-SleevePocketAt_L = ring($Armhole_L) {
-  move((22.4, 0, 0))
+SleeveZipAt_L = ring($Armhole_L) {
+  move((18.4, 0, 0))
+}
+SleeveZipEnd_L = ring($Armhole_L) {
+  move((27.4, 0, 0))
 }
 
 Sleeve_L = garment($Armhole_L, $Forearm_L, $Wrist_L, loose=100%, fabric=$Fleece) {
   construct()
   band($Wrist_L, width=5cm, fabric=$Rib, cut=85%)
-  add($Zip.SleevePocket, at=$SleevePocketAt_L@0)
+  # The sleeve pocket: a piece of the sleeve's own cloth sewn flat on the upper arm, 7 cm round and 10.5 cm along it, edge-stitched, a zip
+  # along its front edge, shut, its slider at the wrist end and the pull lying back along it.
+  ArmTop = line($Armhole_L@0, $Forearm_L@0)
+  SpTop = line($ArmTop@17.4cm offset=-3.5cm, $ArmTop@17.4cm offset=3.5cm)
+  SpOut = line($ArmTop@17.4cm offset=3.5cm, $ArmTop@27.9cm offset=3.5cm)
+  SpFoot = line($ArmTop@27.9cm offset=3.5cm, $ArmTop@27.9cm offset=-3.5cm)
+  SpIn = line($ArmTop@27.9cm offset=-3.5cm, $ArmTop@17.4cm offset=-3.5cm)
+  SleevePocket = patch($SpTop, $SpOut, $SpFoot, $SpIn, turn=1cm)
+  stitch($SleevePocket, offset=0.5cm)
+  add($Zip.Chain, at=$SleeveZipAt_L@0.95, repeat=9, step=(1, 0, 0))
+  add($Zip.Slider, at=$SleeveZipEnd_L@0.95)
 }
 Sleeve_R = garment($Armhole_R, $Forearm_R, $Wrist_R, loose=100%, fabric=$Fleece) {
   construct()
@@ -66,16 +79,46 @@ Jacket = garment($Neck, $Chest, $HemTop, $Hem, loose@1=$Yoke, loose@2=100%, loos
   construct(rim=(turned=1cm))
   relax(1)
   Front = line($Neck@0, $Hem@0)
-  PocketFootR = line($Front@1-6.42cm offset=1.25cm, $Front@1-6.42cm offset=15.63cm)
-  PocketR = extend($PocketFootR, 13.26)
-  PocketFootL = line($Front@1-6.42cm offset=-15.63cm, $Front@1-6.42cm offset=-1.25cm)
-  PocketL = extend($PocketFootL, 13.26)
-  add($Zip.FlapPanel, at=$PocketR@0.1667)
-  add($Zip.FlapPanelSnap, at=$PocketR@0.5)
-  add($Zip.FlapPanel, at=$PocketR@0.8333)
-  add($Zip.FlapPanel, at=$PocketL@0.1667)
-  add($Zip.FlapPanelSnap, at=$PocketL@0.5)
-  add($Zip.FlapPanel, at=$PocketL@0.8333)
+  # The pockets and their flaps, each a piece of the jacket's own cloth: a patch pocket open at its top, and over it a two-ply flap sewn along
+  # a line 1 cm above the pocket's mouth, hanging 6.33 cm over it, its lower corners rounded 1 cm (each quarter round as three short lines).
+  PkTopR = line($Front@1-19.68cm offset=1.25cm, $Front@1-19.68cm offset=15.63cm)
+  PkOutR = line($Front@1-19.68cm offset=15.63cm, $Front@1-6.42cm offset=15.63cm)
+  PkFootR = line($Front@1-6.42cm offset=15.63cm, $Front@1-6.42cm offset=1.25cm)
+  PkInR = line($Front@1-6.42cm offset=1.25cm, $Front@1-19.68cm offset=1.25cm)
+  PocketR = patch($PkTopR, $PkOutR, $PkFootR, $PkInR, open=$PkTopR, turn=1cm, hem=(2cm, once))
+  PkTopL = line($Front@1-19.68cm offset=-1.25cm, $Front@1-19.68cm offset=-15.63cm)
+  PkOutL = line($Front@1-19.68cm offset=-15.63cm, $Front@1-6.42cm offset=-15.63cm)
+  PkFootL = line($Front@1-6.42cm offset=-15.63cm, $Front@1-6.42cm offset=-1.25cm)
+  PkInL = line($Front@1-6.42cm offset=-1.25cm, $Front@1-19.68cm offset=-1.25cm)
+  PocketL = patch($PkTopL, $PkOutL, $PkFootL, $PkInL, open=$PkTopL, turn=1cm, hem=(2cm, once))
+  FlTopR = line($Front@1-19.98cm offset=0.95cm, $Front@1-19.98cm offset=15.93cm)
+  FlOutR = line($Front@1-19.98cm offset=15.93cm, $Front@1-16.58cm offset=15.93cm)
+  FlOutAR = line($Front@1-16.58cm offset=15.93cm, $Front@1-15.83cm offset=15.73cm)
+  FlOutBR = line($Front@1-15.83cm offset=15.73cm, $Front@1-15.28cm offset=15.18cm)
+  FlOutCR = line($Front@1-15.28cm offset=15.18cm, $Front@1-15.08cm offset=14.43cm)
+  FlFootAR = line($Front@1-15.08cm offset=14.43cm, $Front@1-14.58cm offset=8.44cm)
+  FlFootBR = line($Front@1-14.58cm offset=8.44cm, $Front@1-15.08cm offset=2.45cm)
+  FlInCR = line($Front@1-15.08cm offset=2.45cm, $Front@1-15.28cm offset=1.70cm)
+  FlInBR = line($Front@1-15.28cm offset=1.70cm, $Front@1-15.83cm offset=1.15cm)
+  FlInAR = line($Front@1-15.83cm offset=1.15cm, $Front@1-16.58cm offset=0.95cm)
+  FlInR = line($Front@1-16.58cm offset=0.95cm, $Front@1-19.98cm offset=0.95cm)
+  FlapR = patch($FlTopR, $FlOutR, $FlOutAR, $FlOutBR, $FlOutCR, $FlFootAR, $FlFootBR, $FlInCR, $FlInBR, $FlInAR, $FlInR, open=$FlOutR, open=$FlOutAR, open=$FlOutBR, open=$FlOutCR, open=$FlFootAR, open=$FlFootBR, open=$FlInCR, open=$FlInBR, open=$FlInAR, open=$FlInR, turn=0, layers=2, ply)
+  stitch($FlTopR)
+  stitch($FlapR, offset=0.5cm)
+  FlTopL = line($Front@1-19.98cm offset=-0.95cm, $Front@1-19.98cm offset=-15.93cm)
+  FlOutL = line($Front@1-19.98cm offset=-15.93cm, $Front@1-16.58cm offset=-15.93cm)
+  FlOutAL = line($Front@1-16.58cm offset=-15.93cm, $Front@1-15.83cm offset=-15.73cm)
+  FlOutBL = line($Front@1-15.83cm offset=-15.73cm, $Front@1-15.28cm offset=-15.18cm)
+  FlOutCL = line($Front@1-15.28cm offset=-15.18cm, $Front@1-15.08cm offset=-14.43cm)
+  FlFootAL = line($Front@1-15.08cm offset=-14.43cm, $Front@1-14.58cm offset=-8.44cm)
+  FlFootBL = line($Front@1-14.58cm offset=-8.44cm, $Front@1-15.08cm offset=-2.45cm)
+  FlInCL = line($Front@1-15.08cm offset=-2.45cm, $Front@1-15.28cm offset=-1.70cm)
+  FlInBL = line($Front@1-15.28cm offset=-1.70cm, $Front@1-15.83cm offset=-1.15cm)
+  FlInAL = line($Front@1-15.83cm offset=-1.15cm, $Front@1-16.58cm offset=-0.95cm)
+  FlInL = line($Front@1-16.58cm offset=-0.95cm, $Front@1-19.98cm offset=-0.95cm)
+  FlapL = patch($FlTopL, $FlOutL, $FlOutAL, $FlOutBL, $FlOutCL, $FlFootAL, $FlFootBL, $FlInCL, $FlInBL, $FlInAL, $FlInL, open=$FlOutL, open=$FlOutAL, open=$FlOutBL, open=$FlOutCL, open=$FlFootAL, open=$FlFootBL, open=$FlInCL, open=$FlInBL, open=$FlInAL, open=$FlInL, turn=0, layers=2, ply)
+  stitch($FlTopL)
+  stitch($FlapL, offset=0.5cm)
   ZipStitchLowR = line($Front@16.32cm offset=1.25cm, $Hem@0+1.25cm)
   ZipStitchLowL = line($Front@16.32cm offset=-1.25cm, $Hem@0-1.25cm)
   stitch($ZipStitchLowR)

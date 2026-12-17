@@ -180,17 +180,18 @@ public:
 	 * `MaxDistanceCm` (0 held). What `WriteCloth` simulates, and what an outfit built `[as=cloth]` hands its cloth writer.
 	 */
 	static bool HoldCloth(UDynamicMesh* Middle, const TArray<float>& MaxDistanceCm, USkeletalMesh* Body, const FString& PackagePath,
-		FString& OutError);
+		FString& OutError, const UDynamicMesh* Drawn = nullptr, const TArray<TArray<FVector>>* Rims = nullptr, TArray<FString>* OutNotes = nullptr);
 
 	/** `Fabric`, `StretchStiffness` (17 Nov, G1): the fabric's bend and stretch as the outfit route hands them (`FGcGarmentClothSimulation`);
 	 *  read only at `gc.Garment.ClothAsLaid` 1 - at 0, and when null, the asset keeps the engine node's, as before.
-	 *  `Solver` (18 Nov, G1 slice 2): `hang()`'s runtime words; null or empty, the asset is written as before. */
+	 *  `Solver` (18 Nov, G1 slice 2): `hang()`'s runtime words; null or empty, the asset is written as before.
+	 *  `RecipeText` (10 Dec): the text the cloth is built from, kept on it for its `[bake]` (`GcGarmentBakeSet::StampRecipe`); null keeps none. */
 	static bool WriteCloth(UDynamicMesh* Mesh, UDynamicMesh* Middle, const TArray<float>& MaxDistanceCm, USkeletalMesh* Body,
 		const TArray<FGcHumanBodyLevel>& BodyLevels, const FString& PackagePath, const FGcGarmentAssetProvenance& Stamp,
 		float DensityKgPerM2, float Friction, float ContactCm, float BodyContactCm, const TArray<UMaterialInterface*>& Palette, TArray<FString>& OutNotes,
 		FString& OutError, bool bSave = true, const TArray<FGcGarmentStiffPart>& Parts = {},
 		const FGcGarmentChaosFabric* Fabric = nullptr, const float* StretchStiffness = nullptr, const FGcGarmentClothSolverWords* Solver = nullptr,
-		const FGcGarmentClothSpacing* Spacing = nullptr, const TArray<TArray<FVector>>* Rims = nullptr);
+		const FGcGarmentClothSpacing* Spacing = nullptr, const TArray<TArray<FVector>>* Rims = nullptr, const FString* RecipeText = nullptr);
 
 	/** What a texture of the stitch sheet holds, which decides how the engine compresses and reads it. */
 	enum class ETexture : uint8

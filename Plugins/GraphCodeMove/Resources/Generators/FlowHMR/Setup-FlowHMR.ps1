@@ -1121,6 +1121,8 @@ $generator = [ordered]@{
     input = 'video'
     video_types = @('.mp4', '.mov', '.m4v', '.avi', '.mkv', '.webm')
     port = $Port
+    # COMBAT1 G13: its first load can outlast the editor's 180 s (38.8 s warm by hand, still loading at 180 s from the editor on 8 Dec).
+    start_timeout = 600
     start = [ordered]@{
         exe = $VenvPython
         args = $startArgs

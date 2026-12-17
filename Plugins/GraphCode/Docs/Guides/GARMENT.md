@@ -84,10 +84,10 @@ This guide is the entry guide. Sewn-on pieces, edge finishes, straps and press d
 [GARMENT-PIECES-AND-EDGES.md](GARMENT-PIECES-AND-EDGES.md). The game cloth's solver words on
 `hang()`, a hem held up while the garment hangs, and curtains are in
 [GARMENT-HANG-AND-CURTAINS.md](GARMENT-HANG-AND-CURTAINS.md). A ready-made clothing mesh worn by a body
-(`mesh=`, sleeves by their own pair, `loose=`) is [GARMENT-IMPORTED-MESH.md](GARMENT-IMPORTED-MESH.md). Armour is [below](#armour-is-a-garment).
-A wrap skirt, band, ties and hem are under [A skirt: wrap, band, ties, hem](#a-skirt-wrap-band-ties-hem).
-Simulated cloth, skinned weights, a garment's own swinging bones and walking in a skinned garment are
-under [Fit, skinning and collision](#fit-skinning-and-collision-are-different-claims). How a fabric
+(`mesh=`, sleeves by their own pair, `loose=`) is [GARMENT-IMPORTED-MESH.md](GARMENT-IMPORTED-MESH.md). Armour starts
+[below](#armour-is-a-garment); its worked template is [GARMENT-ARMOUR.md](GARMENT-ARMOUR.md). A wrap skirt, band,
+ties and hem are [GARMENT-SKIRTS.md](GARMENT-SKIRTS.md). Simulated cloth, skinned weights, a garment's own swinging
+bones and walking in a skinned garment are [GARMENT-FIT.md](GARMENT-FIT.md). How a fabric
 looks is under [Make it look like cloth](#make-it-look-like-cloth).
 
 ## You want → write
@@ -100,6 +100,7 @@ description (`gc_describe kind:"garment"`) and a row disagree, the description i
 | cloth that looks like cloth, not glossy plastic | leave `material=` off; write `knit=` or `weave=`, `gauge=` and `colour=` on the `fabric()` line | [Make it look like cloth](#make-it-look-like-cloth) |
 | a plain T-shirt, start to finish, with the file, the body and the pictures (the other common garments: hoodie, jeans, coat, jacket, trousers and more) | copy and build the shipped example | [Examples/TShirt](../Examples/TShirt/README.md); the rest in [Examples](../Examples/README.md#common-garments-worked-garment-files) |
 | a pocket as its own piece of cloth | `PocketR = patch($EdgeR1, $EdgeR2, $EdgeR3, $EdgeR4, $EdgeR5, open=$EdgeR1, turn=1cm, hem=1.27cm)` after drawing its five sides as `line()`s | [pieces and edges](GARMENT-PIECES-AND-EDGES.md#a-piece-of-cloth-sewn-on-patch) |
+| a pocket flap | `Flap = patch($FlTop, $FlOut, $FlFoot, $FlIn, open=$FlOut, open=$FlFoot, open=$FlIn, turn=0, layers=2, ply)` then `stitch($FlTop)`: one piece sewn along its top, lying on the cloth or on the patch pocket under it; `stitch($Flap, offset=0.6cm)` rows its free edge; `layers=1` in a heavy coating. Never `extend` + `fold` | [a flap](GARMENT-PIECES-AND-EDGES.md#a-flap-a-piece-sewn-along-one-side) |
 | a belt loop or a label cut raw | `Loop1 = patch($L1Out, $L1Top, $L1In, $L1Foot, turn=0, ply)`, `layers=3` for a strip folded in three, then `stitch` rows on its sides and `tack($L1Top@0.5, length=0.95cm)` | [belt loop](GARMENT-PIECES-AND-EDGES.md#a-belt-loop-a-raw-strip-folded-to-plies) |
 | clear space under a sewn-on piece | add `gap=0.1cm` to the `ply` patch | [gap](GARMENT-PIECES-AND-EDGES.md#clear-space-under-the-piece-gap) |
 | a faced edge (meshed as a turned edge) | `rim($Low, faced(6cm, $Lining))` with `Lining = fabric(...)` declared | [edge kinds](GARMENT-PIECES-AND-EDGES.md#declare-the-kind-of-the-edge) |
@@ -108,13 +109,13 @@ description (`gc_describe kind:"garment"`) and a row disagree, the description i
 | a seam allowance pressed to one side | `press($Armhole_L, -0.635cm)` | the seam row of the table below |
 | a facing that follows the topstitching | `press($FlyL, -3.195cm, follow=($J1, ..., $J7), margin=0.68cm)` | [press direction](GARMENT-PIECES-AND-EDGES.md#which-way-a-pressed-seam-stands-plain-and-follow) |
 | a woven's look: denim, poplin, satin, oxford | `weave=twill(3/1, z), gauge=(26, 16)` on the `fabric()` line | [woven looks](GARMENT-PIECES-AND-EDGES.md#woven-fabric-looks) |
-| a wrap skirt | the skirt cut open down a drawn line, `cut($Wrap)`; or a lap riding it, `Overlap = extend($Lap, 14)` off `Lap = line($Waist@0.06, $KneeHem@0.16)` | [a wrap skirt](#a-wrap-skirt) |
-| a waistband that shows as a band | `band($Waist, width=4.13cm, fabric=$Twill, cut=100%)`; a turned `rim()` is the garment's own cloth turned inside and does not show | [a band shows](#a-band-shows-a-turned-edge-does-not) |
-| a waistband that runs on into ties | a sash garment of its own, cut open, its two sides `extend`ed into ties and tied in a declared knot | [ties](#a-waistband-that-runs-on-into-ties) |
+| a wrap skirt | the skirt cut open down a drawn line, `cut($Wrap)`; or a lap riding it, `Overlap = extend($Lap, 14)` off `Lap = line($Waist@0.06, $KneeHem@0.16)` | [a wrap skirt](GARMENT-SKIRTS.md#a-wrap-skirt) |
+| a waistband that shows as a band | `band($Waist, width=4.13cm, fabric=$Twill, cut=100%)`; a turned `rim()` is the garment's own cloth turned inside and does not show | [a band shows](GARMENT-SKIRTS.md#a-band-shows-a-turned-edge-does-not) |
+| a waistband that runs on into ties | a sash garment of its own, cut open, its two sides `extend`ed into ties and tied in a declared knot | [ties](GARMENT-SKIRTS.md#a-waistband-that-runs-on-into-ties) |
 | a knot (square or half) | `Knot = constraint(at=, facing=)`, then `guide($EndA, $Knot@wrap, place)` and `guide($EndB, $Knot@wrap, place)` | [knots](#knots) |
 | a curtain hung from a pole on hooks, with a pressed crease if wanted | `Pole = track((x, y, z), (x, y, z))`, `Left = panel(width=250, drop=230, fabric=$Linen) { heading(hooks, on=$Pole, every=12.5cm) settle(time=3, slide=2) }`; built as a static mesh against a room mesh | [a curtain](GARMENT-HANG-AND-CURTAINS.md#a-curtain) |
-| a narrow hem turned twice | `rim($Hem, turned(0.635cm, twice))`; older spelling `rim($Hem, turned=0.635cm, layers=3)` | [narrow hem](#a-narrow-hem-and-a-top-that-narrows) |
-| a skirt's top shaped in to the waist | darts: `DartFROther = cut($DartFR)`, then `sew($DartFR, $DartFROther)` | [darts](#a-narrow-hem-and-a-top-that-narrows) |
+| a narrow hem turned twice | `rim($Hem, turned(0.635cm, twice))`; older spelling `rim($Hem, turned=0.635cm, layers=3)` | [narrow hem](GARMENT-SKIRTS.md#a-narrow-hem-and-a-top-that-narrows) |
+| a skirt's top shaped in to the waist | darts: `DartFROther = cut($DartFR)`, then `sew($DartFR, $DartFROther)` | [darts](GARMENT-SKIRTS.md#a-narrow-hem-and-a-top-that-narrows) |
 | where a simulated skirt is held | `hang(from=$Hips)`, the widest round of the seat | [where to hold the cloth](#fit-skinning-and-collision-are-different-claims) |
 | a leg or sleeve cut longer than the body, stacking above the cuff that grips it | `length($Knee_R, $Ankle_R, 1.75cm)` below `construct()`, in the block whose rings it names | [cloth cut longer](#cloth-cut-longer-than-the-body-lengtha-b-cm) |
 | the game cloth's solver, said in the recipe | `hang(from=$Hips, damping=5%, local_damping=30%, iterations=12, substeps=4, ccd, self=0.6cm, repair)`; `spacing=1.25cm` for finer simulated points | [solver words](GARMENT-HANG-AND-CURTAINS.md#hangs-solver-words-the-game-cloth-said-in-the-recipe) |
@@ -131,7 +132,7 @@ description (`gc_describe kind:"garment"`) and a row disagree, the description i
 | a thin strap, tie or loop between two places on open edges | `StrapR = extend($Top@0.372, to=$Top@0.121, width=0.4cm)` | [a strip grown between two edge places](GARMENT-PIECES-AND-EDGES.md#a-strip-grown-between-two-edge-places-straps-ties-loops) |
 | parallel rows inside a pocket edge | Write `stitch($PocketTop, needles=2, gauge=6.4mm)` on the patch's own side. The second needle steps inward from the first. Use `offset=` to place the first row. | [Patch-side stitches](GARMENT-PIECES-AND-EDGES.md#a-belt-loop-a-raw-strip-folded-to-plies) |
 | move a measured ring off the body | Write `move()`, `shift()` or `swing()` in the points ring. The build measures the ring through its points first, then copies it and applies the rest of the instructions to the floating copy. | `gc_describe kind:"garment", block:"ring"` |
-| a skirt, coat tail or cape with its own swinging bone chains | `bones()` in the garment's body, built `[as=skeletal]` | [bones()](#a-skinned-garment-with-its-own-swinging-bones-bones) |
+| a skirt, coat tail or cape with its own swinging bone chains | `bones()` in the garment's body, built `[as=skeletal]` | [bones()](GARMENT-FIT.md#a-skinned-garment-with-its-own-swinging-bones-bones) |
 | a loose top or wide sleeve whose skinned weights still tear at the armpit | `skin(smooth=12, strength=50%, reach=3%, facing=any, layered)` in the garment's body | the build note "the largest weight change across one edge" |
 | skinned weights kept exactly as copied from the body | `skin(blend=off)` in the garment's body | the same note |
 | one line an author edits to change a length, a fullness or a fabric number | `Name = value(<number><unit>, <low>..<high>)` at the top, then `$Name` where the number goes | [named values](#named-values-the-knobs-an-author-edits) |
@@ -571,7 +572,8 @@ drawing; they do not create physical separation between two garments.
 
 Once the static result is right, build a skinned result if it must follow the source skeleton. Check
 the transferred weights at shoulders, armpits, elbows, hips, crotch and knees. Rigid parts need their
-own intended stiffness rather than blindly bending like the cloth below them.
+own intended stiffness rather than blindly bending like the cloth below them. A piece lying on the garment's
+cloth, such as a pocket's bag, a yoke or a belt loop, takes the weights of the cloth it lies on, so it moves with that cloth.
 
 Build a MetaHuman outfit only when the source is a MetaHuman and refitting is part of the job. Verify
 it first on the source body, then on at least one materially different compatible body. Compare the
@@ -626,7 +628,7 @@ For each piece, decide which of three constructions it is:
 | A real seam down a garment: a skirt's side seams, a coat's back seam | Cut the cloth open down a line (`Back = cut($Side)`), then sew the two sides (`sew($Side, $Back)`). The garment is whole again, and `press($Side, 1cm)` and `stitch($Side, offset=0.6cm)` treat that line as a seam. |
 | A facing cut to follow its topstitching: the jeans' fly facing curving in with the J to the foot | `press($FlyL, -3.195cm, follow=($J1, $J2, $J3, $J4, $J5, $J6, $J7), margin=0.68cm)`, the stitched rows drawn above it as ordinary two-place lines. The rows, the margin, the refusals and which way the stack hangs (a `follow=` press is a facing, hanging inward) are in [the press section of the pieces-and-edges guide](GARMENT-PIECES-AND-EDGES.md#which-way-a-pressed-seam-stands-plain-and-follow). |
 | A pressed crease down a trouser leg or a sleeve | Draw the line on the cloth and press it with no width: `CreaseR = line($Top_R@0.75, $Ankle_R@0.75)` then `press($CreaseR)`, above `settle()`, in the garment that hangs. The fabric says how a pressed crease holds: `crease=` on `fabric()`, the FAST press test's angle (the weft strip's for a crease down the warp). The hang rests the line folded 180 less it, a ridge out from the body; the note says how far it folded as hung. A seam is pressed with its width, never as a crease. |
-| A lapel, a turned-up cuff, a pocket flap turned back | Grow the strip past its edge with `extend`, then turn it back with `fold`. The build lays the fold as a start pose over the cloth it grew from. A turned-up cuff on a sleeve (cloth grown from a whole ring) is held by its own hoop, and the hang makes its turn; every other fold (lapel, collar, pocket flap) stays that start pose, moved by the hang only within about a centimetre. Unpressed, a turn rests flat (a cuff's stays near where it was laid) and a lapel stands open: no canvas or roll-line tape holds it. Pressed with `press` (no width) below the fold, the turn is steam-set: its hinges rest at 180 less the fabric's measured `crease=`, so state that on the fabric (a pressed fold in a fabric without it is refused by name). A pressed lapel is a set crease, not a tailored soft roll. A faced fold is one ply in the hang; its visible edge and the roundness of its turn are mesh-finishing rules. A collar on a stand (`fold(..., stand=)`) is never pressed: its hinges rest at the turn it is laid at. Ask the installed help for the exact spelling. |
+| A lapel, a turned-up cuff | Grow the strip past its edge with `extend`, then turn it back with `fold`. The build lays the fold as a start pose over the cloth it grew from. A turned-up cuff on a sleeve (cloth grown from a whole ring) is held by its own hoop, and the hang makes its turn; every other fold (lapel, collar) stays that start pose, moved by the hang only within about a centimetre. Unpressed, a turn rests flat (a cuff's stays near where it was laid) and a lapel stands open: no canvas or roll-line tape holds it. Pressed with `press` (no width) below the fold, the turn is steam-set: its hinges rest at 180 less the fabric's measured `crease=`, so state that on the fabric (a pressed fold in a fabric without it is refused by name). A pressed lapel is a set crease, not a tailored soft roll. A faced fold is one ply in the hang; its visible edge and the roundness of its turn are mesh-finishing rules. A collar on a stand (`fold(..., stand=)`) is never pressed: its hinges rest at the turn it is laid at. Ask the installed help for the exact spelling. |
 | A collar, cuff, placket or waistband that stands stiffer than the shirt | `Collar = extend($Neck, $Depth, fabric=$Fused)` with `Fused = fabric(...)` stating the interlined laminate as one measured cloth (weight, thickness, bending length, stretch, shear, each marked measured / derived / author's); `fold($Collar, stand=)` reads it and doubles it as a faced collar. Naming the cloth's own fabric changes nothing. |
 | A knit neckband or rib band on an edge | `band($Neck, width=2cm, fabric=$Rib, cut=75%)`. A rib neckband is cut 70-80 % of the neckline (three sewing guides; 75 % for a 75-100 % stretch rib) and sewn on stretched. Hung, it lies along the body's own slope at the neckline and hugs it; cut at 95 % (a knit binding's figure) the 2 cm band stands up about 21 degrees steeper than the cloth. A waistband that ends at a fly takes `ply` beside `ends=$Fly, over=$FlyL, lap=3.2cm` (refused without them): its UNDER end runs `lap=` past the opening as its own doubled cloth beneath the over end, which stops flush at the fly's edge, the two plies 2 x the fabric's `thickness=` apart mid to mid; without a button it rests by its seam and by contact. `button=1.28cm` with `ply` places the button along the lap from the opening (refused outside the lap or without `ply`): `settle()` ties the over end to the under end there, mid-width, at their stack; the rest of the lap is held by its seam and contact. A lapped fly takes the same word, `sew($Fly, $FlyL, over=$FlyL, lap=1.2cm, ply)` (refused without `over=` and `lap=`): the fronts are not welded down the fly. The over front's fold is a free edge lying on the under front's underlap, the stack apart (half the fold's plies plus half the underlap's one, each the fabric's `thickness=`), and the crotch seam is sewn below the fly's foot. Only the underlap's root holds it (a zip, bar tack or J topstitch does not hold it), so a hung fly can gape. |
 | A garment's own hem turned as real cloth (a tee's coverstitched hem) | Per edge, below `construct()`: `rim($Cuff_L, turned(2.54cm), ply)`, the same words as `patch(..., hem=(d, once), ply)`. It builds as the relief of two layers. Needs a fabric with `crease=` and a hem turned once; refusals and the example fixture are in [the edge section of the pieces-and-edges guide](GARMENT-PIECES-AND-EDGES.md#a-hem-turned-as-real-cloth-ply-on-an-edge). The stitching is the file's own `stitch` rows. |
@@ -639,420 +641,17 @@ For each piece, decide which of three constructions it is:
 Layers are geometry, not draw order. Each outer layer's rings must stand further off the body than
 the inner layer's clearance plus its thickness. Hidden-body masks do not separate two garments.
 
-### An armour template: gambeson, cuirass, pauldron and rivets
+### The armour template, plates and motion
 
-Two files: the Shape parts, then the garment that fits the layers and places them. **This is a
-template:** `/Game/Warrior/...` stands for your own body and folders, and the points were measured on
-a T-pose test body with the render tool's hit query. Put your body's path in `mesh:`, measure its
-rings, and never reuse these numbers. To build armour as it ships, start from the complete recipes
-`Docs/Examples/Gambeson` and `Docs/Examples/LeatherArmour`.
-
-The Shape library holds the hard parts. Each part is modelled at the origin with its **mounting face
-at z=0**. The garment seats that face on its cloth, with +Z pointing out of the body, +Y up the body
-and X along the ring.
-
-```gcshape
-gcshape 1  into:/Game/Warrior/Armour/Parts  smooth:0.02
-
-# Hard armour parts for garments to place. Mounting face at z=0, +Z out of the body.
-build { }
-
-S = shape('/GraphCodeShape/Presets/Solids')
-
-PauldronRadius = 9      # the cap's reach round the shoulder
-PauldronRise = 5        # how far its crown stands off the shoulder
-Plate = 0.25            # steel thickness
-RollRadius = 0.4        # the rolled edge round the rim
-RivetHead = 0.45
-
-# The rolled edge: a ring of round bar lying on the rim.
-Roll = mesh() {
-  circle(radius=$RollRadius)
-  revolve(offset=$PauldronRadius)
-}
-
-# A shoulder plate turned from its profile: rim, falling shoulder, crown. `capped=false` keeps the
-# turned curve an open surface, and `shell` gives it thickness; the default `revolve()` would close it
-# to the axis and `shell` would hollow a solid. A finished pauldron is several overlapping lames;
-# build and review this entry against the reference.
-Pauldron = mesh() {
-  curve(($PauldronRadius, 0), ($PauldronRadius * 0.8, $PauldronRise * 0.5), ($PauldronRadius * 0.4, $PauldronRise * 0.9), (0, $PauldronRise))
-  revolve(capped=false)
-  shell($Plate)
-  add($Roll, at=(0, 0, $Plate / 2))
-}
-
-# A rivet as it shows on the outside: a domed head. The shank is inside the plate and never seen.
-Rivet = mesh() {
-  add($S.Dome, r=$RivetHead, h=$RivetHead)
-}
-```
-
-The garment fits the layers and places the parts:
-
-```gcgarment
-gcgarment 1  mesh:/Game/Warrior/SM_Body  into:/Game/Warrior/Armour
-
-build {
-  SM_Gambeson = $Gambeson
-  SM_Cuirass = $Cuirass
-}
-
-Quilted = fabric(thickness=1.2)
-
-Neck = ring((0.095, 6.051, 149.589), (5.779, 2.123, 150.916), (-0.095, -6.038, 150.916), (-5.589, 2.494, 150.916)) {
-  expand(1)
-}
-Hips = ring((0, 9.8, 86.4), (0, -11.4, 87.4)) {
-  expand(2)
-}
-Armhole_L = ring((24.158, 4.407, 141.063)) {
-  expand(2)
-}
-Armhole_R = ring((-24.158, 4.407, 141.063)) {
-  expand(2)
-}
-Wrist_L = ring((68, 3.0, 139.5)) {
-  expand(1.5)
-}
-Wrist_R = ring((-68, 3.0, 139.5)) {
-  expand(1.5)
-}
-# The plate stands clear of the quilting: its rings sit further off the body than the gambeson's
-# clearance plus its 1.2 cm wall. Four points keep the chest ring level near the armpits.
-Chest = ring((0.106, 12.638, 133.627), (14.968, 6.784, 134.474), (0, -10.554, 134.347), (-14.742, 7.020, 134.440)) {
-  expand(3.5)
-}
-Waist = ring((0, 9.8, 105), (0, -9.8, 105)) {
-  expand(3.5)
-}
-RivetLine = ring($Chest) {        # a copy of the chest ring, 1.5 cm down the body
-  shift((1.5, 0, 0))
-}
-Shoulder_L = ring((32.341, 4.145, 140.638))
-
-Armour = shape('/Game/Warrior/Armour/Parts/ArmourParts')
-
-Sleeve_L = garment($Armhole_L, $Wrist_L, loose=80%, fabric=$Quilted)
-Sleeve_R = garment($Armhole_R, $Wrist_R, loose=80%, fabric=$Quilted)
-
-Gambeson = garment($Neck, $Hips, loose=60%, fabric=$Quilted) {
-  cut($Armhole_L)
-  add($Sleeve_L)
-  cut($Armhole_R)
-  add($Sleeve_R)
-  add($Armour.Pauldron, at=$Shoulder_L@0, stiffness=100%)
-  construct()
-  relax(1)
-}
-
-Cuirass = garment($Chest, $Waist, loose=0%, thickness=0.25) {
-  add($Armour.Rivet, along=$RivetLine, repeat=24)
-}
-```
-
-What a dry run reports, and what it teaches:
-
-- Every ring on the torso should read `looking down`. A chest ring through one or two points tilts:
-  see the ring checks in step 3.
-- `would place $Armour.Pauldron at $Shoulder_L@0 ... on SM_Gambeson` and
-  `would place $Armour.Rivet x24 along $RivetLine ... on SM_Cuirass`: the parts found their cloth.
-- A part is never sunk into cloth: it sits on the outermost cloth under it, and the cloth under it is
-  pressed onto it ([below](#the-cloth-under-a-plate-goes-with-it)). A negative `gap=` counts as 0.
-- A copied ring such as `RivetLine` "floats off the body": that is expected, and the rivets still seat
-  on the cuirass under it.
-- Read each part's build line: a clean one names no problem, and `volume` must be positive.
-
-This is a working method, not finished armour. The pauldron here is one plate with a rolled edge,
-standing in for a set of overlapping lames. Build the whole set to the reference, pose it, render it and
-judge it, as [ASSET-QUALITY.md](ASSET-QUALITY.md) requires.
-
-### Parts across the whole garment: Shape's array words
-
-A part's `add()` takes every word Shape's `add()` takes to make copies, meaning what Shape's grammar
-says it means, with the garment's cloth as the surface and its rings as paths. Only one of `at=`,
-`along=`, `scatter=` and `onto=` says where. Every copy is seated on the outermost cloth where it lands
-and lies flush on it, unless `orient=keep`.
-
-```gcgarment
-Brigandine = garment($Chest, $Waist, loose=0%, thickness=0.6) {
-  add($Hardware.Rivet, repeat=(7, 5), spread=(70%, 80%), onto=-Y)   # rows cast at the front
-  add($Hardware.Rivet, repeat=(7, 5), spread=(70%, 80%), onto=+Y)   # and at the back
-}
-
-Studded = garment($Chest, $Waist, loose=0%, thickness=0.4) {
-  add($Hardware.Stud, scatter=60, apart=3.0, seed=4)                 # all over, none closer than 3 cm
-  add($Buttons.Badge, at=$Placket@0, repeat=5, step=(0, 0, -4.5))    # five buttons down the front
-}
-```
-
-- `scatter=` draws over the whole garment's outside, by area. `onto=` casts a grid at it along a
-  direction — `onto=-Y` travels toward -Y, so it lands on the front — and needs no `[ ]`: the garment
-  chooses its outside.
-- `repeat=` with `step=` or `spread=` after an `at=` grows a lattice from that one place, in the body's
-  frame, each copy seated where it lands. A copy that lands off the cloth is left out and the build says so.
-- `along=$Ring, repeat=N, spread=30%` fills 30% of the ring, centred on its `@0`.
-- `jitter=(move=, turn=, scale=)` and `seed=` work on all of them. A misused word is refused in
-  Shape's own words, naming the part.
-- Copies take no name, and one `add()` places at most 1000.
-
-### Plates that take the shape of the cloth under them
-
-A rigid plate seated at one point stands off a torso that curves away from it. A part that should
-lie on the cloth says so in its own file: it declares a `Host` parameter and conforms to it. The
-garment hands it the outside of the cloth under each copy, in the part's own frame, and builds it
-once for each copy. By itself the part lies on its default, here a flat sheet at z=0, so it still
-builds and previews as a flat plate.
-
-```gcshape
-Flat = mesh() {
-  rect(w=200.0, h=200.0)
-  fill()
-}
-Splint = mesh(Host = $Flat) {
-  rect(w=4.5, h=18.0)
-  extrude(height=0.3)
-  conform(to=$Host, project=-Z) [bottom, carry=!bottom, smooth=3.0]
-}
-```
-
-```gcgarment
-Belly = ring((0, 11.2, 119.5), (0, -10.2, 119.5)) {   # level: a front and a back point
-  expand(1.5)
-}
-Splinted = garment($Chest, $Waist, loose=0%, thickness=0.8) {
-  add($Hardware.Splint, along=$Belly, repeat=16)
-}
-```
-
-- `project=-Z` lands the back straight down onto the cloth. `carry=!bottom` moves the rest of the
-  plate with its back, so it keeps its thickness. `[smooth=]` sets how finely the back is cut first, so
-  it can follow the curve.
-- The garment never writes `Host=`; one written there is refused. `gap=` still lifts the fitted plate.
-- The build says how the copies fitted, once for each thing said, including any `[smooth=]` owed.
-- Hang a row that should stand flat from a ring that reads `flat` in the build's ring report, such as
-  one drawn through a front and a back point (flat is not level: that ring is the shortest cut through
-  its two points, so it slopes with a sloping body). A chest ring drawn through four points follows the body
-  between them and dips under the arms, and a copy of it keeps the dip: splints hung from one
-  can end up several centimetres apart in height.
-
-### The cloth under a plate goes with it
-
-This is automatic. Every part holds the cloth under it, as stiffly as its `stiffness=` says. Fabric
-riveted to a plate goes where the plate goes, and the fabric between plates stays free:
-
-- **At rest, the cloth under the part takes its shape.** Where the part's back lies over the cloth, the
-  cloth is pressed onto it: in where the part dips into the cloth, out where it stands off. A flat plate
-  on a round belly has the padding under it pressed flat to meet it, where before the plate touched at
-  one point and stood off at its sides. The part itself does not move. A fitted splint already matches
-  its cloth, so nothing moves.
-- **In motion, that cloth moves with the part.** On a skinned build the cloth under a part takes the
-  part's own weights, so when the body bends under a plate the two go together instead of parting, or
-  the padding coming up through the plate.
-- **Both ease back across a border**, measured along the cloth. In motion it is `hold=` wide, 3 cm
-  unless written, so a rivet grips only the cloth round it and the fabric between plates stays free.
-  At rest, a part with no `hold=` written widens its own border until the cloth bends no tighter than
-  its fabric does easing back from how far the part pressed it: `√(6 · bend · lift)`, never under
-  3 cm. `bend` is the fabric's `bend=` (the geometric mean of along and across), or 3 cm where the
-  fabric states none. A flat plate standing 1.76 cm off a round belly eases back over 5.6 cm; a
-  rivet, which presses almost nothing, over 3 cm. A stiffer fabric bridges further.
-- **A written `hold=` is both borders**, at rest and in motion, never widened. `hold=0` holds
-  nothing, and the part is lifted clear of the cloth as it was before.
-
-```gcgarment
-Armour = shape('/Game/Warrior/Armour/Parts/ArmourParts')
-
-Vest = garment($Chest, $Waist, loose=0%, thickness=1.0) {
-  add($Armour.Plate, at=$Belly@0)                # holds the quilting under it; the rest border is derived
-  add($Armour.Plate, at=$Back@0, hold=6cm)       # 6 cm at rest and in motion
-  add($Hardware.Badge, at=$Arm_L@0, hold=0)      # holds nothing: lifted clear, as before
-}
-```
-
-- The cloth is never pressed into the skin. What the skin stops lifts the part instead, and the build
-  says by how much.
-- A part at `stiffness=` below 100% presses the cloth part of the way and is lifted the rest; at 0% it
-  holds nothing. A part a `guide()` or `pull()` laid cloth against, or a part that bends, presses no
-  cloth but still holds it in motion.
-- The build line says, for each add, how many points of cloth it holds, how far it pressed them in and
-  out, and how many it eases back across its border — and, where the rest border was widened, how
-  wide, from what lift and what bending length.
-
-### What Garment and Shape cannot do for armour yet
-
-- **A plate is fitted to the cloth under it, not to a region of the body**, and only a copy resting on
-  cloth is fitted: a part on an accessory or at another part's point keeps its own shape.
-- **Skinning alone has no secondary cloth motion.** Tabards, capes and mail skirts built
-  `[as=skeletal]` or `[as=outfit]` follow bones. Use `[as=cloth]` with `hang()` for simulated cloth,
-  and validate each combination of cloth and attached armour in motion.
-- **Thin curved plates in Shape have one working route**, the pauldron's above: an open profile,
-  `revolve(capped=false)`, then `shell`. The others have known traps: see
-  [ASSET-QUALITY.md](ASSET-QUALITY.md#choose-the-operation-for-the-form).
-- **A single part is placed on a ring, or on the open edge of a cut or extension.** Copies can go
-  anywhere over the cloth (above), but naming one place on it (`$Garment@(u, v)`) and choosing part of
-  the cloth for copies (a `[ ]` on a garment's `add()`) are not built.
-
-### Test armour in motion
-
-Build `[as=skeletal]` once the static fit is right. Pose the character with the arms raised, forward
-and crossed, the torso bent and twisted, and a walk, run and attack. Rigid plates must not cut into
-each other or the layers under them at the shoulders, elbows, hips and knees. That is where plates
-are split into lames, and where you leave the clearance. Record which extreme poses you accept.
+The worked template (gambeson, cuirass, pauldron and rivets), parts across the whole garment, plates that
+take the shape of the cloth under them, what armour cannot do yet, and how to test it in motion are in
+[GARMENT-ARMOUR.md](GARMENT-ARMOUR.md). Plan the layers above first.
 
 ## A skirt: wrap, band, ties, hem
 
-A skirt is one garment from a waist ring, over a hips ring, to a hem ring. Start here, then add a wrap, a band, ties, a hem, layers
-and a fitted waist below.
-
-```gcgarment
-gcgarment 1 mesh:/Game/__MCPTests/Human/MH_RigProbe into:/Game/__MCPTests/Garment/FirstSkirt
-# Ring numbers belong to this body; take yours from gc_render. A hem ring is a copy of the hips round, moved down and out.
-Wool = fabric(weight=400, thickness=1.5mm, stretch=(2.96%, 4.68%), shear=40.69, stiffness=(2.4, 2.0), friction=0.6)
-Waist = ring((0, 12.8, 110.2), (-1, -4.8, 110.1)) { expand(2) }
-Hips = ring((0.034, 13.268, 92.301), (8.066, -10.624, 90.959), (-8.150, -10.587, 90.959)) { expand(1.5) }
-HipsRound = ring((0.034, 13.268, 92.301), (0.043, -8.795, 90.763)) { circular() }
-Hem = ring($HipsRound) {
-  move((0, 0, -40))
-  expand(28)
-}
-Skirt = garment($Waist, $Hips, $Hem, loose=100%, fabric=$Wool) {
-  construct()
-  settle(time=3)                         # hang it for 3 s so it lies as cloth does
-}
-build {
-  SM_Skirt = $Skirt
-}
-```
-
-A ring is a round on the body (two or three points found on it, `expand(cm)` clear of the skin), a garment is cloth through its rings,
-and `build { }` names the asset each garment becomes. Every other skirt below changes this one.
-
-### A wrap skirt
-
-Two routes build a wrap skirt on the T-pose test body:
-
-- **The skirt cut open down a slanting line**, both edges finished. The garment is laid as one piece for the cut. The two edges meet; nothing laps.
-
-```gcgarment
-# From the test fixture WrapSkirt, written for a T-pose test body; the numbers are that body's, take yours from gc_render.
-Skirt = garment($Waist, $Hips, $KneeHem, loose=100%, fabric=$Cotton) {
-  construct()
-  Wrap = line($Waist@0.06, $KneeHem@0.16)   # the wrap's front edge, slanting from the waist to the hem
-  cut($Wrap)
-  rim($Wrap, turned=1cm)
-}
-```
-
-- **A lap grown from a line drawn on the cloth**, riding the skirt as a patch pocket does, its far edge
-  free. The shipped [LongCoat](../Examples/LongCoat/LongCoat.gcgarment) grows its double-breasted lap
-  the same way, its width a profile: `Lap = extend($LapRoot, $LapWidth)`. (Two free fronts that part below the waist: [next section](#a-wrap-skirt-grown-over-the-cut).)
-
-```gcgarment
-# From the test fixture OverlapWrapSkirt (WrapSkirt's rings and garment line), written for a T-pose test body; take your numbers from gc_render.
-  Lap = line($Waist@0.06, $KneeHem@0.16)   # where the wrap's panel is sewn on, slanting from the waist to the hem
-  Overlap = extend($Lap, 14)                # the panel, lapped over the skirt and riding it, its far edge free
-  rim($Overlap, turned=1cm)
-```
-
-**Which way the lap grows.** Off a line drawn down the cloth it grows round the garment the way its rings count; off a line drawn round
-it, up toward the first ring. No word chooses the other way. The count comes from the header's `reference:` (a point; unwritten,
-`(0, 0, 0)`): the skin is walked from it and each ring is turned by the side it reaches. Moving `reference:` to a ring's other side turns
-that ring's count, and with it every `$Ring@u` place on it, every strip grown round, and which side of a cut is `$Line` (the side whose
-cloth runs the way the rings count). Set it before you write places, and read each ring's line in the dry run.
-
-A lap off a drawn line needs the garment laid as one piece. A garment cut at rings is; one cut at no ring and not joined is laid as one
-piece by itself, as both skirts above are.
-
-**Limits:**
-
-- The lap lies 0.10 cm over the skirt at its foot and sides, bowing to about 0.6 cm at its free edge, drawn two cloths thick. It takes no
-  `gap=`; only the cloth grown `over` the cut does. The build's note gives the number.
-- In the build's own hang the lap rides the skirt: none of its points is simulated.
-- In an `[as=cloth]` asset the lap is a piece of its own, tied to nothing. On the held side of the `hang(from=)` ring it is held as the
-  skirt is; past it, it is free. Two layers that start closer than the asset's contact can pass through each other (see [what the asset
-  is written with](#fit-skinning-and-collision-are-different-claims)), so a lap built this way can flicker when the character walks.
-- Cloth grown from a cut's side grows straight on, without looking at the body, so an over-front grown so stands off flat and runs below the
-  hem. For two free fronts, one over the other, parting below the waist, use `extend(..., over)`.
-
-### A wrap skirt grown over the cut
-
-Cut the skirt open down the front and grow the over-front from one side of the cut with the bare word `over`:
-`Over = extend($Wrap, $Overlap, over)`. It lies over the cloth past the cut, welded at its root, free below the waist. A waistband that
-follows it is `band($Waist, width=3.2cm, fabric=$Cotton, cut=100%, ends=$Wrap)`, with no `over=` or `lap=`. Spellings, the example and every
-refusal are in
-[GARMENT-PIECES-AND-EDGES.md](GARMENT-PIECES-AND-EDGES.md#cloth-laid-over-a-cut-extend-over-and-a-band-that-follows-it); a wrap gown
-whose wrap runs from neckline to hem is in the same guide.
-
-### A band shows; a turned edge does not
-
-A `band()` is cloth of its own, in its own fabric and thickness, laid over the garment's edge. A turned or faced edge, `rim($Waist,
-turned(3cm))` or `rim($Waist, turned=3cm)`, is the garment's own cloth turned to the inside, so from outside it reads as the plain top of
-the garment. For a waistband that shows, write `band()`. With a fabric that states a stretch across (`stretch=(along, across)`) the band is
-a piece grown past the edge, cut shorter by that stretch and sewn on (the rib band in the table
-[above](#plan-the-layers-from-the-skin-out)); with no stretch across, or a pair of widths, it is drawn onto the finished cloth over the edge.
-
-```gcgarment
-# A woven waistband. Source: Plugins/GraphCode/Docs/Examples/CargoTrousers/CargoTrousers.gcgarment, line 221.
-  band($Waist, width=4.13cm, fabric=$Twill, cut=100%)
-```
-
-When a positive stitch offset walks off the cloth at its first ring, use the negative offset named in the refusal.
-
-### A strap between two edges
-
-`extend` with `to=` grows a thin strap, tie or loop between a place on one open edge and a place on another (or the same) edge. It is laid
-over the body the shortest way on the edges' free side and sewn into both, each end running `tuck=` (unwritten 1.2 cm) behind its edge.
-
-```gcgarment
-  StrapR = extend($Top@0.372, to=$Top@0.121, width=0.4cm, tuck=1.5cm)   # a slip's strap, front edge to back edge over the shoulder
-  rim($StrapR, falloff=0cm)                                                # optional: a square-edged strap
-```
-
-`to=` and `width=` come together; `fabric=` gives the strap its own cloth. Refused by name: `to=` without `width=` and the reverse, `tuck=`
-without `to=`, a place on no open edge, two places closer than twice the width, a tuck longer than the cloth below its edge. Full list in
-[GARMENT-PIECES-AND-EDGES.md](GARMENT-PIECES-AND-EDGES.md#a-strip-grown-between-two-edge-places-straps-ties-loops).
-
-### A waistband that runs on into ties
-
-A band whose ends are ties is a garment of its own, a sash: two rings at its top and foot, cut open at the front, each side of the cut
-`extend`ed into a tie, the two tied in a declared knot.
-
-```gcgarment
-# From the test fixture RobeTie, written for a T-pose test body; the numbers are that body's, take yours from gc_render.
-Sash = garment($WaistLow, $WaistHigh, loose=0%, thickness=0.3, fabric=$Fleece) {   # a terry sash, 3 mm
-  construct()
-  Front = line($WaistLow@0+5cm, $WaistHigh@0+5cm)
-  Back = line($WaistLow@0-5cm, $WaistHigh@0-5cm)
-  cut($Front, $Back)                     # open 10 cm at the front, where the ends come round to the knot
-  EndA = extend($Front, 45)
-  EndB = extend($Back, 45)
-
-  Knot = constraint(at=(0, 12, 103), facing=(0, 1, 0))   # where it is tied, and which way is out of the body
-  guide($EndA, $Knot@wrap, (-10, 13, 62))   # A goes once round B there, then hangs toward its place
-  guide($EndB, $Knot@wrap, (10, 13, 62))    # and B once round A: a square knot
-  pull($EndA, $EndB)
-}
-```
-
-A sash that lies over the skirt says so on its garment line with `over=`, which names garments of the same file (anything else is
-refused), as a coat names the shirt under it: `CoatBody = garment($CoatNeck, $CoatHips, loose=$Hang, fabric=$Wool, over=$Shirt) {`. The sash
-is not sewn to the skirt.
-
-A waistband that overlaps and buttons in front is a band:
-`band($Waist, width=4cm, fabric=$Denim, ends=$Fly, over=$FlyL, lap=3.2cm)`, with `ply` and `button=` as in the row
-"A knit neckband or rib band on an edge" [above](#plan-the-layers-from-the-skin-out).
-
-**Which way the ties come into the knot** (the rule a declared knot refuses by):
-
-- Each end grows from an edge that runs within about 45 degrees of the knot's up, as the sides of a cut
-  down the band do, so it comes into the knot from the side. An end grown from an edge lying across the
-  up (the waist's own edge, a band's top) would come in from above or below, and is refused:
-  "grows from an edge lying across '$Knot''s up".
-- The two ends grow on opposite sides of the knot: "grow on the same side of '$Knot'; each end comes to
-  a knot from its own side" is the refusal.
-- The knot's up is `up=` on the constraint, else the world's up made square to `facing=`.
-- Ends that hang down into a knot are tied the other way: two guides through the same points (the
-  "Two tails tied" row [above](#plan-the-layers-from-the-skin-out)).
+A skirt from a waist ring over a hips ring to a hem, with a wrap, a band, a strap, ties, a narrow hem, a
+fitted waist and three layers on one waist, is [GARMENT-SKIRTS.md](GARMENT-SKIRTS.md). Knots, for any
+garment, stay here.
 
 ### Knots
 
@@ -1062,312 +661,13 @@ the garment, for its `time=` (at most 10 seconds of hang), within a budget of tw
 refused: "the knot did not settle in Chaos: its budget of 120 s of frames ran out". A knot that keeps running out is kept as laid by its
 folds with `settle(off)`, which hangs nothing.
 
-### A narrow hem, and a top that narrows
-
-A shirt's or blouse's narrow hem, a quarter inch turned twice, three plies: `rim($Hem, turned(0.635cm, twice))`
-([edge kinds](GARMENT-PIECES-AND-EDGES.md#declare-the-kind-of-the-edge)). For every edge of the garment, as the shipped LinenTunic and
-ButtonShirt examples do, `construct(rim=(turned=0.635cm, layers=3))`.
-
-On rings the cloth is already taken in between them: a waist ring smaller than the hip ring narrows the
-skirt. To shape it as a tailor does, cut darts and sew them shut; a dart is `cut` and `sew`, no new word:
-
-```gcgarment
-# One of four darts, its press toward the centre. From the test fixture DartedSkirt, written for a T-pose test body; take your numbers from gc_render.
-  FrontRight = line($Waist@0.12, $Hem@0.12)          # a line of cloth down through each dart, waist to hem
-  DartFR = line($FrontRight@0.17, $Waist@0.12)       # each dart from its tip up to the waist: 9 cm in front, 13 at the back
-  DartFROther = cut($DartFR)
-  sew($DartFR, $DartFROther)
-  press($DartFR, -0.8cm)                             # pressed toward the centre
-```
-
-### A waist that follows the body
-
-`expand(cm)` pushes a ring out evenly, so a plain waist ring stands off the skin wherever the body is hollow (a lower back, a belly). Write
-`expand(0.4cm, follow)` and the ring keeps that clearance from the skin at every point round, so the waist lies against the body with no lip.
-
-```gcgarment
-# Change the first skirt's waist ring (its Waist) to this; nothing else changes.
-Waist = ring((0, 12.8, 110.2), (-1, -4.8, 110.1)) { expand(0.4cm, follow) }
-```
-
-- Use it for a waist worn on bare skin. For a waist that sits over a tucked top keep `expand(2)`.
-- 0.4 cm is one inch of circumference ease divided by 2 pi, the clearance of a planar waistband; take another value of at least 0.1 cm for
-  a looser or tighter waist. On the test body the gap to the skin at the waist fell from up to 2.5 cm (`expand(2)`) to under 1 cm.
-- The ring is found through one or two points, `smooth=` is 0% or unwritten, and `expand(cm, follow)` is its only size or shape word
-  (`rotate` may be added). Refused by name: a floating copy `ring($Other)`, more than one expansion, `circular()`, `width()`, a ring found
-  through three points or more, a clearance under 0.1 cm.
-- After a completed hang the build's note lists each opening's largest gap to the skin and warns where it stands more than the ring's ease
-  plus 0.7 cm off the body, naming `circular()` when that ring bridged a hollow. A followed waist can still warn a little below its rim,
-  where the skirt leaves the waist for the hips.
-
-### Three skirts on one waist: the three-layer flare
-
-A sheer, layered skirt is three garments that share one waist and one body, each hung on its own. Longer layers lie under shorter ones,
-each names the layers beneath with `over=` (inner layers first), and only the outermost carries the waistband. Each hem is its own ring cut
-from the same round hip section, the shorter layers flaring out faster.
-
-```gcgarment
-gcgarment 1 mesh:/Game/__MCPTests/Human/MH_RigProbe into:/Game/__MCPTests/Garment/FlareLayers
-build {
-  SM_FL3Lining = $LongLayer
-  SM_FL3Middle = $MiddleLayer
-  SM_FL3Outer = $OuterLayer
-}
-LiningSilk = fabric(weight=27, thickness=0.141mm, stretch=(2.067%, 8.267%), shear=14.057, stiffness=(1.700, 1.242), friction=0.15, weave=plain, gauge=(52, 40), fibre=silk, colour=#B28489)
-MiddleSilk = fabric(weight=51.67, thickness=0.20mm, stretch=(2.067%, 8.267%), shear=7.24, stiffness=(1.633, 1.500), friction=0.20, weave=plain, gauge=(49.7, 42.1), fibre=silk, colour=#795062)
-OuterSilk = fabric(weight=51.67, thickness=0.20mm, stretch=(2.067%, 8.267%), shear=7.24, stiffness=(1.633, 1.500), friction=0.20, weave=plain, gauge=(49.7, 42.1), fibre=silk, colour=#493049)
-
-Waist = ring((0, 12.8, 110.2), (-1, -4.8, 110.1)) { expand(2) }
-Hips = ring((0.034, 13.268, 92.301), (8.066, -10.624, 90.959), (-8.150, -10.587, 90.959)) { expand(1.5) }
-HipsRound = ring((0.034, 13.268, 92.301), (0.043, -8.795, 90.763)) { circular() }
-LongHem = ring($HipsRound) {
-  move((0, 0, -42))
-  expand(25)
-}
-MiddleHem = ring($HipsRound) {
-  move((0, 0, -22))
-  expand(18)
-}
-ShortHem = ring($HipsRound) {
-  move((0, 0, -5))
-  expand(11)
-}
-OuterGuide = ring((0, 14.202, 102), (-9.825, 11.225, 102), (-15.391, 1.4, 102), (-8.067, -6.667, 102), (0, -6.798, 102), (8.066, -6.666, 102), (15.386, 1.4, 102), (9.824, 11.224, 102)) { expand(1.5) }
-
-LongLayer = garment($Waist, $Hips, $LongHem, loose=100%, fabric=$LiningSilk) {
-  construct()
-  rim($LongHem, turned(0.4cm, twice))
-  hang(from=$Hips)
-  settle(time=3)
-}
-MiddleLayer = garment($Waist, $Hips, $MiddleHem, loose=100%, fabric=$MiddleSilk, over=$LongLayer) {
-  construct()
-  rim($MiddleHem, turned(0.6cm, twice))
-  hang(from=$Hips)
-  settle(time=3)
-}
-OuterLayer = garment($Waist, $OuterGuide, $ShortHem, loose=100%, fabric=$OuterSilk, over=($LongLayer, $MiddleLayer)) {
-  construct()
-  rim($ShortHem, turned(0.6cm, twice))
-  band($Waist, width=3.2cm, fabric=$OuterSilk, cut=100%)
-  hang(from=$OuterGuide)
-  settle(time=3)
-}
-```
-
-- The three outputs are static meshes at one origin, one material slot each. The full-detail hang takes about three minutes; for a still
-  display reduce each mesh with Unreal's native static mesh reduction (the example reached 60,000 triangles for all three from 165,056).
-- The outer layer has its own middle ring, `OuterGuide` (a section at z 102, above the hips), and hangs from it; the other two hang from
-  `$Hips`.
-- `over=` names garments of the same file; a `worn()` mesh is refused as an `over=` layer. The layers are independent hangs: built as
-  `[as=cloth]` outfits they do not collide with each other during play, so this recipe is for stills (renders, thumbnails, props).
-- Only the outermost layer carries a waistband.
-
 ## Fit, skinning and collision are different claims
 
-- **Fit** keeps the generated cloth outside the source body at authoring time, and accounts for the garment's other cloth and placed hard
-  parts during guide and pull. It is a geometric guarantee of the built asset, not runtime collision.
-- **Skinning** transfers bone influence from the body, so clothing follows animation. It does not make a hem swing (a garment's own
-  `bones()` chains do, below), stop a skirt at the legs, or keep a sleeve out of an elbow in an extreme pose.
-- **Collision** is runtime cloth: `hang(from=)` with `[as=cloth]`.
-
-Hidden-body maps conceal covered skin; never use one to hide a bad silhouette, a missing opening or skin that should show.
-
-Use this decision tree:
-
-```text
-Does the clothing need to move?
-├─ no
-│  └─ static result, or a rigid Shape part
-└─ yes
-   ├─ following bones is enough
-   │  └─ skinned mesh or render-only MetaHuman outfit
-   ├─ a hem or tail should swing like a game skirt
-   │  └─ skinned mesh with its own bone chains: bones()
-   └─ it must drape, sway or collide as fabric
-      ├─ author a hanging pose during the build: settle(time=...)
-      └─ simulate during animation: hang(from=$Ring) and build [as=cloth]
-```
-
-`settle(time=...)` changes the authored pose: it settles existing tied tails, or the whole garment when there is no knot. `hang(from=$Ring)`
-declares the held side for `[as=cloth]`; put it below `construct()`. `[as=cloth]` needs the optional ChaosClothAsset plugin and a Physics
-Asset on the body, and creates a simulated outfit when the body is a MetaHuman. `[as=outfit]` is render-only.
-
-**Where to hold the cloth.** `hang(from=$Ring)` holds every point on the first ring's side of that ring's flat plane (or within how far the
-ring bows off it) to its place on the body, and lets the rest hang; the build's own `settle()` holds the same points (with no `hang()`, it
-holds the first ring). Hold where the body itself carries the cloth: on a skirt, the widest round of the seat and hips, as the shipped
-SkirtFabrics example holds from `$Hips`. Held higher, the free cloth starts on a body that still slopes outward under it; held lower, more
-cloth moves with the body instead of hanging. The ring may be any ring of the file: hold from a copy of the widest ring
-(`Hold = ring($Hips)`) rather than adding a middle ring for it.
-
-**How cloth hangs is its fabric's numbers, in a fabric test's own units.** Copy measured values from the research notes the fabric help
-names rather than guessing: `weight=` (g/m²), `stretch=` (E100, the % a strip lengthens under 100 gf/cm, along and across), `shear=`
-(shear rigidity G, N/m), `stiffness=` (the overhang-test bending length, cm, along and across) and `friction=` (kinetic). A garment that
-hangs with `settle()` is refused while its fabric leaves one of these out. The build's note on the line says every value and where it
-came from. Limits: on the 2.5 cm simulation the cloth bends about a fifth shorter than the fabric; an edge off the grain carries part of
-the grain's spring, so the cloth shears somewhat stiffer than its G; and `[as=cloth]` takes stretch and bending at their overall value
-every way, and on a MetaHuman no shear. The same skirt in silk and in denim ships in
-[Examples/SkirtFabrics](../Examples/README.md#skirtfabrics-the-same-simulated-skirt-in-silk-and-in-denim).
-
-**What an `[as=cloth]` asset is written with.** Several values have a `hang()` word that replaces them
-([solver words](GARMENT-HANG-AND-CURTAINS.md#hangs-solver-words-the-game-cloth-said-in-the-recipe)).
-
-- Self-collision is on: each point's radius is the larger of half the cloth's thickness and a fifth of the simulation's spacing (2.5 cm
-  unless `hang(spacing=)` says otherwise, so 0.5 cm for thin cloth); its friction is the fabric's.
-- Body collision is the larger of half the cloth's thickness and the hold ring's `expand()` (the smaller, where it gives two).
-- The solver runs 8 iterations a 60 Hz step (at most 16) and 2 substeps.
-- Chaos never meets a point and a triangle closer than their two radii summed (1.0 cm at 0.5 cm each), so two layers laid closer than that,
-  a lap on a skirt or a turned-back fold, can pass through each other.
-- The asset takes the fabric's bending and stretch; its physics note says so. A fabric with no `stiffness=` or `stretch=` gives the
-  engine's own values, which the note names; on a denim A-line they stand the cloth up as a stiff bell, its hem about half again as wide as built.
-- A slot holding anything but the engine's default material is kept on every rebuild, so a knit or weave look added later does not show
-  until you set the slots by hand. To try a cloth setting without rebuilding, use the test Blueprint
-  [below](#check-simulated-cloth-in-the-fastest-motion-it-will-wear).
-
-A successful build or settle does not promise that every knot, cape, layer or animation is valid: check the build's warnings and the
-rendered motion.
-
-To check a separate, already-built layer, declare `OuterRobe = worn('/Game/Clothes/SM_OuterRobe')` beside the garments. Each output
-reports where the new cloth passes through or lies under that mesh. `worn()` supplies a measurement only and is refused as an `over=` layer;
-for fitting over another garment of the same recipe use `over=$OtherGarment`.
-
-The hang summary says whether the garment came to rest, was still moving at the time limit, or may have come apart; the last two keep
-the location and movement details.
-
-### Walking a skinned garment
-
-Build `[as=skeletal]` for a garment that follows the source skeleton. In the character Blueprint, play the walk clip on the `Body` skeletal
-mesh and set `Body` as the leader pose component of each skinned garment that has no `bones()` (one with its own bones is attached
-instead, see below). Check the walk near the character and again where the body switches detail levels; body and garments should switch
-together, using the character's LODSync component when it has one.
-
-The build reports how many full-detail garment vertices use bones absent at each lower body LOD, and the saved lower garment LODs carry
-only bones the body keeps at that level, so a follower does not stretch where the body stops posing a bone.
-
-If an unbound groom stays behind under root motion, attach its component to the `Body` head socket; for a MetaHuman use
-`@attach[Parent=Body, SocketName=head]`.
-
-### Skinned weights blend their tears by default; `skin()` tunes the transfer
-
-Every `[as=skeletal]` output blends its weight seams. Where the weights change by more than 0.3 across one edge, the cloth within 4 cm of
-that edge is solved again from either side. Write nothing for it. The build's note gives the largest change across one edge and how many
-edges change by more than half, before and after (on a fitted tee: 104 edges over half become 0). Game cost is unchanged.
-
-```gcgarment
-Tee = garment($Neck, $Bust, $TopHem, loose=100%, fabric=$Jersey) {
-  construct()
-  skin(blend=off)      # keep the copied weights where they tear; leave the line out for the blended default
-}
-SK_Tee = $Tee [as=skeletal]
-```
-
-`skin()` also sets how the weights are copied from the body: `smooth=` passes and `strength=` of smoothing, `reach=` (how far a garment
-point looks for skin, a share of the body's size), `facing=` (degrees, or `any`) and `layered`. Each is the engine's own transfer option
-with its own range, refused by name outside it. `blend=` takes only `off`. Write `skin()` once per garment. Smoothing alone does not cure
-a tear; the matching keys do: on a loose wide-sleeved top with blending off, `skin(smooth=12, strength=50%, reach=3%, facing=any,
-layered)` cut the edges over half from 492 to 2.
-
-After the transfer the build also evens the weights over the trunk (a 3 cm average that fades out toward the openings and leaves the
-limbs alone), so neighbouring points under a seam no longer ride different bones and a fitted tee's front stays smooth in motion. Write
-nothing for it; it applies to every skinned garment.
-
-### A skinned garment with its own swinging bones: `bones()`
-
-A skirt, a coat's tails or a cape built `[as=skeletal]` can carry its own swinging bone chains, as games swing them. Write one `bones()`
-step in the garment's body; the garment builds as before.
-
-```gcgarment
-Skirt = garment($Waist, $Hips, $Hem, loose=100%, fabric=$Wool) {
-  construct()
-  hang(from=$Hips)
-  bones()                                   # every value from the garment and its fabric, said in the build's note
-}
-SK_Skirt = $Skirt [as=skeletal]
-```
-
-Every key is optional; what is left out is derived and the build's note gives the number it used.
-
-| key | means | default |
-|---|---|---|
-| `from=$Ring` / `to=$Ring` | where the chains hang from / end | `hang(from=)`'s ring / the hem |
-| `round=($Ring@a, $Ring@b)` | only that part of the round carries chains (a coat's back tails) | the whole round |
-| `chains=` / `joints=` or `every=8cm`, `every=(round, down)` | how many, or how far apart | 5 x the fabric's bending length, 6-20 cm |
-| `dynamic=60%` or `$Profile` | how freely they move: 50 % holds the hung shape, 100 % swings free, less is stiffer (the rig's word) | 50 % |
-| `decay=60%` or `$Profile` | the share of a swing lost each second | from the fabric's weight |
-| `swing=35deg`, `twist=10deg` | each joint's limits | 35 (the hem joint 45), 10 |
-| `gravity=100%`, `smooth=15%` | gravity on the chains; how far down the body's weights hand over to them | 100 %, 15 % |
-| `collide=(pelvis, thighs, calves)` | the body parts the chains meet (or bone names) | pelvis, thighs, calves |
-
-The build writes the garment on its own skeleton `SKEL_<name>` (the body's skeleton is never changed), its physics asset `PA_<name>` (the
-body's leg capsules, or capsules fitted to the body's skin where it has no physics asset) and a post-process AnimBP `ABP_<name>`.
-These are written once, when it builds: after a GraphCode update, rebuild each `bones()` garment to take up changes to its chains,
-their collision or its weights.
-
-**An opening stays open.** On a whole round, the build follows the cloth round the body every 5 cm down. When the round is open at
-one place for most of its length (a cloak's front, a wrap), the chains are turned to straddle that opening, half a step either side.
-Each point rides only the chains its cloth joins it to at its own height, so a waistband closed above the opening does not tie the
-two sides together below it, and no link or fence crosses it. The build's note says which side it opens on. A flap sewn over a
-closed round (a double-breasted lap) is not an opening; its points still ride only their own side's chains.
-
-**Deep inner folds are made shallower.** Where a `bones()` garment's inner folds sit deeper in the thighs' reach through a walk or a
-run than its chains can carry them out, the build pulls those folds outward, each in its order, so they keep their shape but sit
-shallower; near the hang they move little. Only the `bones()` mesh changes: the same garment built `[as=cloth]` keeps its folds.
-The build's note says how many points moved, by how much, and where.
-
-**`bones()` or `[as=cloth]`.** `bones()` is the cheap path, for stylised and realistic games alike: its chains swing to the
-values you give them. `[as=cloth]` is the opt-in for a garment that must move as its fabric does, and costs far more. A skirt wide
-at its hem swings between its chains into a running leg; on one flared wool skirt walking, `bones()` left about 680 triangles a
-frame through the legs and the same skirt `[as=cloth]` left 23.
-
-**The legs and the chains meet.** The chains' top joints collide with the legs like the rest, a fence of collision-only bars runs
-between neighbouring chains, and the leg and chain bodies are fitted to the skin so none overlap at rest. A raised thigh now pushes
-the top band instead of passing through it. When the inner folds sit deeper in the legs' reach than their chains can carry, the build's note says so:
-a deep-pleated skirt there wants `[as=cloth]` or shallower inner folds.
-
-**Wear it attached, not as a leader-pose follower.** Add it as its own skeletal mesh component, a child of the body's mesh: its AnimBP copies
-the body's pose and swings the chains. Under `SetLeaderPoseComponent` the garment draws the body's pose only and its chains stand still.
-GraphCode Move's `Show on` does this for you: a garment with its own bones is left to drive itself beside the shown body.
-
-Refused by name: `bones()` on a garment built `[as=cloth]`, `[as=outfit]` or static; no `from=` and no `hang()`; any value out of its range;
-`every=` with `chains=` or `joints=`; `bones()` written twice in one garment; `except=` and `linked` (not words of `bones()`); a garment already built at that name on another skeleton (give it another name, or move the old one away).
-
-### Check simulated cloth in the fastest motion it will wear
-
-Live or baked is decided per clip on the `.gcmove` build line (`[bake]`); a baked clip is played by a
-Blueprint you write from [ANIMATION-HAIR-AND-CLOTH.md "Play a baked clip"](ANIMATION-HAIR-AND-CLOTH.md#play-a-baked-clip). Either way,
-check the cloth in the motion that pushes it hardest — a jump, a landing, a spin — not only at rest.
-
-- **Render the motion as a sequence from a fixed camera** (`simulate:true`, `at`/`to`/`count`, the
-  camera anchored on the body so it does not follow the jump). A skirt in a standing jump looks right when it hangs long and narrow under
-  the push, springs out at take-off, opens into a bell as the body falls, drops past its rest length on landing and swings back; in a
-  crouch it lies on the thighs with the knees coming out under the hem.
-- **Judge whether a limb went through the cloth from a section, not from a low view.** Cloth lying on
-  raised thighs, seen from low in front, shows its inside and the thighs below it, and reads exactly
-  like thighs that came through. Cut through the limb and look from the side with an orthographic
-  camera: `cut:"x=<the thigh's x>"`, `camera:{anchor:{component:"Body", bone:"pelvis", radius:60},
-  azimuth:<a side view>, projection:"orthographic"}`. Everything between the camera and the plane is
-  removed, so the camera belongs on the side you want cut away; a picture that comes back uncut or
-  empty is the other side, so turn the azimuth by 180. The cloth on top of the thigh is right; the cloth
-  behind it is a pass-through.
-- **Leave Chaos's inertia default.** The cloth feels 75% of the body's own motion (`LinearVelocityScale`, `AngularVelocityScale` 0.75);
-  100% changed a skirt's length by about 1 cm in a 36 cm jump.
-- **Try a cloth setting without rebuilding** by setting it at BeginPlay in a small test Blueprint:
-  `ChaosClothComponent:GetClothOutfitInteractor` (a call with an execution pin), then
-  `ChaosClothAssetInteractor:SetFloatPropertyValue` / `SetVectorPropertyValue` / `SetIntPropertyValue`
-  with the property's name (`LinearVelocityScale`, `UseCCD`, ...). It changes only a property the cloth
-  asset already carries. Render it beside the unchanged one at the same moments.
-- **Keep a setting that worked in the garment** with `chaos=` on its first `hang()` line, in Unreal's own
-  property names and values: `hang(from=$Hips, chaos=(UseCCD=true, Drag=(0.05, 0.2)))`, a pair being a
-  weighted (low, high). A setting a `hang()` word already writes (`iterations=` and `NumIterations`) is
-  refused as said twice; ask the installed help for the words and the value forms.
-- **Standing up from a deep crouch, a skirt's front lies between the thighs for a moment** and reads like culottes, then falls free as the
-  legs straighten, as a real skirt does. Judge it over the half second after the character stands; cloth still caught after that is a fault.
-
-For an `[as=cloth]` result, disabling simulation does not turn a cloth
-asset back into a plain skinned mesh. It can remove the CPU simulation tick, while cloth render data,
-shader work and memory remain. A genuinely free non-cloth tier needs an exported result with no cloth
-data, followed by visual and motion validation. Measure the real target scenario before assigning a
-performance number.
+**Fit** keeps the built cloth outside the body at authoring time; **skinning** makes it follow the
+skeleton; **collision** is the running cloth's own. One does not prove another. Simulated cloth, how
+`skin()` blends and tunes the weight transfer, a garment's own swinging bones (`bones()`), walking in a
+skinned garment and checking cloth in the fastest motion it will wear are
+[GARMENT-FIT.md](GARMENT-FIT.md): read it before you choose skinned, `bones()` or simulated cloth.
 
 ## Materials, UVs and visible stitching
 

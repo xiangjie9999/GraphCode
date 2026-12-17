@@ -1,0 +1,1 @@
+5f9e94f583e08d7ce4c195ea3aca3c5883dafaa4 https://github.com/zhojyu/nedo (Apache-2.0): inference files only; nedo/train, train.py, prepare_data.py, render.py, assets and examples/configs left out

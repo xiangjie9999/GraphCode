@@ -5652,7 +5652,6 @@
 			"available": true,
 			"omits": [
 				"translator_settings",
-				"scene_import",
 				"reimport_history"
 			],
 			"ir": [

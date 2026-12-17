@@ -14,6 +14,7 @@ If a tool is reachable, call it with `{ "help": true }`; use `gc_describe` for a
 native type. A remembered example or guide never overrides those answers.
 
 ```text
+Which product does this job, World or not ... ../../GRAPHCODE.md "Pick the route by the job and its scope"
 I know the task, but not the method ....... TOOLS.md, AUTHORING.md, LESSONS.md
 The person asked me to set up a project ... ../../SETUP.md
 I need to prove a result .................. VALIDATION.md, PRODUCTION.md
@@ -57,6 +58,9 @@ I need to prove a result .................. VALIDATION.md, PRODUCTION.md
 
 ## Levels, World and PCG
 
+A room or a scene on a flat floor is a Core level with placed meshes; World is for places on real ground
+([the scope test](../../GRAPHCODE.md#pick-the-route-by-the-job-and-its-scope)).
+
 | Guide | Answers |
 |---|---|
 | [ENVIRONMENTS.md](ENVIRONMENTS.md) | How do I build a realistic walkable environment: terrain, foliage, water, caves, World Partition route? |
@@ -68,6 +72,8 @@ I need to prove a result .................. VALIDATION.md, PRODUCTION.md
 | [STAIRS-IN-A-GAME.md](STAIRS-IN-A-GAME.md) | How does the capsule climb stairs smoothly while the feet stand on the steps? |
 
 ## Shape
+
+A one-off mesh is modelled in Blender and sent through Integrate (below); Shape keeps a mesh as a text recipe.
 
 | Guide | Answers |
 |---|---|
@@ -83,7 +89,7 @@ Start at [GCMOVE.md](GCMOVE.md), the animation index; it lists every guide and s
 | Guide | Answers |
 |---|---|
 | [GCMOVE.md](GCMOVE.md) | Which guide and example do I read before the first line of a `.gcmove`? |
-| [GENERATED-MOTION.md](GENERATED-MOTION.md) | How do I make a human animation from a text prompt, pin the key moments, and put Move's words on top? Start here for a new human action without a held blade; a sword slash is hand-posed ([HOLDING-A-SWORD.md](HOLDING-A-SWORD.md)). |
+| [GENERATED-MOTION.md](GENERATED-MOTION.md) | How do I make a human animation from a Kimodo text prompt, pin the key moments, and put Move's words on top? The default for a human animation without a held blade; a sword slash is hand-posed ([HOLDING-A-SWORD.md](HOLDING-A-SWORD.md)). |
 | [GENERATED-MOTION-SETUP.md](GENERATED-MOTION-SETUP.md) | How do I set a generator up on my own machine? |
 | [MOVE-AUTHORING-LOOP.md](MOVE-AUTHORING-LOOP.md) | In what order do I reason out, describe, plan, write, time and review a motion so I know what to author? |
 | [ANIMATION.md](ANIMATION.md) | What does every `.gcmove` instruction do, and how do profiles, timing and runtime composition work? |
@@ -100,7 +106,7 @@ Start at [GCMOVE.md](GCMOVE.md), the animation index; it lists every guide and s
 | [HOLDING-A-SWORD.md](HOLDING-A-SWORD.md) | How do I make a hand hold a sword or any handle firmly and fast? |
 | [MOVE-BALANCE.md](MOVE-BALANCE.md) | How do I keep a planted body balanced while an arm reaches or a leg lifts? |
 | [MOVE-PHYSICS.md](MOVE-PHYSICS.md) | How do gravity, collision and body contact work in Move? |
-| [MOTION-FROM-VIDEO.md](MOTION-FROM-VIDEO.md) | Video and picture measuring is not in this release; how do I use an imported clip? |
+| [MOTION-FROM-VIDEO.md](MOTION-FROM-VIDEO.md) | How do I turn a short film of one person into a clip on my character, for a precise move a sentence cannot describe? |
 
 Human movement measurements and [angle and evidence conventions](GCMOVE.md#human-movement)
 
@@ -129,6 +135,9 @@ Human movement measurements and [angle and evidence conventions](GCMOVE.md#human
 
 ## Characters, Rig, Hair and Garment
 
+A character seen up close is a MetaHuman with Garment and Groom; one seen only at a distance, and any creature,
+is a generated model ([the routes](../../GRAPHCODE.md#pick-the-route-by-the-job-and-its-scope)).
+
 | Guide | Answers |
 |---|---|
 | [CHARACTERS.md](CHARACTERS.md) | How do Human, Rig, Move, Body and Face work together on one character, including fitting a clean 3D-AI mesh into a MetaHuman? |
@@ -141,7 +150,10 @@ Human movement measurements and [angle and evidence conventions](GCMOVE.md#human
 | [GROOM-STYLING.md](GROOM-STYLING.md) | What research, construction and combing sit behind a hairstyle? |
 | [ANIME-HAIR.md](ANIME-HAIR.md) | How do I make anime or toon hair from solid card locks? |
 | [FEATHERS.md](FEATHERS.md) | How do I make a wing of stylised solid or realistic card feathers? |
-| [GARMENT.md](GARMENT.md) | How do I author and fit clothing or armour, and decide skinning versus simulation? |
+| [GARMENT.md](GARMENT.md) | The Garment entry guide: how do I author and fit clothing or armour? |
+| [GARMENT-FIT.md](GARMENT-FIT.md) | How do fit, skinning and simulated cloth differ, and how do I choose skinned, `bones()` or simulated cloth and test it in motion? |
+| [GARMENT-ARMOUR.md](GARMENT-ARMOUR.md) | How do I build armour from the worked template: gambeson, cuirass, pauldron, rivets, plates that follow the cloth? |
+| [GARMENT-SKIRTS.md](GARMENT-SKIRTS.md) | How do I make a skirt: wrap, band, strap, ties, narrow hem, fitted waist, three layers on one waist? |
 | [GARMENT-PIECES-AND-EDGES.md](GARMENT-PIECES-AND-EDGES.md) | How do I add pockets and belt loops, declare edge finishes and set which way a pressed seam stands? |
 | [GARMENT-HANG-AND-CURTAINS.md](GARMENT-HANG-AND-CURTAINS.md) | How do I use the game cloth's solver words, lift a hem, and make curtains? |
 | [GARMENT-IMPORTED-MESH.md](GARMENT-IMPORTED-MESH.md) | How do I put a ready-made clothing mesh (a bought tee, a glove, a boot) on a body with `mesh=`, keeping its own triangles, UVs and materials? |
@@ -156,6 +168,8 @@ Human movement measurements and [angle and evidence conventions](GCMOVE.md#human
 | [TEXTURE-VARIATION.md](TEXTURE-VARIATION.md) | How do I reduce visible texture repetition and plan dirt, wear and terrain RVT? |
 
 ## Integrate and Blender
+
+The default source of a mesh, and of a small scene's pieces, which are then placed in a Core level.
 
 | Guide | Answers |
 |---|---|

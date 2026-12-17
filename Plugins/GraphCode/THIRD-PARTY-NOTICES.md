@@ -34,6 +34,18 @@ and compiled privately into the files that use them (its README says how). Monoc
 CC0-1.0 / BSD-2-Clause; GraphCode uses it under CC0-1.0. Copyright Loup Vaillant, Michael Savage, Fabio
 Scotoni and contributors, as `LICENCE.md` there records.
 
+## Dem Bones — fitting a garment's baked cloth onto bones
+
+Pinned upstream: https://github.com/electronicarts/dem-bones/tree/09b899b4158ebb59c0c7a7f58e996eef52be77e3 (version 1.2.1)
+
+Source and local changes are in `Plugins/GraphCodeGarment/Source/ThirdParty/DemBones/`: the header-only core (`include/DemBones/`),
+with upstream's `LICENSE.md`, `VERSION.md` and `3RDPARTYLICENSES.md` beside it. BSD 3-Clause; the complete notice (its copyright, its
+four conditions and its disclaimer) also ships as `Plugins/GraphCodeGarment/LICENSE.DemBones.txt`, including in binary releases.
+Copyright (c) Electronic Arts Inc. GraphCode modifies `DemBones.h` (its loops run on the engine's threads, and two parts of its start
+are built faster, to the same numbers); the README there lists each change, each marked in the file. It compiles against the engine's
+own Eigen; upstream's command line tool, and the FBX SDK and Alembic it links, are not shipped. GraphCode displays no EA mark or logo
+and claims no endorsement by EA. GraphCodeGarment's `[bake]` uses it to fit a garment's recorded cloth onto bones.
+
 ## UnrealClaude — the MCP module and the Node bridge
 
 | | |

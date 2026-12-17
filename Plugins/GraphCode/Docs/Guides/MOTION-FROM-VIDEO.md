@@ -203,6 +203,65 @@ The last one means the performer leaves the picture or enters late. Ask for fram
   moment every few frames and the take's own motion is kept, its contacts held by GraphCode.
 - To start a clip from a prompt, or to generate motion between your own Move poses, use [Generated motion](GENERATED-MOTION.md).
 
+## Play a take faster, part by part, and turn it to face
+
+A take plays at the speed the performer moved, which is often rehearsal speed, and faces forward only at its first frame.
+Both are written on the clip that plays it, and everything else in the clip (plants, contact curves, `collision()`, aims and
+`[stance=]`) reads the take as the clip plays it. COMBAT1's M1 cut at game speed (`Content/Combat1/Takes/C1_M1Fast.gcmove`):
+
+```gcmove
+Opponent = point(at=(forward=200, up=150))
+Chest = point(bone=spine_05, at=(forward=60))
+M1Fast = clip(source=/Game/Combat1/Takes/A_C1_M1Take, seconds=(frame(42)=0.3, frame(57)=(0.18, pace=Preset.Flat), frame(90)=0.3, 100%=0)) {
+  aim(root, point=$Chest, at=$Opponent, about=up) [key=frame(50)]
+  plant(leg_l, on=$Floor, roll=(Heel_L, Ball_L, Toe_L), weight=$LeftDown)
+  plant(leg_r, on=$Floor, roll=(Heel_R, Ball_R, Toe_R), weight=$RightDown)
+}
+```
+
+- **Find the stretches on the take's speed graph**, not in the video's frame numbers: `gc_render` the take with
+  `highlights:[{type:"trails", of:["hand_r"], graph:"place"}]`. M1's wind-up ends at frame 42, its cut at 57 (fastest at 50),
+  and it holds still to 90.
+- **`seconds=(...)`**: one entry per stretch, named by the moment that ENDS it (the take's own, as filmed: `frame(42)`, `1.4s`
+  or `35%`; `100%` is its last frame), and the seconds it plays in. Above, the wind-up (1.4 s) plays in 0.3 s, the cut (0.5 s)
+  in 0.18 s, the hold (1.1 s) in 0.3 s, and `100%=0` removes the rest, the take's own way home, so `[stance=$Idle]` brings it
+  home. A stretch left as filmed before a changed one still gets its entry: its frames divided by the take's frame rate (30
+  for a video take; 24 frames: `0.8`). `0` cuts a stretch out and the join is crossfaded. The speed eases through every
+  moment with no step, so each moment's pose is reached at its played second (to the nearest frame) and the speed the build
+  prints for a stretch is its average. Do not write `frames=`: the stretches give the length.
+- **A stretch says how it plays in one of three ways**, and may add its pace, `(<timing>, pace=Preset.<Name>)`:
+  - its seconds: `frame(57)=0.18`;
+  - its average speed as a share of the filmed: `frame(90)=(speed=250%)`;
+  - the clip second its moment lands at: `frame(50)=(arrive=0.42s)`.
+
+  Without `pace=`, the speed runs as one smooth curve through the moments. A stretch between two faster ones therefore
+  dips in its middle: the cut above would play at about 2.3x, not 2.8x. `Preset.Flat` keeps a stretch at one speed;
+  `Preset.Even` is slow-fast-slow; `Preset.EaseIn` starts from rest; `Preset.EaseOut` comes to rest at its end, so write it
+  before a hold. `Preset.FastStop` and `Preset.FastStart` put the peak late or early.
+- **Hold, play back, repeat.** The same moment written again holds that frame for its seconds, with the motion arriving
+  at full speed and freezing: `frame(50)=0.18, frame(50)=0.06` is a hit stop. An earlier moment plays the take backwards
+  to it: `frame(60)=0.5, frame(48)=0.2` pulls the blade back. A `0` jumps there, forward or back, so
+  `frame(60)=0.5, frame(48)=0, frame(60)=0.5` plays a stretch twice. After the last entry the take plays forward to its
+  end, unless that entry is `100%=0`. `[key=<moment>]` is the first time the clip passes that moment.
+- **Timing a caller sets**: any value may be a clip value, as `source_rate=$Rate` is. With
+  `M1 = clip(source=..., Pause=0.06, seconds=(frame(50)=0.18, frame(50)=$Pause, 100%=0))`, a caller plays `$M1(Pause=0.12)`.
+  A speed value is in percent (`Fast=250` for `(speed=$Fast)`).
+- **`aim(root, ..., about=up) [key=<moment>]`** turns the whole take about up, once. `[key=]` here names the take's moment
+  (as filmed) the turn is measured at. With `at=`, the point is put on the line from where the take stands at its first
+  frame to the target, at that moment: the chest above is squared to the opponent at the hit. Aim the body, not the blade's
+  tip: the cut's own arc carries the tip across him, and turning the body far enough to put the tip on his line turns a
+  planted foot further than a return step may turn it back (30 degrees). With a
+  point and `toward=`, the way the point stands from its bone is turned onto the direction: a chest point
+  `point(bone=spine_05, at=(forward=60))` with `toward=forward` faces the chest forward. With no `point=`,
+  `aim(root, toward=(forward, right=35), about=up) [key=frame(0)]` turns it 35 degrees to the character's own right, which
+  also turns a take that faces away all along. The turn grows along a smoothstep from none at the first frame to all of it
+  at the key and holds after, so a take that starts on the idle still starts on it; `[key=frame(0)]` turns every frame by all
+  of it. `weight=$Profile` replaces that, and the point is on its mark only where the weight is 1. One per clip. The build
+  says the angle.
+- **The return home is unturned.** `[stance=$Idle]` brings a turned take home to the pose as written, and refuses a planted
+  foot that ends turned more than 30 degrees from its place: for a larger turn, bring `weight=` back to 0 before the end.
+- Judge the result on the blade's or the hand's trail and speed graph (`gc_render`), not on frames.
+
 ## Loop a take, or end it on a stance
 
 A take rarely ends where it starts. Two flags on the build line bring it back. This fragment adds to a file like the one
@@ -243,7 +302,9 @@ stance. The refusal names the bone and the miss.
 - `[stance=]` names a `pose(source=)` of this file, once. A clip, or a pose without `source=`, is refused, and so is
   `[stance=]` on a clip that is not a `clip(source=<take>)`.
 - The return cannot carry `travel()`, `shift()`, `repeat=`, `[root_motion]`, physics, a holder change, a line timed by
-  effort, a retimed source, or a plant that drives the root. Build the take without it, or leave the flag off.
+  effort, a source retimed by `frames=` or `source_rate=`, or a plant that drives the root. Build the take without it, or leave
+  the flag off. A take played part by part (`seconds=`) or turned (`aim(root, ...) [key=]`) returns as any take does: the
+  return starts from where the clip ends, and the stance is the pose as written, unturned.
 
 ## Strikes that share one guard
 

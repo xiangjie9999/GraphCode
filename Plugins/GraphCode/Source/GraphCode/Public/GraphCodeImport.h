@@ -46,6 +46,12 @@ struct GRAPHCODE_API FGraphCodeImportResult
 	TArray<FString> FailedMembers;
 
 	/**
+	 * A scene import's placed objects, one line each: the actor's label, its class and where it stands.
+	 * Empty for an asset import, which places nothing.
+	 */
+	TArray<FString> PlacedActors;
+
+	/**
 	 * Every created asset was saved. C24.1, §11.1's invariant reaching this verb.
 	 *
 	 * **ALL OF THEM, NOT SOME** — an import builds a set, and "mostly saved" is the state that
@@ -107,6 +113,17 @@ public:
 	 */
 	static bool Plan(const FString& SourceFile, const FString& Destination,
 		const TArray<FString>& MemberPatterns, FGraphCodeImportResult& OutResult);
+
+	/**
+	 * A SCENE import's plan (GC-IMPORT-DESIGN.md §9): `Level` names a level open in the editor —
+	 * the persistent level or a loaded sublevel — and the import then places the file's objects in it
+	 * as actors, at their authored transforms, beside the assets it makes under `Destination` (a
+	 * folder: a scene makes many assets). The document's `import { }` carries `level = <path>`, its
+	 * stack is the project's scene stack, and GraphCode's own repairs run last in it (sockets, file
+	 * units, Phong materials). An empty `Level` is the asset plan above.
+	 */
+	static bool Plan(const FString& SourceFile, const FString& Destination,
+		const TArray<FString>& MemberPatterns, const FString& Level, FGraphCodeImportResult& OutResult);
 
 	/**
 	 * Step 2. Run the import the document describes.

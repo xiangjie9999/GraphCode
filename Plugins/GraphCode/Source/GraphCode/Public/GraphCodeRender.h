@@ -464,6 +464,12 @@ namespace GraphCodeRenderToken
 	 */
 	inline constexpr const TCHAR* NaniteFallback = TEXT("nanite_fallback");
 	/**
+	 * A level whose static lighting is not built — `GC-LIGHTING-BAKE-DESIGN.md` §7. Once per render, not per view: the
+	 * fact is the level's. Only where the project allows static lighting and the level does not force it off, so a
+	 * Lumen-only level never says it; the counts are the engine's own `IsPrecomputedLightingValid()`.
+	 */
+	inline constexpr const TCHAR* LightingUnbuilt = TEXT("lighting_unbuilt");
+	/**
 	 * A Nanite preview was rendered from a transient raster mesh rebuilt from its highest-detail
 	 * editor source. This is the faithful one-call route: material slots and UVs are preserved while
 	 * the asset, editor world, and global Nanite settings remain untouched.

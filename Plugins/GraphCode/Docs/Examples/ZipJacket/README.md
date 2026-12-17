@@ -12,7 +12,7 @@ Pictures rendered 16 Nov on an earlier build (not this file on the published bui
 
 ## What it is
 
-A fleece zip jacket: rib cuffs, hem and a 7 cm collar band, flap pockets with snaps, a sleeve pocket, and a coil zip made of a chain, a slider and open halves placed from a parts file.
+A fleece zip jacket: rib cuffs, hem and a 7 cm collar band, patch pockets under sewn-on flaps, a sleeve pocket, and a coil zip made of a chain, a slider and open halves placed from a parts file.
 
 ## What you need
 
@@ -29,6 +29,12 @@ The exact lines, from `ZipJacket.gcgarment`:
 | `Fleece = fabric(weight=288, thickness=1.69mm, stretch=(7.27%, 29.93%), shear=26.6, stiffness=(0.80, 0.79), friction=1.92)` | a fleece |
 | `band($NeckEdge, width=7cm, fabric=$Rib, cut=75%)` | a tall rib collar band |
 | `cut($ZipEdgeR, $ZipEdgeL)` | the front cut open between two lines |
+| `PocketR = patch($PkTopR, $PkOutR, $PkFootR, $PkInR, open=$PkTopR, turn=1cm, hem=(2cm, once))` | a patch pocket, open at its top, its mouth hemmed |
+| `FlapR = patch($FlTopR, $FlOutR, ..., open=$FlOutR, ..., turn=0, layers=2, ply)` | its flap: one two-ply piece sewn above the pocket's mouth and lying on the pocket, its lower corners rounded and its foot a shallow point |
+| `stitch($FlTopR)` | the row that sews the flap's top |
+| `stitch($FlapR, offset=0.5cm)` | the row round the flap's free edge |
+| `SleevePocket = patch($SpTop, $SpOut, $SpFoot, $SpIn, turn=1cm)` | the sleeve pocket: cloth sewn flat on the upper arm, drawn from a line along the sleeve's top |
+| `add($Zip.Chain, at=$SleeveZipAt_L@0.95, repeat=9, step=(1, 0, 0))` | its zip: the chain part repeated along the arm, on the pocket |
 | `add($Zip.Chain, at=$Hem@0, repeat=47, step=(0, 0, 1))` | a part repeated down a line |
 | `add($Zip.Slider, at=$ZipEdgeR@1)` | a slider part at a line's end |
 | `add($Zip.OpenChain, at=$ZipEdgeR@0.983, rotate=(0, 0, -26.9))` | open zip teeth turned to the edge |

@@ -661,6 +661,8 @@ struct GRAPHCODEGARMENT_API FGcGarmentBoneWords
 	static constexpr int32 MostJoints = 10;
 	static constexpr double LeastEveryCm = 4.0;
 	static constexpr double MostEveryCm = 30.0;
+	static constexpr int32 LeastInfluences = 1;
+	static constexpr int32 MostInfluences = 8;
 	/** `from=$Ring`: the ring the chains hang from. Empty: `round=`'s ring, else `hang(from=)`'s. */
 	FString From;
 	/** `to=$Ring`: where they end. Empty: the garment's last edge (its hem). */
@@ -688,6 +690,8 @@ struct GRAPHCODEGARMENT_API FGcGarmentBoneWords
 	TOptional<double> Gravity;
 	/** `smooth=15%`: how far down from the root the body's weights hand over to the chains, 0 to 50 % of the way. */
 	TOptional<double> Smooth;
+	/** `influences=8` (10 Dec), `[as=cloth]` only: the most bones a point of the baked cloth is skinned to, 1 to 8. Unset: 4. */
+	TOptional<int32> Influences;
 };
 
 struct GRAPHCODEGARMENT_API FGcGarmentStep

@@ -12,6 +12,31 @@ Marketplace](Docs/Guides/MARKET.md) for the closest precedent. Inspect how the p
 Reuse it when it fits. Adapt its recipe, materials, proportions or behaviour wherever the
 task needs a change. If only part fits, use that part and build the missing piece.
 
+## Pick the route by the job and its scope
+
+These are the defaults. The Marketplace comes first in every row. Leave a default only for the reason its
+row names, and say in one line why you left it.
+
+| The job | Default route | Leave it when |
+|---|---|---|
+| Anything that is not C++: Blueprints, widgets, materials, data, input, levels, AI graphs, sequences | **GraphCode**: `gc_read`, then `gc_apply` | Never. Not editor Python, console commands or a change clicked in by hand. C++ is written and built the ordinary way |
+| A mesh: a prop, furniture, a building piece, a rock | Model it in **Blender** (BlenderKit sources included) and send it through **Integrate** ([BLENDER-SETUP.md](Docs/Guides/BLENDER-SETUP.md), [import route](Docs/Guides/AUTHORING.md#integrate-bring-an-external-source-across-a-boundary)) | A Market pack fits, or the mesh must stay a text recipe (a parametric kit, damage variants): **Shape** ([GCSHAPE.md](Docs/Guides/GCSHAPE.md)) |
+| A small scene: a room, an interior, a courtyard, an arena on a flat floor | Its meshes from Blender through Integrate, placed in a **Core level** (`kind:level`) at the positions they have in Blender | It needs real ground: then it is the next row |
+| An outdoor place on real ground: terrain, water, foliage spread over land, PCG scatter, roads and plots on slopes, a streamed open world | **World** (`.gcw`, [ENVIRONMENTS.md](Docs/Guides/ENVIRONMENTS.md)); its buildings and props still come from the mesh row | It fits on a flat floor of placed meshes: then it is a small scene |
+| Testing gameplay | **Play**: `gc_play` starts the game, drives its input, captures and queries what happened ([VALIDATION.md](Docs/Guides/VALIDATION.md)) | Never: a mechanic is tested by playing it |
+| A human animation | **`.gcrig`** for the body (a MetaHuman uses its adapter), a **Kimodo** prompt clip for the motion, **`.gcmove`** on top: `keys=`, planted feet, held things ([GENERATED-MOTION.md](Docs/Guides/GENERATED-MOTION.md)) | A held blade's cut, an animal or a creature: hand-posed `.gcmove` ([GCMOVE.md](Docs/Guides/GCMOVE.md)). A precise move the person can film: offer [motion from a video](Docs/Guides/MOTION-FROM-VIDEO.md) |
+| A character seen up close: the player, a face in dialogue, a cinematic lead | **MetaHuman** through `.gchuman`, dressed with **Garment**, hair with **Groom** ([CHARACTERS.md](Docs/Guides/CHARACTERS.md)) | — |
+| A character seen only at a distance (crowds, background people, far enemies), and any creature or animal | A **3D model generator** such as Meshy, cleaned with the Market guide `GraphCode/CleanGeneratedMesh`, rigged with `.gcrig`, animated as above ([the generated-model route](Docs/Guides/CAPABILITY-MAP.md#organic-objects-and-characters-the-generated-model-route)) | The camera comes close to a person: the MetaHuman row |
+
+**World or not is a question of scope.** Ask how big the playable space is and what it stands on. A room, an
+interior or one level of placed meshes on a flat floor is a Core level: World adds nothing there, and it is a
+licensed product where Core, Shape and Integrate are free for personal use. Choose World once the place needs
+real ground (terrain, water, foliage over land, PCG or streaming), and keep its placed meshes in the level as before.
+
+**Kimodo runs on the person's machine and is set up once** ([GENERATED-MOTION-SETUP.md](Docs/Guides/GENERATED-MOTION-SETUP.md):
+an NVIDIA GPU with 8 GB, about 30 GB of disk). If it is not set up, say what it needs and set it up; if the machine falls
+short, write the motion by hand in `.gcmove`. A paid generation, such as a Meshy model, spends the person's money: ask first.
+
 ## 1. Memory is the last authority, not the first
 
 What you remember about GraphCode (from training, an earlier session, another project or a
@@ -71,7 +96,8 @@ skipped because the rig or tool lacks something: fix the rig or tool, or report 
 
 | You are writing | Entry guide |
 |---|---|
-| `.gcshape` — props, vehicles, buildings, weapons, creature parts | [GCSHAPE.md](Docs/Guides/GCSHAPE.md) |
+| a mesh or small scene made in Blender, sent through Integrate | [BLENDER-SETUP.md](Docs/Guides/BLENDER-SETUP.md), then the [import route](Docs/Guides/AUTHORING.md#integrate-bring-an-external-source-across-a-boundary) |
+| `.gcshape` — a mesh kept as a text recipe: kits, damage variants, Market packs | [GCSHAPE.md](Docs/Guides/GCSHAPE.md) |
 | `.gcmove` — any animation | [GCMOVE.md](Docs/Guides/GCMOVE.md) |
 | `.gcmove` — a human animation from a text prompt, with key poses (start here for a new human action) | [GENERATED-MOTION.md](Docs/Guides/GENERATED-MOTION.md) |
 | `.gcrig` — joints, limits, contacts, skinning | [GCRIG.md](Docs/Guides/GCRIG.md) |
@@ -81,7 +107,7 @@ skipped because the rig or tool lacks something: fix the rig or tool, or report 
 | a Niagara system — fire, smoke, sparks, magic, impacts | [EFFECTS.md](Docs/Guides/EFFECTS.md) |
 | a Blueprint, level, widget, material or other `.gc` asset | [TOOLS.md](Docs/Guides/TOOLS.md), then [AUTHORING.md](Docs/Guides/AUTHORING.md) |
 | `.gcw` / `.gcs` — terrain, water, foliage, navigation | [ENVIRONMENTS.md](Docs/Guides/ENVIRONMENTS.md) |
-| `.gcp` — driving the running game, captures, tests | [VALIDATION.md](Docs/Guides/VALIDATION.md) |
+| `.gcp` — driving the running game, captures, gameplay tests | [VALIDATION.md](Docs/Guides/VALIDATION.md) |
 | a ready-made recipe, guide or skill (damage, kits, pose libraries) | `unreal_gc_market`, then [MARKET.md](Docs/Guides/MARKET.md) |
 
 Making game content or presentation of any kind? Read the common head of
@@ -110,7 +136,7 @@ A project's own agent instructions (`CLAUDE.md`, `AGENTS.md` or equivalent) shou
 line, so every session starts here instead of from memory:
 
 ```text
-Before any GraphCode work, read <GraphCode plugin>/GRAPHCODE.md. Search the GraphCode Marketplace for precedent before authoring and adapt what you find as needed. Use installed help for grammar and limits.
+Before any GraphCode work, read <GraphCode plugin>/GRAPHCODE.md and pick the route for the job from its table. Search the GraphCode Marketplace for precedent before authoring and adapt what you find as needed. Use installed help for grammar and limits.
 ```
 
 [SETUP.md](SETUP.md) writes that line for you when it sets up a project. The GraphCode MCP server

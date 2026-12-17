@@ -441,7 +441,7 @@ a person does; do not push the ankle past its range. Take the body's height curv
 free flight at g, landing) rather than easing it by eye: a jump's timing is what the clothing and hair
 will answer. Worked example, a standing jump on a GC-rigged human retargeted to a MetaHuman wearing a
 simulated skirt: [CHARACTERS.md §9.2](CHARACTERS.md#92-author-the-body-track) for the
-retarget, [GARMENT.md](GARMENT.md#check-simulated-cloth-in-the-fastest-motion-it-will-wear) for the cloth.
+retarget, [GARMENT-FIT.md](GARMENT-FIT.md#check-simulated-cloth-in-the-fastest-motion-it-will-wear) for the cloth.
 
 ## Natural movement is part of the performance
 

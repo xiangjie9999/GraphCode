@@ -31,6 +31,17 @@ struct GRAPHCODE_API FGcClipBake
 		double SettleSeconds = 0.0;
 		/** The clip's package path; what is baked is written beside it. */
 		FString PackagePath;
+
+		// [bake]'s form (8 Dec 2026, ruled: GC-GARMENT-GAME-WARDROBE.md "Spring bones"). Appended after every older field, never between
+		// them: a baker reads these only when Move and it are built against this header together (core, Move, Garment and Groom publish as one).
+		/** `[as=mesh]`: every point recorded per frame, in place of the default, the cloth fitted onto bones. A baker that records no cloth
+		 *  (Groom's hair) ignores it. */
+		bool bAsMesh = false;
+		/** `[quality=high|medium|low]`: when the bones fit stops, by each round's improvement. The thresholds are the baker's, not core's. */
+		enum class EQuality : uint8 { High, Medium, Low };
+		EQuality Quality = EQuality::High;
+		/** `[rounds=N]`: at most N rounds of the bones fit; the first stop to come ends it. 0 is no cap (Move never sends 0: it refuses less than 1). */
+		int32 Rounds = 0;
 	};
 
 	struct FResult

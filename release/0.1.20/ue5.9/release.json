@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "suite": "GraphCode",
+  "version": "0.1.20",
+  "platform": "Win64",
+  "format": "tar.xz",
+  "engine": "5.9.0",
+  "engineBuildId": "60738873",
+  "products": [
+    "GraphCode",
+    "GraphCodePlay",
+    "GraphCodeMove",
+    "GraphCodeWorld",
+    "GraphCodeShape",
+    "GraphCodeRig",
+    "GraphCodeGroom",
+    "GraphCodeCoreExtension",
+    "GraphCodeGarment",
+    "GraphCodeIntegrate"
+  ],
+  "size": 152095992,
+  "sha256": "fb4bb419851f3f24a44734a4dbc2159589da247295423aa10a722e89f2f3c82e",
+  "files": 1138,
+  "parts": [
+    {
+      "index": 1,
+      "name": "part-001.bin",
+      "size": 50331648,
+      "sha256": "f34143b631ab9a1ad23ba42ef56bacfe006e78392be5f04b5b2aea3b924cb320"
+    },
+    {
+      "index": 2,
+      "name": "part-002.bin",
+      "size": 50331648,
+      "sha256": "32113bc8e0331ecb13ca0b217590995867af6e175b36b397caa52e399046210d"
+    },
+    {
+      "index": 3,
+      "name": "part-003.bin",
+      "size": 50331648,
+      "sha256": "dbf673d2bdf5b43ee50bf6a6cc305eaec9f08262d250ea67757d5dfed53a0ad9"
+    },
+    {
+      "index": 4,
+      "name": "part-004.bin",
+      "size": 1101048,
+      "sha256": "e5f24ab9a4d974671b4a643a0506817c4ec313ac88b51d448acd274042ca4968"
+    }
+  ],
+  "notes": "- **Guides, which route for which job:** GRAPHCODE.md opens with a table. Meshes and small scenes come from Blender through Integrate; World is for places on real ground; gameplay is tested with `gc_play`; human motion starts from a Kimodo prompt clip on a `.gcrig` (blades and animals are hand-posed in `.gcmove`); close-up characters are MetaHuman + Garment + Groom, distant ones a 3D generator such as Meshy. SETUP.md is shorter (its history is in Docs/SETUP-REVISIONS.md) and the garment guide splits into fit, armour and skirt guides.\n- **Play checkpoints:** a checkpoint restores a single-player game's player, loads around what it cannot restore and says what it skipped. A capture carries running timers and inject re-arms them; arrays, sets, maps and names load. `select:\"spawned\"` takes every actor the game made, `query` reads a dotted path, `stop` can wait until the game ends, and a game test no longer waits 2 s per call.\n- **Navigation:** a `.gcw` payload of only `build nav` rebuilds the level's navigation and touches nothing else; `gcw_ask nav_blockers` lists what Recast takes at a point.\n- **Garment `[bake]`:** records cloth with NVIDIA NeDO when it is installed and Chaos otherwise, and says which. It fits baked cloth onto bones (`bones(influences=, chains=)`) in under 3 minutes; a looping clip comes back to its first frame; a sleeve stays on the arm; `settle()` can hang in NeDO.\n- **Garment making:** a pocket flap lies flat with its own edge row, a notch's rims meet mitred, a knot's tails settle on their own side, a coat's half-belt is one strap.\n- **Move:** a take plays part by part (`seconds=`) and turns to face at a moment (`aim(root) [key=]`); a `clip(source=)` authored on another mesh plays as the engine plays it; a build restarts the generator when it has ended.\n- **Fixes:** an effects preview no longer crashes UE 5.9 when it closes; a snapshot keeps a text field's words, not its quotes.",
+  "publishedAt": "2026-12-17T15:18:20Z",
+  "source": {
+    "commit": "bc0128c9ca4d62671713faa52a38add75057cd26",
+    "dirty": true,
+    "builtAtUtc": "12/17/2026 15:07:43"
+  }
+}

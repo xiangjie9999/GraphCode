@@ -27,17 +27,49 @@ falling. Neither changes the clip's frames.
 
 **Live or baked: the author decides, per clip.** With no word, cloth simulates live: it answers any
 animation, wind or collision in the game, and costs time every frame. A build line's `[bake]` runs the
-character's cloth once over that clip, after its `[settle=]` and in its `wind()`, and writes beside it:
+character's cloth once over that clip, after its `[settle=]` and in its `wind()`, and fits what it recorded
+onto bones: each garment becomes a skinned mesh that plays with the body, with no cloth and no solver. It
+writes beside the clip:
+
+- `<Garment>_Baked`, the garment as a skeletal mesh on its own skeleton `SKEL_<Garment>_Baked`: the body's
+  bones the cloth rides, and bones of its own that carry the rest (its `bones()` chains where it declares
+  them, else chains the bake hangs where the cloth leaves the body). Where the garment is held on the body
+  (a waistband), its points keep the body's skin; the cloth that hangs free is smoothed over its bones,
+  across the hips too, where the body's own skin turns from leg to trunk.
+- `<clip>_<Garment>`, the garment's clip for that clip, and `ABP_<Garment>_Baked`, which plays it.
+- `BAKE_<Garment>_<Character>`, the set: every clip baked for that garment on that character. Baking
+  another clip refits the mesh to all of them, so every clip plays on one skin.
+
+`[as=mesh]` records every point of the cloth instead, heavier but exact:
 
 - `<clip>_<component>`, a **Geometry Cache of each drawn garment** — what you play, with no cloth and no
   solver: in your own Blueprint (below), or on a Sequencer Geometry Cache track beside the clip.
 - `<clip>_Cloth`, a Chaos cache collection of the simulation itself, for Unreal's own Chaos Cache Manager
   and its Sequencer track.
 
+Both forms record the same cloth: the bake simulates each garment on a copy of its asset at offline settings
+(more iterations and substeps, the cloth kept from passing through itself), so `[as=mesh]` shows exactly
+what the bones are fitted to. The garment you wear live keeps its own settings.
+
+`[quality=high|medium|low]` sets when the fit stops: once three rounds running each improve it by less than
+0.1%, 1% or 5% (high by default; low is a draft, and its note says to rebake at high to ship). `[rounds=N]`
+caps the rounds whatever the quality. A wardrobe skirt over a walk and a run settled at high in 64 rounds,
+about 6 minutes.
+
 #### Play a baked clip
 
-The bake does not write a Blueprint: you write the one your game needs — an emote on a button, an idle
-loop placed in a level, a character that switches between live and baked. Its build note gives every value
+A bare `[bake]`'s garment needs no graph. Add its baked mesh to the character as its own skeletal mesh
+component, a child of the body's mesh, with no leader pose. The mesh's post-process AnimBP, which the bake
+writes, copies the body's pose and each frame plays the baked twin of the clip the body is playing, at
+that clip's time. Where the body plays a clip the bake has no twin for, the garment follows the body's
+bones, as a skinned garment does.
+
+Attached directly under the body's mesh, the garment ticks after the body, so it plays this frame's pose,
+and takes the body's bounds, so it is not culled while the body travels. Attached under anything else it
+keeps its own bounds and says so once in the log.
+
+`[as=mesh]`'s Geometry Cache is played by a Blueprint you write: an emote on a button, an idle loop placed
+in a level, a character that switches between live and baked. Its build note gives every value
 below (`parent:`, root, body, clip, and each cloth with its cache), named as a graph reads them. The four
 things that make it right, and why:
 
@@ -96,13 +128,14 @@ render it beside the live character at the same moments with `simulate:true` bef
 The build says what it recorded and checks that the cache replays the recording (on the skirt fixture, to
 0.001 cm); a frame of the live simulation cost about 10 ms in the editor's preview world, where the Geometry
 Cache plays with no solver at all — measure your own target before quoting a number.
-A bake replays against a clock, not a blend: use it for a clip that plays as it is — a cutscene, an
-idle loop, an emote, a menu turn. A character that blends clips in play wears its cloth live.
+A Geometry Cache replays against a clock, not a blend: use `[as=mesh]` for a clip that plays as it is — a
+cutscene, an idle loop, an emote, a menu turn.
 
 ```gcmove
 build {
   A_Walk = $Walk [loop]                       # live: the cloth simulates in the game
   A_Curtsy = $Curtsy [settle=1] [bake]        # baked: the skirt recorded once, played back with the clip
+  A_Bow = $Bow [settle=1] [bake] [quality=low] # a draft bake: quick to look at, rebake at high to ship
 }
 ```
 
@@ -196,7 +229,7 @@ hide a bad pose. Then clothing: right at rest, then skinned, then the extreme po
 style at rest, the binding on the character, then a render with `animation:` and `simulate:true`.
 Last, the whole character together at its real speed. When the body's timing changes, look at the hair
 again: its motion follows the body's. Check simulated clothing in the fastest motion the character will
-make (a jump, a landing, a spin), as [GARMENT.md](GARMENT.md#check-simulated-cloth-in-the-fastest-motion-it-will-wear)
+make (a jump, a landing, a spin), as [GARMENT-FIT.md](GARMENT-FIT.md#check-simulated-cloth-in-the-fastest-motion-it-will-wear)
 describes; judge a limb against the cloth from a section through it, not from a low view.
 
 **What Move does not do with them.** Move's collision checks the body's physics-asset bodies and

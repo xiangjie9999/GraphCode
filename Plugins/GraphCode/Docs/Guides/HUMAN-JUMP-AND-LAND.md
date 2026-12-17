@@ -154,7 +154,7 @@ fix that for a gait. Check your rig's `WARNING joint limit` lines.
 MetaHuman: the audit refused the thighs meeting as soon as the hips flexed (a hip-width stance and knees tracking out
 over the toes fixed it) and the hands meeting overhead at a 100-degree arm swing (75 fixed it). Fix the source motion,
 not the check. Check simulated cloth and hair in a jump and a landing, which are the fastest motions they will wear
-([GARMENT.md](GARMENT.md#check-simulated-cloth-in-the-fastest-motion-it-will-wear)).
+([GARMENT-FIT.md](GARMENT-FIT.md#check-simulated-cloth-in-the-fastest-motion-it-will-wear)).
 
 **Watch the frame rate.** The push-off events are tens of milliseconds long. `fps:60` gives 16.7 ms per frame. The
 body-collision audit is "not continuous collision detection" and fast motion needs an appropriate fps

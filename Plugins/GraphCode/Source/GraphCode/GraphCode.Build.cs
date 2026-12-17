@@ -132,6 +132,13 @@ public class GraphCode : ModuleRules
 				// Runtime retype of this plugin's lower half (GC-PRODUCT-SPLIT.md).
 				"InterchangeCore",
 				"InterchangeEngine",
+				// §9's scene import repairs (`GraphCodeImportPipeline`): the scene, mesh, actor and
+				// material factory nodes a pipeline reads and edits live in the Interchange PLUGIN's
+				// node modules, not in InterchangeCore. Runtime modules, as the two above.
+				"InterchangeNodes",
+				"InterchangeFactoryNodes",
+				// §9 repair 4 sets a placed cine camera's filmback (`UCineCameraComponent`). Runtime module.
+				"CinematicCamera",
 				// Z4's `walkable=` (GC-SPATIAL-AUTHORING-DESIGN.md §20.19) and N1's build and
 				// reachability queries (GC-NAVIGATION-DESIGN.md §7). Both go through
 				// `FGraphCodeNavigation` — the sampling stays in the pure resolver, and `walkable=`
@@ -173,6 +180,11 @@ public class GraphCode : ModuleRules
 		// Tight-Inclusion includes itself as <tight_inclusion/...>; its source is vendored under Private/ThirdParty
 		// (README there: the pinned commit, what is unchanged, and GraphCode's three stand-in headers).
 		PrivateIncludePaths.Add(System.IO.Path.Combine(ModuleDirectory, "Private", "ThirdParty", "TightInclusion"));
+
+		// §9's scene import reads what the engine's FBX readers drop — the file's unit as a number and each
+		// material's ReflectionFactor, where Blender writes metallic — through the SAME FBX SDK the engine
+		// links for them (InterchangeFbxParser.Build.cs, UnrealEd.Build.cs). Nothing is vendored.
+		AddEngineThirdPartyPrivateStaticDependencies(Target, "FBX");
 
 		// §11.6's MP4 (`GraphCodeRenderMovie.cpp`). Windows Media Foundation already contains an
 		// H.264 encoder and an MP4 muxer, so `video:"mp4"` costs THREE SYSTEM DLLS and nothing else:

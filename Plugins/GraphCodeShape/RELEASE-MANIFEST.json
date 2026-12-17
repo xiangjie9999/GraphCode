@@ -3,13 +3,13 @@
   "phase": "binary-only-product",
   "readyToSend": false,
   "plugin": "GraphCodeShape",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "engine": "5.7.4",
   "engineBuildId": "47537391",
   "platform": "Win64",
-  "sourceRevision": "6f3eb1dda013f64d02ce1b70a739150c0836fa2b",
+  "sourceRevision": "d10da34fe2dd3ef8e19fce48026e3164a9bf313a",
   "sourceWasDirty": false,
-  "packagedAtUtc": "2026-12-08T07:53:41.0473820Z",
+  "packagedAtUtc": "2026-12-14T05:37:06.5024400Z",
   "fileCount": 131,
   "privateImplementationIncluded": false
 }

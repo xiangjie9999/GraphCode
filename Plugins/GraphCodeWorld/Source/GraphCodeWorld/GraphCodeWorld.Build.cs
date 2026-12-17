@@ -62,6 +62,14 @@ public class GraphCodeWorld : ModuleRules
 				// rather than taken transitively through UnrealEd: a dependency this module's own
 				// code calls is one this module's own file should state.
 				"AssetRegistry",
+				// `build lighting` (`GC-LIGHTING-BAKE-DESIGN.md`): the bake reads its own page of the engine's
+				// `LightingResults` log (MessageLog), names an open menu when a finished bake stalls at the import
+				// (Slate, the engine's own auto-apply test), and reads `r.AllowStaticLighting` through
+				// `IsStaticLightingAllowed`, whose cache is RenderCore's.
+				"MessageLog",
+				"Slate",
+				"SlateCore",
+				"RenderCore",
 
 			}
 		);

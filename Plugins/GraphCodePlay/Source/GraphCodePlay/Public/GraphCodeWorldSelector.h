@@ -32,6 +32,14 @@ enum class EGraphCodeSelectorKind : uint8
 
 	/** `*` — every actor. Since §4.1 this is the SAVE STATE, not a debugging accident. */
 	Everything,
+
+	/**
+	 * `spawned` — every Blueprint actor the game made during play rather than loaded with the level
+	 * (14 Dec 2026: a checkpoint missed a bag the story spawned until its class was named). Engine
+	 * framework actors (game mode and state, controllers, HUD, camera manager) are never in it.
+	 * Appended last so the values before it keep their numbers.
+	 */
+	Spawned,
 };
 
 /** One parsed selector, with the text it came from so a diagnostic can quote the caller. */

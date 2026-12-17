@@ -55,44 +55,6 @@ Slider = mesh() {
   add($PullTab, at=(0, -0.8 - $PullLength * 0.5, $SliderRise))
 }
 
-FlapWidth = 14.38
-FlapPanels = 3
-FlapPanelWidth = 4.7933
-FlapDepth = 6.33
-FlapThick = 0.34
-SnapSize = 1.5
-SnapRise = 0.25
-
-FlapBody = mesh() {
-  rect(w=$FlapPanelWidth, h=$FlapDepth)
-  round(0.3)
-  extrude(height=$FlapThick)
-  round(0.08) [top]
-}
-
-Snap = mesh() {
-  rect(w=$SnapSize, h=$SnapSize)
-  round(0.6)
-  extrude(height=$SnapRise)
-  round(0.08) [top]
-}
-
-FlapStitch = mesh() {
-  rect(w=$FlapPanelWidth, h=0.1)
-  extrude(height=0.04)
-}
-
-FlapPanel = mesh() {
-  add($FlapBody, at=(0, -$FlapDepth * 0.5, 0))
-  add($FlapStitch, at=(0, -$FlapDepth + 0.6, $FlapThick))
-}
-
-FlapPanelSnap = mesh() {
-  add($FlapBody, at=(0, -$FlapDepth * 0.5, 0))
-  add($FlapStitch, at=(0, -$FlapDepth + 0.6, $FlapThick))
-  add($Snap, at=(0, -$FlapDepth + 1.9, $FlapThick))
-}
-
 SleevePatchW = 7.0
 SleevePatchH = 10.5
 SleeveZipLength = 10.0

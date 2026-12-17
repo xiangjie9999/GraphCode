@@ -179,16 +179,27 @@ mouth's width.
 ### A flap: a piece sewn along one side
 
 A `ply` patch with every side `open=` but one is a flap. It hangs from its sewn side and its free edges
-lie on whatever is under them, as a cargo pocket's flap does. Cut it raw and fold it double. The build
-note gives how far its free edge hangs below its sewn side.
+lie on whatever is under them, as a cargo pocket's flap does. Cut it raw and fold it double
+(`layers=2`); a heavy coating's flap is one ply (`layers=1`), since doubled coat wool stands off the coat
+as a slab. The build note gives how far its free edge hangs below its sewn side.
+
+A coat's or a jacket's pocket flap is written this way too, never grown with `extend` and turned back
+with `fold`: a strip turned back stands a centimetre thick at its turn and bows off the cloth. Round its
+lower corners by drawing each as a few short lines (`Examples/LongCoat`).
 
 ```gcgarment
 Flap = patch($FlTop, $FlL, $FlFoot, $FlR, open=$FlL, open=$FlFoot, open=$FlR, turn=0, layers=2, ply)
 stitch($FlTop, needles=2, gauge=6.4mm)
+stitch($Flap, offset=0.6cm)
 ```
 
+`stitch($Flap, offset=)` names the flap itself: the row round its free edge, that far inside every open
+side, through the flap's own plies only.
+
 Refused by name: a flap without `ply`; with `hem=`; with `turn=` above 0. A flap lies on the garment's
-own cloth: drawn over a box pocket, it does not yet lie on the pocket.
+own cloth, and on a flat `patch` pocket written above it, clear of that pocket's own thickness
+(`Examples/ZipJacket`: the pocket, then the flap from a line above its mouth). Drawn over a box pocket (`gusset=`) or a strip laid with `extend`, it
+does not yet lie on it.
 
 ## Drawn cuts and seams
 
@@ -243,7 +254,7 @@ and laid round over the cloth past it. The word is a bare `over` inside `extend(
 ```
 
 The over-front is the garment's own cloth: its root is a weld, one ply of the garment's fabric, and the two
-fronts part below the waist. It is cloth of the cut itself, where a hand-drawn lap (`Overlap = extend($Lap, 14)`, [entry guide](GARMENT.md#a-wrap-skirt)) rides
+fronts part below the waist. It is cloth of the cut itself, where a hand-drawn lap (`Overlap = extend($Lap, 14)`, [skirt guide](GARMENT-SKIRTS.md#a-wrap-skirt)) rides
 the skirt.
 
 | Written | Result |
@@ -291,7 +302,7 @@ stand there, how far across the edge the stack rounds off.
 
 A turned or faced edge is the garment's own cloth turned to the inside: the outside does not move, so it
 reads as plain cloth, not as a band. A waistband that shows is a `band()`:
-[a band shows; a turned edge does not](GARMENT.md#a-band-shows-a-turned-edge-does-not).
+[a band shows; a turned edge does not](GARMENT-SKIRTS.md#a-band-shows-a-turned-edge-does-not).
 
 ### Declare the kind of the edge
 
